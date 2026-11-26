@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { TagList } from '../../../../components/TagList';
 import { parseHeadings } from '../../../../lib/markdown';
 import { api } from '../../../../lib/apiClient';
 import { ApiUrls } from '../../../../lib/apiUrls';
@@ -59,16 +60,9 @@ export function PostView({ post }: { post: PostViewModel }) {
             <span>{post.date}</span>
             <span>·</span>
             <span>{post.readTime}</span>
-            {post.tags.length > 0 && (
-              <>
-                <span>·</span>
-                <span style={{ color: '#FF6B6B' }}>{post.tags.map((t) => t.name).join(', ')}</span>
-              </>
-            )}
           </div>
 
           <h1
-            className="mb-[28px]"
             style={{
               fontFamily: 'var(--font-space-grotesk), sans-serif',
               fontSize: 'clamp(32px, 5.2vw, 52px)',
@@ -76,11 +70,15 @@ export function PostView({ post }: { post: PostViewModel }) {
               letterSpacing: '-0.035em',
               fontWeight: 600,
               color: '#EDEDEF',
-              margin: '0 0 28px',
+              margin: post.tags.length > 0 ? '0 0 18px' : '0 0 28px',
             }}
           >
             {post.title}
           </h1>
+
+          {post.tags.length > 0 && (
+            <TagList tags={post.tags} className="mb-[28px]" />
+          )}
 
           {post.coverImage && (
             <div

@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { TagList } from '../../../components/TagList';
 import type { Tag } from '../../../types/tag';
 
 export interface BlogListItem {
@@ -96,6 +97,9 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                 <p className="mb-5 text-[15.5px] leading-[1.7]" style={{ color: '#8A8A93', margin: '0 0 20px' }}>
                   {featured.excerpt}
                 </p>
+                {featured.tags.length > 0 && (
+                  <TagList tags={featured.tags} className="mb-5" />
+                )}
                 <div
                   className="flex flex-wrap gap-[14px] text-[12px]"
                   style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
@@ -103,12 +107,6 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                   <span>{featured.date}</span>
                   <span>·</span>
                   <span>{featured.readTime}</span>
-                  {featured.tags.length > 0 && (
-                    <>
-                      <span>·</span>
-                      <span>{featured.tags.map((t) => t.name).join(', ')}</span>
-                    </>
-                  )}
                 </div>
               </div>
             </Link>
@@ -173,21 +171,9 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                 >
                   {p.title}
                 </span>
-                <span className="hidden sm:flex flex-wrap gap-[6px] justify-self-start">
-                  {p.tags.map((t) => (
-                    <span
-                      key={t.id}
-                      className="text-[11px] border border-[rgba(255,107,107,0.25)] px-[10px] py-1 rounded-full"
-                      style={{
-                        fontFamily: 'var(--font-jetbrains-mono), monospace',
-                        color: '#FF6B6B',
-                        background: 'rgba(255,107,107,0.08)',
-                      }}
-                    >
-                      {t.name}
-                    </span>
-                  ))}
-                </span>
+                <div className="hidden sm:flex justify-self-start">
+                  <TagList tags={p.tags} />
+                </div>
                 <span
                   className="text-[11.5px]"
                   style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
