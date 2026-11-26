@@ -30,10 +30,12 @@ export function PostForm({
   post,
   saving,
   onSave,
+  onAutoSave,
 }: {
   post?: BlogPost;
   saving: boolean;
   onSave: (data: CreateBlogPostPayload) => void;
+  onAutoSave?: (data: CreateBlogPostPayload) => Promise<unknown>;
 }) {
   const isEdit = !!post;
 
@@ -48,9 +50,13 @@ export function PostForm({
   const [publishedAt, setPublishedAt] = useState(toDateInput(post?.publishedAt));
   const [preview, setPreview] = useState(false);
   const [activeSlug, setActiveSlug] = useState<string>();
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   const bodyRef = useRef<MarkdownEditorHandle>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const lastSavedSnapshotRef = useRef<string | null>(null);
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSubmittingRef = useRef(false);
 
   const headings = useMemo(() => parseHeadings(content), [content]);
 
@@ -80,18 +86,69 @@ export function PostForm({
 
   const trimmed = (s: string) => (s.trim() ? s.trim() : undefined);
 
+  const buildPayload = (overrideStatus?: BlogStatus): CreateBlogPostPayload => ({
+    title: title.trim(),
+    slug: slug.trim(),
+    excerpt: trimmed(excerpt),
+    content: trimmed(content),
+    tagIds: tags.map((t) => t.id),
+    status: overrideStatus ?? status,
+    coverImage: trimmed(coverImage),
+    publishedAt: publishedAt ? new Date(publishedAt).toISOString() : undefined,
+  });
+
+  const draftSnapshot = useMemo(
+    () =>
+      JSON.stringify({
+        title: title.trim(),
+        slug: slug.trim(),
+        excerpt: excerpt.trim(),
+        content: content.trim(),
+        tagIds: tags.map((t) => t.id),
+        coverImage: coverImage.trim(),
+        publishedAt,
+      }),
+    [title, slug, excerpt, content, tags, coverImage, publishedAt],
+  );
+
+  useEffect(() => {
+    if (lastSavedSnapshotRef.current === null) {
+      lastSavedSnapshotRef.current = draftSnapshot;
+      return;
+    }
+
+    if (!onAutoSave || isSubmittingRef.current || saving) return;
+    if (draftSnapshot === lastSavedSnapshotRef.current) return;
+    if (!title.trim() || !slug.trim()) return;
+
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+
+    const payload = buildPayload(BlogStatus.DRAFT);
+    const snapshotAtSchedule = draftSnapshot;
+
+    autoSaveTimerRef.current = setTimeout(async () => {
+      if (isSubmittingRef.current) return;
+      setAutoSaveStatus('saving');
+      try {
+        await onAutoSave(payload);
+        lastSavedSnapshotRef.current = snapshotAtSchedule;
+        setAutoSaveStatus('saved');
+      } catch {
+        setAutoSaveStatus('error');
+      }
+    }, 1500);
+
+    return () => {
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftSnapshot, onAutoSave, saving]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
-      title: title.trim(),
-      slug: slug.trim(),
-      excerpt: trimmed(excerpt),
-      content: trimmed(content),
-      tagIds: tags.map((t) => t.id),
-      status,
-      coverImage: trimmed(coverImage),
-      publishedAt: publishedAt ? new Date(publishedAt).toISOString() : undefined,
-    });
+    isSubmittingRef.current = true;
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    onSave(buildPayload());
   };
 
   return (
@@ -105,6 +162,15 @@ export function PostForm({
         </Button>
 
         <div className="flex items-center gap-3">
+          {autoSaveStatus === 'saving' && (
+            <span className="font-mono text-[11px] text-[#8A8A93]">Saving draft…</span>
+          )}
+          {autoSaveStatus === 'saved' && (
+            <span className="font-mono text-[11px] text-[#10B981]">Draft saved</span>
+          )}
+          {autoSaveStatus === 'error' && (
+            <span className="font-mono text-[11px] text-[#FF6B6B]">Draft save failed</span>
+          )}
           <span className="font-mono text-[11px] text-[#6E6E78]">
             {wordCount.toLocaleString()} words · {readTime} min
           </span>

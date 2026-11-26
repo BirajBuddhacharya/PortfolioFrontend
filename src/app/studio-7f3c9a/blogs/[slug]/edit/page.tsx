@@ -1,11 +1,12 @@
 'use client';
 
-import { use } from 'react';
+import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PostForm } from '../../../../../components/admin/PostForm';
 import { PostFormSkeleton } from '../../../../../components/admin/PostFormSkeleton';
 import { useAdminPostDetail, useUpdatePost } from '../../../../../services/adminService';
+import type { BlogPost, CreateBlogPostPayload } from '../../../../../types/blog';
 
 const mono = 'var(--font-jetbrains-mono), monospace';
 
@@ -13,14 +14,29 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
   const { slug } = use(params);
   const router = useRouter();
   const { data: post, isLoading, isError } = useAdminPostDetail(slug);
+  const [loadedPost, setLoadedPost] = useState<BlogPost | undefined>(undefined);
   const updatePost = useUpdatePost();
+  const { mutateAsync: autoSaveMutate } = useUpdatePost();
 
-  const notFound = isError || (!isLoading && !post);
+  useEffect(() => {
+    if (post && !loadedPost) setLoadedPost(post);
+  }, [post, loadedPost]);
+
+  const activePost = loadedPost ?? post;
+  const notFound = !activePost && (isError || !isLoading);
+
+  const handleAutoSave = useCallback(
+    (data: CreateBlogPostPayload) => {
+      if (!activePost) return Promise.resolve();
+      return autoSaveMutate({ id: activePost.id, ...data });
+    },
+    [activePost, autoSaveMutate],
+  );
 
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
       <main className="mx-auto max-w-[1080px] px-7 pb-12">
-        {isLoading && <PostFormSkeleton />}
+        {isLoading && !activePost && <PostFormSkeleton />}
 
         {notFound && (
           <div className="flex flex-col gap-3 pt-12">
@@ -31,13 +47,14 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
           </div>
         )}
 
-        {post && (
+        {activePost && (
           <PostForm
-            post={post}
+            post={activePost}
             saving={updatePost.isPending}
+            onAutoSave={handleAutoSave}
             onSave={(data) =>
               updatePost.mutate(
-                { id: post.id, ...data },
+                { id: activePost.id, ...data },
                 { onSuccess: () => router.push('/studio-7f3c9a/blogs') },
               )
             }
