@@ -53,12 +53,17 @@ export function pageMetadata({
       description,
       url,
       images: [
-        {
-          url: image ? image : DEFAULT_OG_IMAGE,
-          width: 1024,
-          height: 680,
-          alt: title,
-        },
+        image
+          ? {
+              url: image,
+              alt: title,
+            }
+          : {
+              url: DEFAULT_OG_IMAGE,
+              width: 1024,
+              height: 680,
+              alt: title,
+            },
       ],
       siteName: SITE_NAME,
       type,
@@ -69,6 +74,7 @@ export function pageMetadata({
       card: "summary_large_image",
       title,
       description,
+      images: [image ? image : DEFAULT_OG_IMAGE],
     },
   };
 }
