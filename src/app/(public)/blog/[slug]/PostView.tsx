@@ -43,14 +43,18 @@ export function PostView({ post }: { post: PostViewModel }) {
           </Link>
 
           <div
-            className="flex gap-[14px] text-[12px] mt-[26px] mb-[14px]"
+            className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"
             style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
           >
             <span>{post.date}</span>
             <span>·</span>
             <span>{post.readTime}</span>
-            <span>·</span>
-            <span style={{ color: '#FF6B6B' }}>{post.tags.join(', ')}</span>
+            {post.tags.length > 0 && (
+              <>
+                <span>·</span>
+                <span style={{ color: '#FF6B6B' }}>{post.tags.map((t) => t.name).join(', ')}</span>
+              </>
+            )}
           </div>
 
           <h1

@@ -97,14 +97,18 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                   {featured.excerpt}
                 </p>
                 <div
-                  className="flex gap-[14px] text-[12px]"
+                  className="flex flex-wrap gap-[14px] text-[12px]"
                   style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
                 >
                   <span>{featured.date}</span>
                   <span>·</span>
                   <span>{featured.readTime}</span>
-                  <span>·</span>
-                  <span>{featured.tags.join(', ')}</span>
+                  {featured.tags.length > 0 && (
+                    <>
+                      <span>·</span>
+                      <span>{featured.tags.map((t) => t.name).join(', ')}</span>
+                    </>
+                  )}
                 </div>
               </div>
             </Link>
