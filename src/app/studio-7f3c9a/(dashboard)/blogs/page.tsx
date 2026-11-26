@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Pencil, ExternalLink } from 'lucide-react';
+import { Pencil, ExternalLink, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/components/ui/button';
 import { Badge } from '@/components/components/ui/badge';
@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogTitle } from '@/components/components/ui/dialog';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
-import { useAdminPosts, useDeletePost, useUpdatePost } from '../../../../services/adminService';
+import { useAdminPosts, useAdminPostViews, useDeletePost, useUpdatePost } from '../../../../services/adminService';
 import { Skeleton } from '@/components/components/ui/skeleton';
 import { BORDER, TEXT, MUTED, ACCENT, mono, heading, formField, newButton, tableHead, rowButton, SectionLabel, StatusSelect, ConfirmDelete, AdminPagination } from '../../../../components/admin/adminUi';
 import { cn } from '@/components/lib/utils';
@@ -29,6 +29,9 @@ export default function AdminPostsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [preview, setPreview] = useState<BlogPost | null>(null);
+  const [viewsPost, setViewsPost] = useState<BlogPost | null>(null);
+
+  const { data: viewsData, isPending: viewsPending } = useAdminPostViews(viewsPost?.id);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 400);
@@ -82,7 +85,7 @@ export default function AdminPostsPage() {
         <Table className="min-w-[640px]">
           <TableHeader>
             <TableRow className="bg-white/[0.02] hover:bg-white/[0.02]">
-              {['Title', 'Tags', 'Date', 'Status', 'Actions'].map((h) => (
+              {['Title', 'Tags', 'Date', 'Views', 'Status', 'Actions'].map((h) => (
                 <TableHead key={h} className={tableHead}>{h}</TableHead>
               ))}
             </TableRow>
@@ -93,13 +96,14 @@ export default function AdminPostsPage() {
                 <TableCell className="px-5 py-[14px]"><Skeleton className="h-4 w-[200px]" /></TableCell>
                 <TableCell className="px-5 py-[14px]"><div className="flex gap-1"><Skeleton className="h-5 w-[50px] rounded-full" /><Skeleton className="h-5 w-[50px] rounded-full" /></div></TableCell>
                 <TableCell className="px-5 py-[14px]"><Skeleton className="h-4 w-[80px]" /></TableCell>
+                <TableCell className="px-5 py-[14px]"><Skeleton className="h-5 w-[45px]" /></TableCell>
                 <TableCell className="px-5 py-[14px]"><Skeleton className="h-6 w-[70px] rounded-full" /></TableCell>
                 <TableCell className="px-5 py-[14px]"><Skeleton className="h-7 w-[60px]" /></TableCell>
               </TableRow>
             ))}
             {!isPending && posts.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="py-16">
+                <TableCell colSpan={6} className="py-16">
                   <div className="flex flex-col items-center gap-3">
                     <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
                       <rect x="3" y="3" width="30" height="30" rx="6" stroke="#26262B" strokeWidth="1.5"/>
@@ -133,6 +137,18 @@ export default function AdminPostsPage() {
                   </div>
                 </TableCell>
                 <TableCell className="px-5 py-[14px] text-[12px]" style={{ fontFamily: mono, color: MUTED }}>{p.publishedAt ? new Date(p.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</TableCell>
+                <TableCell className="px-5 py-[14px]" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    onClick={() => setViewsPost(p)}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[12px] transition-colors hover:border-[rgba(255,107,107,0.4)] hover:text-[#FF6B6B] cursor-pointer"
+                    style={{ fontFamily: mono, color: TEXT }}
+                    title="View IP addresses"
+                  >
+                    <Eye size={12} />
+                    <span>{p.viewCount ?? 0}</span>
+                  </button>
+                </TableCell>
                 <TableCell className="px-5 py-[14px]">
                   <StatusSelect
                     status={p.status}
@@ -164,6 +180,79 @@ export default function AdminPostsPage() {
       </div>
 
       <AdminPagination page={page} total={total} size={SIZE} onPageChange={setPage} />
+
+      {/* Views & IP log modal */}
+      <Dialog open={!!viewsPost} onOpenChange={(open) => !open && setViewsPost(null)}>
+        <DialogContent className="max-h-[82vh] bg-[#09090B] border-white/[0.08] p-0 overflow-hidden rounded-[20px] flex flex-col" style={{ maxWidth: '760px', width: '92vw' }}>
+          {viewsPost && (
+            <>
+              <div className="flex items-center justify-between px-6 py-4 border-b shrink-0" style={{ borderColor: BORDER, background: '#0C0C0F' }}>
+                <div className="min-w-0 pr-4">
+                  <DialogTitle className="text-[14px] font-medium truncate" style={{ color: TEXT }}>
+                    {viewsPost.title}
+                  </DialogTitle>
+                  <div className="mt-1 flex items-center gap-3 text-[11px]" style={{ fontFamily: mono, color: MUTED }}>
+                    <span>{viewsData?.totalViews ?? viewsPost.viewCount ?? 0} total views</span>
+                    <span>·</span>
+                    <span style={{ color: ACCENT }}>{viewsData?.uniqueIps ?? 0} unique IPs</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-6">
+                {viewsPending ? (
+                  <div className="flex flex-col gap-2">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <Skeleton key={i} className="h-9 w-full" />
+                    ))}
+                  </div>
+                ) : !viewsData || viewsData.views.length === 0 ? (
+                  <p className="py-10 text-center text-[12px]" style={{ fontFamily: mono, color: MUTED }}>
+                    no views recorded yet
+                  </p>
+                ) : (
+                  <div className="rounded-[12px] border overflow-hidden" style={{ borderColor: BORDER }}>
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-white/[0.02] hover:bg-white/[0.02]">
+                          <TableHead className={tableHead}>IP Address</TableHead>
+                          <TableHead className={tableHead}>Location</TableHead>
+                          <TableHead className={tableHead}>Viewed At</TableHead>
+                          <TableHead className={tableHead}>User Agent</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {viewsData.views.map((v) => (
+                          <TableRow key={v.id}>
+                            <TableCell className="px-4 py-2.5 text-[12px]" style={{ fontFamily: mono, color: TEXT }}>
+                              {v.ipAddress}
+                            </TableCell>
+                            <TableCell className="px-4 py-2.5 text-[12px] whitespace-nowrap" style={{ fontFamily: mono, color: v.location ? TEXT : MUTED }}>
+                              {v.location || '—'}
+                            </TableCell>
+                            <TableCell className="px-4 py-2.5 text-[11.5px] whitespace-nowrap" style={{ fontFamily: mono, color: MUTED }}>
+                              {new Date(v.createdAt).toLocaleString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </TableCell>
+                            <TableCell className="px-4 py-2.5 text-[11px] max-w-[260px] truncate" style={{ fontFamily: mono, color: MUTED }} title={v.userAgent ?? ''}>
+                              {v.userAgent || '—'}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Preview modal — full public view */}
       <Dialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)}>

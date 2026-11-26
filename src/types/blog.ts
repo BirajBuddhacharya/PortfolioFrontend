@@ -17,6 +17,21 @@ export interface BlogPost {
   createdAt: string;
   updatedAt: string;
   readTime: number;
+  viewCount?: number;
+}
+
+export interface BlogPostViewItem {
+  id: string;
+  ipAddress: string;
+  location: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
+export interface BlogPostViewsResponse {
+  totalViews: number;
+  uniqueIps: number;
+  views: BlogPostViewItem[];
 }
 
 export interface CreateBlogPostPayload {

@@ -64,6 +64,7 @@ export default async function PostPage({
 
   const view = {
     id: post.id,
+    slug: post.slug,
     title: post.title,
     content: post.content,
     coverImage: post.coverImage,

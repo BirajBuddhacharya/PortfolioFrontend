@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QueryKeys } from '../lib/queryKeys';
 import { ApiUrls } from '../lib/apiUrls';
 import { api, type ApiResponse } from '../lib/apiClient';
-import type { BlogPost, CreateBlogPostPayload, UpdateBlogPostPayload } from '../types/blog';
+import type { BlogPost, BlogPostViewsResponse, CreateBlogPostPayload, UpdateBlogPostPayload } from '../types/blog';
 import type { Profile, UpdateProfilePayload } from '../types/profile';
 import type { ContactMessage, ContactLink, CreateContactLinkPayload, UpdateContactLinkPayload } from '../types/contact';
 import { useProfile } from './aboutService';
@@ -169,6 +169,18 @@ export const useAdminPostDetail = (slug: string) =>
     queryFn: fetchAllAdminPosts,
     enabled: !!slug,
     select: (posts: BlogPost[]) => posts.find((p) => p.slug === slug),
+  });
+
+export const useAdminPostViews = (id?: string) =>
+  useQuery({
+    queryKey: [QueryKeys.BLOG_POST_VIEWS, id],
+    queryFn: async () => {
+      const { data } = await api.get<ApiResponse<BlogPostViewsResponse>>(
+        ApiUrls.BLOG_POST_VIEWS.replace(':id', id!),
+      );
+      return data.data;
+    },
+    enabled: !!id,
   });
 
 export const useCreatePost = () => {

@@ -7,6 +7,7 @@ export enum QueryKeys {
   BLOG_ADMIN = "blog_admin",
   BLOG_TAGS = "blog_tags",
   BLOG_POST_DETAIL = "blog_post_detail",
+  BLOG_POST_VIEWS = "blog_post_views",
   CONTACT_LINKS = "contact_links",
   CONTACT_INBOX = "contact_inbox",
   DASHBOARD_OVERVIEW = "dashboard_overview",

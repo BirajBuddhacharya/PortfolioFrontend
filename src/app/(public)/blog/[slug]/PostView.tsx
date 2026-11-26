@@ -1,15 +1,18 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
 import { parseHeadings } from '../../../../lib/markdown';
+import { api } from '../../../../lib/apiClient';
+import { ApiUrls } from '../../../../lib/apiUrls';
 import { Tag } from 'src/types/tag';
 
 export interface PostViewModel {
   id: string;
+  slug?: string;
   title: string;
   content: string | null;
   coverImage: string | null;
@@ -21,6 +24,13 @@ export interface PostViewModel {
 
 export function PostView({ post }: { post: PostViewModel }) {
   const hasHeadings = useMemo(() => parseHeadings(post.content ?? '').length > 0, [post.content]);
+  const recordedRef = useRef(false);
+
+  useEffect(() => {
+    if (!post.slug || recordedRef.current) return;
+    recordedRef.current = true;
+    api.post(ApiUrls.PUBLIC_BLOG_POST_VIEW.replace(':slug', post.slug)).catch(() => {});
+  }, [post.slug]);
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh', overflowX: 'clip' }}>
       <main className="relative z-10 max-w-[1060px] mx-auto px-7 pt-[150px]">
