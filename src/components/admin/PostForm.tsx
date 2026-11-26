@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { format } from 'date-fns';
 import { ArrowLeft, CalendarClock, CircleDot, Clock, Hash, Image as ImageIcon, Tags } from 'lucide-react';
 import { Input } from '@/components/components/ui/input';
+import { Textarea } from '@/components/components/ui/textarea';
 import { Button } from '@/components/components/ui/button';
 import { Separator } from '@/components/components/ui/separator';
 import { Calendar } from '@/components/components/ui/calendar';
@@ -132,11 +133,15 @@ export function PostForm({
             className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[#313139] focus-visible:ring-0 md:text-[clamp(28px,3.6vw,38px)]"
           />
 
-          <Input
+          <Textarea
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
             placeholder="Add an excerpt — shown on the blog list…"
-            className={cn(field, '-ml-2 mb-6 mt-1 h-9 text-[15px] text-[#A1A1AA]')}
+            rows={1}
+            className={cn(
+              field,
+              '-ml-2 mb-6 mt-1 h-auto min-h-9 resize-none py-1.5 text-[15px] leading-relaxed text-[#A1A1AA] md:text-[15px] dark:bg-transparent dark:focus-visible:bg-[#131317]',
+            )}
           />
 
           {/* Properties */}
