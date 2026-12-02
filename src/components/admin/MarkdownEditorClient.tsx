@@ -1,17 +1,88 @@
 'use client';
 
-import { useImperativeHandle, useRef, type RefObject } from 'react';
+import { useImperativeHandle, useMemo, useRef, useState, type DragEvent, type RefObject } from 'react';
 import CodeMirror, { EditorView, Prec, keymap, type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { markdown } from '@codemirror/lang-markdown';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 import { Vim, vim } from '@replit/codemirror-vim';
+import { useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { ImagePlus, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { cn } from '@/components/lib/utils';
+import { QueryKeys } from '../../lib/queryKeys';
+import { useUploadImage } from '../../services/uploadService';
 
 export type MarkdownEditorHandle = {
   /** Focus the editor and select `[from, to)`, scrolling it into view. */
   select: (from: number, to: number) => void;
 };
+
+const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
+
+function isImageFile(file: File): boolean {
+  return file.type.startsWith('image/') || (!file.type && IMAGE_EXT_RE.test(file.name));
+}
+
+function hasTransferFiles(dt: DataTransfer | null): boolean {
+  if (!dt) return false;
+  if (dt.files && dt.files.length > 0) return true;
+  if (dt.items) {
+    for (const item of Array.from(dt.items)) {
+      if (item.kind === 'file') return true;
+    }
+  }
+  return false;
+}
+
+function getImageFiles(dt: DataTransfer | null): File[] {
+  if (!dt) return [];
+  const files: File[] = [];
+  if (dt.items && dt.items.length > 0) {
+    for (const item of Array.from(dt.items)) {
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+        if (file && isImageFile(file)) files.push(file);
+      }
+    }
+  }
+  if (files.length === 0 && dt.files && dt.files.length > 0) {
+    for (const file of Array.from(dt.files)) {
+      if (isImageFile(file)) files.push(file);
+    }
+  }
+  return files;
+}
+
+function normalizeImageName(file: File): string {
+  if (file.name && file.name !== 'blob') return file.name;
+  const ext = file.type.split('/')[1]?.split('+')[0] || 'png';
+  return `image.${ext}`;
+}
+
+function makeUniquePlaceholder(name: string, docText: string, reserved: Set<string>): string {
+  const safeName = name.replace(/[\[\]\r\n]/g, '');
+  const base = `![Uploading ${safeName}...]()`;
+  if (!docText.includes(base) && !reserved.has(base)) {
+    reserved.add(base);
+    return base;
+  }
+  let i = 2;
+  while (true) {
+    const candidate = `![Uploading ${safeName} (${i})...]()`;
+    if (!docText.includes(candidate) && !reserved.has(candidate)) {
+      reserved.add(candidate);
+      return candidate;
+    }
+    i++;
+  }
+}
+
+function formatImageMarkdown(name: string, url: string, alt?: string | null): string {
+  const rawAlt = (alt?.trim() || name.replace(/\.[^.]+$/, '') || 'image').replace(/[\[\]\r\n]/g, '');
+  return `![${rawAlt}](${url})`;
+}
 
 /** Matches the plain-textarea look the forms used before. */
 const theme = EditorView.theme(
@@ -81,20 +152,6 @@ const highlight = HighlightStyle.define([
   { tag: t.strikethrough, color: '#6E6E78', textDecoration: 'line-through' },
 ]);
 
-// vim() must come first so its keymap wins over the default one.
-const extensions = [
-  // ...except Ctrl-S, which has to beat vim's key handler and the browser's.
-  Prec.highest(keymap.of([{ key: 'Mod-s', run: submitForm, preventDefault: true }])),
-  // The forms' `sticky top-0` bar (~57px) floats over the scroll container, so
-  // keep that much clear or `gg`/`k` park the cursor underneath it.
-  EditorView.scrollMargins.of(() => ({ top: 72 })),
-  vim({ status: true }),
-  markdown(),
-  syntaxHighlighting(highlight),
-  theme,
-  EditorView.lineWrapping,
-];
-
 export function MarkdownEditorClient({
   value,
   onChange,
@@ -112,6 +169,125 @@ export function MarkdownEditorClient({
   minHeight?: string;
 }) {
   const cmRef = useRef<ReactCodeMirrorRef>(null);
+  const queryClient = useQueryClient();
+  const upload = useUploadImage();
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadingCount, setUploadingCount] = useState(0);
+
+  const latestValueRef = useRef(value);
+  latestValueRef.current = value;
+
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const replacePlaceholder = (target: string, replacement: string) => {
+    const view = cmRef.current?.view;
+    if (view && view.dom.isConnected) {
+      const docText = view.state.doc.toString();
+      const idx = docText.indexOf(target);
+      if (idx === -1) return;
+      view.dispatch({
+        changes: { from: idx, to: idx + target.length, insert: replacement },
+      });
+      latestValueRef.current = view.state.doc.toString();
+      return;
+    }
+
+    // Fallback if the user switched to Preview while an upload was in flight.
+    const current = latestValueRef.current;
+    const idx = current.indexOf(target);
+    if (idx === -1) return;
+    const next = current.slice(0, idx) + replacement + current.slice(idx + target.length);
+    latestValueRef.current = next;
+    onChangeRef.current(next);
+  };
+
+  const handleImageFiles = (files: File[], view: EditorView, from: number, to: number) => {
+    const docText = view.state.doc.toString();
+    const reserved = new Set<string>();
+    const tasks = files.map((file) => {
+      const name = normalizeImageName(file);
+      const token = makeUniquePlaceholder(name, docText, reserved);
+      return { file, name, placeholder: token };
+    });
+
+    const insert = tasks.map((task) => task.placeholder).join('\n');
+    view.focus();
+    view.dispatch({
+      changes: { from, to, insert },
+      selection: { anchor: from + insert.length },
+      scrollIntoView: true,
+    });
+    latestValueRef.current = view.state.doc.toString();
+
+    setUploadingCount((c) => c + tasks.length);
+
+    tasks.forEach(({ file, name, placeholder: token }) => {
+      upload
+        .mutateAsync(file)
+        .then((entry) => {
+          replacePlaceholder(token, formatImageMarkdown(name, entry.url, entry.alt));
+          queryClient.invalidateQueries({ queryKey: [QueryKeys.GALLERY] });
+        })
+        .catch((err) => {
+          replacePlaceholder(token, '');
+          if (!axios.isAxiosError(err)) {
+            toast.error('Image upload failed');
+          }
+        })
+        .finally(() => {
+          setUploadingCount((c) => Math.max(0, c - 1));
+        });
+    });
+  };
+
+  const handleImageFilesRef = useRef(handleImageFiles);
+  handleImageFilesRef.current = handleImageFiles;
+
+  const extensions = useMemo(
+    () => [
+      // ...except Ctrl-S, which has to beat vim's key handler and the browser's.
+      Prec.highest(keymap.of([{ key: 'Mod-s', run: submitForm, preventDefault: true }])),
+      Prec.high(
+        EditorView.domEventHandlers({
+          paste(event, view) {
+            const images = getImageFiles(event.clipboardData);
+            if (images.length === 0) return false;
+            event.preventDefault();
+            const { from, to } = view.state.selection.main;
+            handleImageFilesRef.current(images, view, from, to);
+            return true;
+          },
+          drop(event, view) {
+            if (!hasTransferFiles(event.dataTransfer)) return false;
+            event.preventDefault();
+            setIsDragging(false);
+            const images = getImageFiles(event.dataTransfer);
+            if (images.length === 0) {
+              toast.error('Only image files are supported');
+              return true;
+            }
+            const pos =
+              view.posAtCoords({ x: event.clientX, y: event.clientY }) ??
+              view.state.selection.main.head;
+            handleImageFilesRef.current(images, view, pos, pos);
+            return true;
+          },
+        }),
+      ),
+      // The forms' `sticky top-0` bar (~57px) floats over the scroll container, so
+      // keep that much clear or `gg`/`k` park the cursor underneath it.
+      EditorView.scrollMargins.of(() => ({ top: 72 })),
+      // vim() must come before default keymaps so its keymap wins.
+      vim({ status: true }),
+      markdown(),
+      syntaxHighlighting(highlight),
+      theme,
+      EditorView.lineWrapping,
+    ],
+    [],
+  );
 
   useImperativeHandle(handleRef, () => ({
     select(from, to) {
@@ -126,18 +302,87 @@ export function MarkdownEditorClient({
     },
   }));
 
+  const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    if (!isDragging) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    setIsDragging(false);
+    if (e.defaultPrevented) return;
+    if (!hasTransferFiles(e.dataTransfer)) return;
+    e.preventDefault();
+
+    const view = cmRef.current?.view;
+    if (!view) return;
+
+    const images = getImageFiles(e.dataTransfer);
+    if (images.length === 0) {
+      toast.error('Only image files are supported');
+      return;
+    }
+
+    const pos =
+      view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.doc.length;
+    handleImageFiles(images, view, pos, pos);
+  };
+
   // theme="none": uiw's bundled light theme would otherwise paint the editor white.
   return (
-    <CodeMirror
-      ref={cmRef}
-      theme="none"
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      extensions={extensions}
-      basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false }}
-      minHeight={minHeight}
-      className={cn('font-mono text-[13.5px]', className)}
-    />
+    <div
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className={cn(
+        'relative rounded-lg transition-colors',
+        isDragging && 'bg-[#FF6B6B]/[0.04] ring-1 ring-dashed ring-[#FF6B6B]/60',
+      )}
+    >
+      {isDragging && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[#09090B]/70 backdrop-blur-[1px]">
+          <div className="flex items-center gap-2 rounded-md border border-[#FF6B6B]/40 bg-[#131317] px-3.5 py-2 font-mono text-[12px] text-[#EDEDEF] shadow-lg">
+            <ImagePlus size={14} className="text-[#FF6B6B]" />
+            Drop image to upload
+          </div>
+        </div>
+      )}
+
+      <CodeMirror
+        ref={cmRef}
+        theme="none"
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        extensions={extensions}
+        basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false }}
+        minHeight={minHeight}
+        className={cn('font-mono text-[13.5px]', className)}
+      />
+
+      <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2 font-mono text-[11px] text-[#52525B]">
+        {uploadingCount > 0 ? (
+          <span className="flex items-center gap-1.5 text-[#8A8A93]">
+            <Loader2 size={11} className="animate-spin text-[#FF6B6B]" />
+            Uploading {uploadingCount === 1 ? 'image' : `${uploadingCount} images`}…
+          </span>
+        ) : (
+          <span>Paste or drop images to upload</span>
+        )}
+      </div>
+    </div>
   );
 }
