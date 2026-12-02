@@ -533,3 +533,45 @@ body {
 .prose-spew .hljs-punctuation {
   color: #3ddbd9;
 }
+
+/* ── KaTeX math inside prose blocks ──────────────────────────────────────── */
+
+.prose-spew .katex {
+  color: #ededef;
+  font-size: 1.05em;
+}
+
+.prose-spew .katex * {
+  border-color: currentColor;
+}
+
+.prose-spew .katex-display {
+  margin: 1.25em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0;
+}
+
+.prose-spew .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.prose-spew .katex-block-surface {
+  background-color: #0c0c0f;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.prose-spew .katex-block-surface .katex-display {
+  margin: 0;
+  padding: 0;
+}
+
+/* Inline math & KaTeX delimiter highlighting inside CodeMirror */
+.cm-inline-math-delim {
+  color: #ff6b6b;
+}
+
+.cm-inline-math {
+  color: #4fdcff;
+}

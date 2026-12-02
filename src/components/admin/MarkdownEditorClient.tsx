@@ -1,9 +1,19 @@
 'use client';
 
 import { useImperativeHandle, useMemo, useRef, useState, type DragEvent, type RefObject } from 'react';
-import CodeMirror, { EditorView, Prec, keymap, type ReactCodeMirrorRef } from '@uiw/react-codemirror';
+import CodeMirror, {
+  Decoration,
+  EditorView,
+  Prec,
+  RangeSetBuilder,
+  ViewPlugin,
+  keymap,
+  type DecorationSet,
+  type ReactCodeMirrorRef,
+  type ViewUpdate,
+} from '@uiw/react-codemirror';
 import { markdown } from '@codemirror/lang-markdown';
-import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { HighlightStyle, syntaxHighlighting, syntaxTree } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 import { Vim, vim } from '@replit/codemirror-vim';
 import { useQueryClient } from '@tanstack/react-query';
@@ -154,6 +164,98 @@ const highlight = HighlightStyle.define([
   { tag: t.strikethrough, color: '#6E6E78', textDecoration: 'line-through' },
 ]);
 
+const inlineMathDelimDeco = Decoration.mark({ class: 'cm-inline-math-delim' });
+const inlineMathBodyDeco = Decoration.mark({ class: 'cm-inline-math' });
+
+const CODE_OR_URL_NODES = new Set([
+  'FencedCode',
+  'CodeBlock',
+  'InlineCode',
+  'CodeText',
+  'CodeMark',
+  'URL',
+]);
+
+function isEscaped(text: string, idx: number): boolean {
+  let slashes = 0;
+  for (let i = idx - 1; i >= 0 && text[i] === '\\'; i--) slashes++;
+  return slashes % 2 === 1;
+}
+
+function buildInlineMathDecorations(view: EditorView): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+  const tree = syntaxTree(view.state);
+
+  const isSkippedPos = (pos: number) => {
+    let node: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(pos, 1);
+    while (node) {
+      if (CODE_OR_URL_NODES.has(node.name)) return true;
+      node = node.parent;
+    }
+    return false;
+  };
+
+  let lastLineNum = -1;
+  for (const { from, to } of view.visibleRanges) {
+    let pos = from;
+    while (pos <= to) {
+      const line = view.state.doc.lineAt(pos);
+      if (line.number > lastLineNum) {
+        lastLineNum = line.number;
+        const text = line.text;
+        let i = 0;
+        while (i < text.length) {
+          if (text[i] !== '$' || isEscaped(text, i) || isSkippedPos(line.from + i)) {
+            i++;
+            continue;
+          }
+          const delimLen = text[i + 1] === '$' ? 2 : 1;
+          let closeIdx = -1;
+          let j = i + delimLen;
+          while (j < text.length) {
+            if (text[j] === '$' && !isEscaped(text, j) && !isSkippedPos(line.from + j)) {
+              const isDouble = text[j + 1] === '$';
+              if ((delimLen === 2 && isDouble) || (delimLen === 1 && !isDouble)) {
+                closeIdx = j;
+                break;
+              }
+            }
+            j++;
+          }
+          if (closeIdx > i + delimLen) {
+            const absStart = line.from + i;
+            const absEnd = line.from + closeIdx;
+            builder.add(absStart, absStart + delimLen, inlineMathDelimDeco);
+            builder.add(absStart + delimLen, absEnd, inlineMathBodyDeco);
+            builder.add(absEnd, absEnd + delimLen, inlineMathDelimDeco);
+            i = closeIdx + delimLen;
+          } else {
+            i += delimLen;
+          }
+        }
+      }
+      if (line.to >= to) break;
+      pos = line.to + 1;
+    }
+  }
+  return builder.finish();
+}
+
+const inlineMathHighlighter = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = buildInlineMathDecorations(view);
+    }
+    update(update: ViewUpdate) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildInlineMathDecorations(update.view);
+      }
+    }
+  },
+  { decorations: (v) => v.decorations },
+);
+
 export function MarkdownEditorClient({
   value,
   onChange,
@@ -287,6 +389,7 @@ export function MarkdownEditorClient({
       vim({ status: true }),
       markdown(),
       syntaxHighlighting(highlight),
+      inlineMathHighlighter,
       theme,
       EditorView.lineWrapping,
     ],

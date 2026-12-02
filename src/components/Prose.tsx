@@ -1,13 +1,60 @@
 'use client';
 
+import 'katex/dist/katex.min.css';
 import { isValidElement, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 import rehypeHighlight from 'rehype-highlight';
+import rehypeKatex from 'rehype-katex';
 import rehypeSlug from 'rehype-slug';
 import { Check, Copy } from 'lucide-react';
 import { MermaidDiagram } from './MermaidDiagram';
 import { MetricsGrid } from './MetricsGrid';
+import { KatexBlock } from './KatexBlock';
+
+interface HastNode {
+  type?: string;
+  tagName?: string;
+  properties?: { className?: string[] | string };
+  children?: HastNode[];
+}
+
+/**
+ * Re-tags fenced ```math code blocks before rehype-katex runs so they render
+ * inside <KatexBlock> consistently with ```katex, while $$...$$ and $...$
+ * are still handled inline/display by rehype-katex.
+ */
+function preserveFencedMathBlocks() {
+  const walk = (node: HastNode) => {
+    if (node.type === 'element' && node.tagName === 'pre' && Array.isArray(node.children)) {
+      for (const child of node.children) {
+        if (child.type === 'element' && child.tagName === 'code' && child.properties) {
+          const raw = child.properties.className;
+          const classes = Array.isArray(raw)
+            ? raw
+            : typeof raw === 'string'
+              ? raw.split(/\s+/)
+              : null;
+          if (
+            classes &&
+            classes.includes('language-math') &&
+            !classes.includes('math-display') &&
+            !classes.includes('math-inline')
+          ) {
+            child.properties.className = classes.map((c) =>
+              c === 'language-math' ? 'language-math-block' : c,
+            );
+          }
+        }
+      }
+    }
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) walk(child);
+    }
+  };
+  return (tree: HastNode) => walk(tree);
+}
 
 function extractText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
@@ -52,6 +99,14 @@ function CodeBlock({
   }
   if (normalizedLang === 'metrics' || normalizedLang === 'stats') {
     return <MetricsGrid code={extractText(children).replace(/\n$/, '')} />;
+  }
+  if (normalizedLang === 'katex' || normalizedLang === 'math-block') {
+    return (
+      <KatexBlock
+        code={extractText(children).replace(/\n$/, '')}
+        language={normalizedLang === 'math-block' ? 'math' : 'katex'}
+      />
+    );
   }
 
   const handleCopy = async () => {
@@ -107,8 +162,16 @@ export function Prose({ children }: { children: string }) {
   return (
     <div className="prose-spew">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSlug, [rehypeHighlight, { plainText: ['mermaid', 'metrics', 'stats'] }]]}
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[
+          rehypeSlug,
+          preserveFencedMathBlocks,
+          [rehypeKatex, { errorColor: '#ff6b6b', strict: 'ignore' }],
+          [
+            rehypeHighlight,
+            { plainText: ['mermaid', 'metrics', 'stats', 'katex', 'math', 'math-block'] },
+          ],
+        ]}
         components={{ pre: CodeBlock }}
       >
         {children}
