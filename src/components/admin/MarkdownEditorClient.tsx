@@ -160,7 +160,7 @@ const highlight = HighlightStyle.define([
   { tag: t.url, color: '#6E6E78' },
   { tag: t.monospace, color: '#10B981' },
   { tag: t.quote, color: '#8A8A93', fontStyle: 'italic' },
-  { tag: [t.list, t.processingInstruction], color: '#FF6B6B' },
+  { tag: t.processingInstruction, color: '#FF6B6B' },
   { tag: t.strikethrough, color: '#6E6E78', textDecoration: 'line-through' },
 ]);
 
