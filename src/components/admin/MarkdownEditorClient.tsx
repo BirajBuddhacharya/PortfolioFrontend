@@ -379,7 +379,7 @@ export function MarkdownEditorClient({
             Uploading {uploadingCount === 1 ? 'image' : `${uploadingCount} images`}…
           </span>
         ) : (
-          <span>Paste or drop images to upload</span>
+          <span></span>
         )}
       </div>
     </div>
