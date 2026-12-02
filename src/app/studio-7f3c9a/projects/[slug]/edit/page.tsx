@@ -1,26 +1,34 @@
 'use client';
 
-import { use } from 'react';
-import { useRouter } from 'next/navigation';
+import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { ProjectForm } from '../../../../../components/admin/ProjectForm';
 import { ProjectFormSkeleton } from '../../../../../components/admin/ProjectFormSkeleton';
 import { useProjectDetail, useUpdateProject } from '../../../../../services/projectsService';
+import type { Project } from '../../../../../types/project';
 
 const mono = 'var(--font-jetbrains-mono), monospace';
 
 export default function EditProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const router = useRouter();
   const { data: project, isLoading, isError } = useProjectDetail(slug);
+  const [loadedProject, setLoadedProject] = useState<Project | undefined>(undefined);
   const updateProject = useUpdateProject();
+
+  useEffect(() => {
+    if (project && !loadedProject) setLoadedProject(project);
+  }, [project, loadedProject]);
+
+  const activeProject = loadedProject ?? project;
+  const notFound = !activeProject && (isError || !isLoading);
 
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
       <main className="mx-auto max-w-[1080px] px-7 pb-12">
-        {isLoading && <ProjectFormSkeleton />}
+        {isLoading && !activeProject && <ProjectFormSkeleton />}
 
-        {isError && (
+        {notFound && (
           <div className="pt-12 flex flex-col gap-3">
             <p style={{ color: '#8A8A93' }}>Project not found.</p>
             <Link href="/studio-7f3c9a/projects" style={{ color: '#FF6B6B', fontFamily: mono, fontSize: 13 }}>
@@ -29,13 +37,17 @@ export default function EditProjectPage({ params }: { params: Promise<{ slug: st
           </div>
         )}
 
-        {project && (
+        {activeProject && (
           <ProjectForm
-            project={project}
+            project={activeProject}
             saving={updateProject.isPending}
             onSave={async (data) => {
-              await updateProject.mutateAsync({ id: project.id, ...data });
-              router.push('/studio-7f3c9a/projects');
+              const updated = await updateProject.mutateAsync({ id: activeProject.id, ...data });
+              setLoadedProject(updated);
+              if (typeof window !== 'undefined' && updated.slug) {
+                window.history.replaceState(null, '', `/studio-7f3c9a/projects/${updated.slug}/edit`);
+              }
+              toast.success('Saved');
             }}
           />
         )}

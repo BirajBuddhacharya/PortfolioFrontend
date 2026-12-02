@@ -244,6 +244,8 @@ export function ProjectForm({
       });
       removeLocalDraft(draftKey);
     } catch {
+      // Error toast handled by apiClient interceptor
+    } finally {
       isSubmittingRef.current = false;
     }
   };

@@ -1,8 +1,8 @@
 'use client';
 
 import { use, useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { PostForm } from '../../../../../components/admin/PostForm';
 import { PostFormSkeleton } from '../../../../../components/admin/PostFormSkeleton';
 import { useAdminPostDetail, useUpdatePost } from '../../../../../services/adminService';
@@ -12,7 +12,6 @@ const mono = 'var(--font-jetbrains-mono), monospace';
 
 export default function EditPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const router = useRouter();
   const { data: post, isLoading, isError } = useAdminPostDetail(slug);
   const [loadedPost, setLoadedPost] = useState<BlogPost | undefined>(undefined);
   const updatePost = useUpdatePost();
@@ -53,8 +52,12 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
             saving={updatePost.isPending}
             onAutoSave={handleAutoSave}
             onSave={async (data) => {
-              await updatePost.mutateAsync({ id: activePost.id, ...data });
-              router.push('/studio-7f3c9a/blogs');
+              const updated = await updatePost.mutateAsync({ id: activePost.id, ...data });
+              setLoadedPost(updated);
+              if (typeof window !== 'undefined' && updated.slug) {
+                window.history.replaceState(null, '', `/studio-7f3c9a/blogs/${updated.slug}/edit`);
+              }
+              toast.success('Saved');
             }}
           />
         )}

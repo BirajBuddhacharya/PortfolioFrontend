@@ -130,6 +130,7 @@ const theme = EditorView.theme(
       fontSize: '11.5px',
     },
     '.cm-vim-panel input': { color: '#EDEDEF', outline: 'none' },
+    '.cm-vim-panel .cm-vim-message': { color: '#EDEDEF !important' },
   },
   { dark: true },
 );

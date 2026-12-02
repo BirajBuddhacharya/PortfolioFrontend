@@ -248,8 +248,12 @@ export function PostForm({
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     try {
       await onSave(buildPayload());
+      lastSavedSnapshotRef.current = draftSnapshot;
+      setAutoSaveStatus('saved');
       removeLocalDraft(draftKey);
     } catch {
+      // Error toast handled by apiClient interceptor
+    } finally {
       isSubmittingRef.current = false;
     }
   };

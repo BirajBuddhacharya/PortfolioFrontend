@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { PostForm } from "../../../../components/admin/PostForm";
 import { useCreatePost, useUpdatePost } from "../../../../services/adminService";
 import type { BlogPost, CreateBlogPostPayload } from "../../../../types/blog";
@@ -13,10 +13,10 @@ import {
 } from "../../../../lib/draftStorage";
 
 export default function NewPostPage() {
-  const router = useRouter();
   const { mutateAsync: createPost } = useCreatePost();
   const { mutateAsync: updatePost } = useUpdatePost();
   const [manualSaving, setManualSaving] = useState(false);
+  const [savedPost, setSavedPost] = useState<BlogPost | undefined>(undefined);
 
   const draftIdRef = useRef<string | null>(null);
   const createPromiseRef = useRef<Promise<BlogPost> | null>(null);
@@ -67,14 +67,19 @@ export default function NewPostPage() {
     >
       <main className="mx-auto max-w-[1080px] px-7 pb-12">
         <PostForm
+          post={savedPost}
           saving={manualSaving}
           onAutoSave={persistDraftOrPost}
           onSave={async (data) => {
             setManualSaving(true);
             try {
-              await persistDraftOrPost(data);
+              const saved = await persistDraftOrPost(data);
               removeLocalDraft(BLOG_NEW_DRAFT_ID_KEY);
-              router.push("/studio-7f3c9a/blogs");
+              setSavedPost(saved);
+              if (typeof window !== "undefined" && saved.slug) {
+                window.history.replaceState(null, "", `/studio-7f3c9a/blogs/${saved.slug}/edit`);
+              }
+              toast.success("Saved");
             } finally {
               setManualSaving(false);
             }
