@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import { Check, Copy } from 'lucide-react';
+import { MermaidDiagram } from './MermaidDiagram';
 
 function extractText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
@@ -43,6 +44,10 @@ function CodeBlock({
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
+
+  if (language?.toLowerCase() === 'mermaid') {
+    return <MermaidDiagram code={extractText(children).replace(/\n$/, '')} />;
+  }
 
   const handleCopy = async () => {
     const text = extractText(children).replace(/\n$/, '');
@@ -98,7 +103,7 @@ export function Prose({ children }: { children: string }) {
     <div className="prose-spew">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSlug, rehypeHighlight]}
+        rehypePlugins={[rehypeSlug, [rehypeHighlight, { plainText: ['mermaid'] }]]}
         components={{ pre: CodeBlock }}
       >
         {children}
