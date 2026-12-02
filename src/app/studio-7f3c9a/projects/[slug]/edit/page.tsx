@@ -33,12 +33,10 @@ export default function EditProjectPage({ params }: { params: Promise<{ slug: st
           <ProjectForm
             project={project}
             saving={updateProject.isPending}
-            onSave={(data) =>
-              updateProject.mutate(
-                { id: project.id, ...data },
-                { onSuccess: () => router.push('/studio-7f3c9a/projects') },
-              )
-            }
+            onSave={async (data) => {
+              await updateProject.mutateAsync({ id: project.id, ...data });
+              router.push('/studio-7f3c9a/projects');
+            }}
           />
         )}
       </main>

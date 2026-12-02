@@ -1,10 +1,16 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PostForm } from "../../../../components/admin/PostForm";
 import { useCreatePost, useUpdatePost } from "../../../../services/adminService";
 import type { BlogPost, CreateBlogPostPayload } from "../../../../types/blog";
+import {
+  BLOG_NEW_DRAFT_ID_KEY,
+  readLocalDraft,
+  removeLocalDraft,
+  writeLocalDraft,
+} from "../../../../lib/draftStorage";
 
 export default function NewPostPage() {
   const router = useRouter();
@@ -15,10 +21,24 @@ export default function NewPostPage() {
   const draftIdRef = useRef<string | null>(null);
   const createPromiseRef = useRef<Promise<BlogPost> | null>(null);
 
+  useEffect(() => {
+    const savedId = readLocalDraft<string>(BLOG_NEW_DRAFT_ID_KEY);
+    if (typeof savedId === "string" && savedId) {
+      draftIdRef.current = savedId;
+    }
+  }, []);
+
   const persistDraftOrPost = useCallback(
     async (data: CreateBlogPostPayload) => {
       if (draftIdRef.current) {
-        return updatePost({ id: draftIdRef.current, ...data });
+        try {
+          return await updatePost({ id: draftIdRef.current, ...data });
+        } catch (err) {
+          const status = (err as { response?: { status?: number } })?.response?.status;
+          if (status !== 404) throw err;
+          draftIdRef.current = null;
+          removeLocalDraft(BLOG_NEW_DRAFT_ID_KEY);
+        }
       }
       if (createPromiseRef.current) {
         const created = await createPromiseRef.current;
@@ -26,6 +46,7 @@ export default function NewPostPage() {
       }
       const promise = createPost(data).then((created) => {
         draftIdRef.current = created.id;
+        writeLocalDraft(BLOG_NEW_DRAFT_ID_KEY, created.id);
         createPromiseRef.current = null;
         return created;
       });
@@ -52,6 +73,7 @@ export default function NewPostPage() {
             setManualSaving(true);
             try {
               await persistDraftOrPost(data);
+              removeLocalDraft(BLOG_NEW_DRAFT_ID_KEY);
               router.push("/studio-7f3c9a/blogs");
             } finally {
               setManualSaving(false);

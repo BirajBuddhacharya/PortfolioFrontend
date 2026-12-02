@@ -52,12 +52,10 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
             post={activePost}
             saving={updatePost.isPending}
             onAutoSave={handleAutoSave}
-            onSave={(data) =>
-              updatePost.mutate(
-                { id: activePost.id, ...data },
-                { onSuccess: () => router.push('/studio-7f3c9a/blogs') },
-              )
-            }
+            onSave={async (data) => {
+              await updatePost.mutateAsync({ id: activePost.id, ...data });
+              router.push('/studio-7f3c9a/blogs');
+            }}
           />
         )}
       </main>

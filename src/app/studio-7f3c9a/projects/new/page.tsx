@@ -13,11 +13,10 @@ export default function NewProjectPage() {
       <main className="max-w-[820px] mx-auto px-7 pb-12">
         <ProjectForm
           saving={createProject.isPending}
-          onSave={(data) =>
-            createProject.mutate(data, {
-              onSuccess: () => router.push('/studio-7f3c9a/projects'),
-            })
-          }
+          onSave={async (data) => {
+            await createProject.mutateAsync(data);
+            router.push('/studio-7f3c9a/projects');
+          }}
         />
       </main>
     </div>

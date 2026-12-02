@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const toSlug = (s: string) =>
   s
@@ -36,6 +36,32 @@ import type { Project, CreateProjectPayload } from "../../types/project";
 import { ProjectStatus } from "../../types/project";
 import type { Tag } from "../../types/tag";
 import { ImagePickerButton } from "./ImagePickerButton";
+import {
+  getProjectDraftKey,
+  readLocalDraft,
+  removeLocalDraft,
+  writeLocalDraft,
+} from "../../lib/draftStorage";
+
+interface ProjectLocalDraft {
+  title: string;
+  slug: string;
+  slugEdited: boolean;
+  blurb: string;
+  summary: string;
+  content: string;
+  year: string;
+  status: ProjectStatus;
+  tags: Tag[];
+  gallery: string[];
+  live: string;
+  repo: string;
+  coverImage: string;
+  coverAccent: string;
+  coverColor: string;
+  coverHeight: number;
+  metrics: { value: string; label: string }[];
+}
 
 /* ── Form ─────────────────────────────────────────────────────────────────── */
 export function ProjectForm({
@@ -45,9 +71,10 @@ export function ProjectForm({
 }: {
   project?: Project;
   saving: boolean;
-  onSave: (data: CreateProjectPayload) => void;
+  onSave: (data: CreateProjectPayload) => void | Promise<unknown>;
 }) {
   const isEdit = !!project;
+  const draftKey = getProjectDraftKey(project?.id);
 
   const [title, setTitle] = useState(project?.title ?? "");
   const [slug, setSlug] = useState(project?.slug ?? "");
@@ -73,6 +100,117 @@ export function ProjectForm({
     project?.metrics ?? [],
   );
   const [preview, setPreview] = useState(false);
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
+  const isSubmittingRef = useRef(false);
+
+  const initialBaselineJson = useMemo(
+    () =>
+      JSON.stringify({
+        title: project?.title ?? "",
+        slug: project?.slug ?? "",
+        slugEdited: isEdit,
+        blurb: project?.blurb ?? "",
+        summary: project?.summary ?? "",
+        content: project?.content ?? "",
+        year: project?.year ?? "",
+        status: project?.status ?? ProjectStatus.ACTIVE,
+        tags: project?.tags ?? [],
+        gallery: project?.gallery ?? [],
+        live: project?.live ?? "",
+        repo: project?.repo ?? "",
+        coverImage: project?.coverImage ?? "",
+        coverAccent: project?.coverAccent ?? "#FF6B6B",
+        coverColor: project?.coverColor ?? "#141418",
+        coverHeight: project?.coverHeight ?? 260,
+        metrics: project?.metrics ?? [],
+      } satisfies ProjectLocalDraft),
+    // Capture initial server/empty baseline per draftKey
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [draftKey],
+  );
+
+  // Restore draft from localStorage on mount / draftKey change
+  useEffect(() => {
+    const saved = readLocalDraft<Partial<ProjectLocalDraft>>(draftKey);
+    if (saved) {
+      if (typeof saved.title === "string") setTitle(saved.title);
+      if (typeof saved.slug === "string") setSlug(saved.slug);
+      if (typeof saved.slugEdited === "boolean") setSlugEdited(saved.slugEdited);
+      if (typeof saved.blurb === "string") setBlurb(saved.blurb);
+      if (typeof saved.summary === "string") setSummary(saved.summary);
+      if (typeof saved.content === "string") setContent(saved.content);
+      if (typeof saved.year === "string") setYear(saved.year);
+      if (
+        saved.status &&
+        Object.values(ProjectStatus).includes(saved.status)
+      ) {
+        setStatus(saved.status);
+      }
+      if (Array.isArray(saved.tags)) setTags(saved.tags);
+      if (Array.isArray(saved.gallery)) setGallery(saved.gallery);
+      if (typeof saved.live === "string") setLive(saved.live);
+      if (typeof saved.repo === "string") setRepo(saved.repo);
+      if (typeof saved.coverImage === "string") setCoverImage(saved.coverImage);
+      if (typeof saved.coverAccent === "string") setCoverAccent(saved.coverAccent);
+      if (typeof saved.coverColor === "string") setCoverColor(saved.coverColor);
+      if (typeof saved.coverHeight === "number" && Number.isFinite(saved.coverHeight)) {
+        setCoverHeight(saved.coverHeight);
+      }
+      if (Array.isArray(saved.metrics)) setMetrics(saved.metrics);
+    }
+    setHydratedKey(draftKey);
+  }, [draftKey]);
+
+  const currentLocalDraft = useMemo<ProjectLocalDraft>(
+    () => ({
+      title,
+      slug,
+      slugEdited,
+      blurb,
+      summary,
+      content,
+      year,
+      status,
+      tags,
+      gallery,
+      live,
+      repo,
+      coverImage,
+      coverAccent,
+      coverColor,
+      coverHeight,
+      metrics,
+    }),
+    [
+      title,
+      slug,
+      slugEdited,
+      blurb,
+      summary,
+      content,
+      year,
+      status,
+      tags,
+      gallery,
+      live,
+      repo,
+      coverImage,
+      coverAccent,
+      coverColor,
+      coverHeight,
+      metrics,
+    ],
+  );
+
+  // Persist changes to localStorage while writing so refresh does not lose edits
+  useEffect(() => {
+    if (hydratedKey !== draftKey || isSubmittingRef.current) return;
+    if (JSON.stringify(currentLocalDraft) === initialBaselineJson) {
+      removeLocalDraft(draftKey);
+      return;
+    }
+    writeLocalDraft(draftKey, currentLocalDraft);
+  }, [hydratedKey, draftKey, currentLocalDraft, initialBaselineJson]);
 
   useEffect(() => {
     if (!slugEdited) setSlug(toSlug(title));
@@ -80,26 +218,32 @@ export function ProjectForm({
 
   const trimmed = (s: string) => (s.trim() ? s.trim() : undefined);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
-      title: title.trim(),
-      slug: slug.trim(),
-      blurb: trimmed(blurb),
-      summary: trimmed(summary),
-      content: trimmed(content),
-      year: trimmed(year),
-      status,
-      tagIds: tags.map((t) => t.id),
-      gallery,
-      metrics: metrics.filter((m) => m.value.trim() || m.label.trim()),
-      live: trimmed(live),
-      repo: trimmed(repo),
-      coverImage: trimmed(coverImage),
-      coverAccent,
-      coverColor,
-      coverHeight,
-    });
+    isSubmittingRef.current = true;
+    try {
+      await onSave({
+        title: title.trim(),
+        slug: slug.trim(),
+        blurb: trimmed(blurb),
+        summary: trimmed(summary),
+        content: trimmed(content),
+        year: trimmed(year),
+        status,
+        tagIds: tags.map((t) => t.id),
+        gallery,
+        metrics: metrics.filter((m) => m.value.trim() || m.label.trim()),
+        live: trimmed(live),
+        repo: trimmed(repo),
+        coverImage: trimmed(coverImage),
+        coverAccent,
+        coverColor,
+        coverHeight,
+      });
+      removeLocalDraft(draftKey);
+    } catch {
+      isSubmittingRef.current = false;
+    }
   };
 
   return (

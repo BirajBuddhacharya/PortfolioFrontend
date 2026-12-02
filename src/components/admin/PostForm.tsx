@@ -22,9 +22,22 @@ import { BlogStatus } from '../../common/enums/blog-status.enum';
 import type { BlogPost, CreateBlogPostPayload } from '../../types/blog';
 import type { Tag } from '../../types/tag';
 import { ImagePickerButton } from './ImagePickerButton';
+import { getBlogDraftKey, readLocalDraft, removeLocalDraft, writeLocalDraft } from '../../lib/draftStorage';
 
 /** `2026-09-26T10:00:00.000Z` → `2026-09-26` for a date input. */
 const toDateInput = (iso?: string | null) => (iso ? iso.slice(0, 10) : '');
+
+interface PostLocalDraft {
+  title: string;
+  slug: string;
+  slugEdited: boolean;
+  excerpt: string;
+  content: string;
+  tags: Tag[];
+  status: BlogStatus;
+  coverImage: string;
+  publishedAt: string;
+}
 
 export function PostForm({
   post,
@@ -34,10 +47,11 @@ export function PostForm({
 }: {
   post?: BlogPost;
   saving: boolean;
-  onSave: (data: CreateBlogPostPayload) => void;
+  onSave: (data: CreateBlogPostPayload) => void | Promise<unknown>;
   onAutoSave?: (data: CreateBlogPostPayload) => Promise<unknown>;
 }) {
   const isEdit = !!post;
+  const draftKey = getBlogDraftKey(post?.id);
 
   const [title, setTitle] = useState(post?.title ?? '');
   const [slug, setSlug] = useState(post?.slug ?? '');
@@ -54,12 +68,100 @@ export function PostForm({
   const [preview, setPreview] = useState(false);
   const [activeSlug, setActiveSlug] = useState<string>();
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
 
   const bodyRef = useRef<MarkdownEditorHandle>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const lastSavedSnapshotRef = useRef<string | null>(null);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSubmittingRef = useRef(false);
+
+  const initialBaselineJson = useMemo(
+    () =>
+      JSON.stringify({
+        title: post?.title ?? '',
+        slug: post?.slug ?? '',
+        slugEdited: isEdit,
+        excerpt: post?.excerpt ?? '',
+        content: post?.content ?? '',
+        tags: post?.tags ?? [],
+        status: post?.status ?? BlogStatus.DRAFT,
+        coverImage: post?.coverImage ?? '',
+        publishedAt: toDateInput(post?.publishedAt),
+      } satisfies PostLocalDraft),
+    // Capture initial server/empty baseline per draftKey
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [draftKey],
+  );
+
+  // Restore draft from localStorage on mount / draftKey change
+  useEffect(() => {
+    const saved = readLocalDraft<Partial<PostLocalDraft>>(draftKey);
+    if (saved) {
+      const nextTitle = typeof saved.title === 'string' ? saved.title : post?.title ?? '';
+      const nextSlug = typeof saved.slug === 'string' ? saved.slug : post?.slug ?? '';
+      const nextSlugEdited = typeof saved.slugEdited === 'boolean' ? saved.slugEdited : isEdit;
+      const nextExcerpt = typeof saved.excerpt === 'string' ? saved.excerpt : post?.excerpt ?? '';
+      const nextContent = typeof saved.content === 'string' ? saved.content : post?.content ?? '';
+      const nextTags = Array.isArray(saved.tags) ? saved.tags : post?.tags ?? [];
+      const nextStatus =
+        saved.status && Object.values(BlogStatus).includes(saved.status)
+          ? saved.status
+          : post?.status ?? BlogStatus.DRAFT;
+      const nextCoverImage =
+        typeof saved.coverImage === 'string' ? saved.coverImage : post?.coverImage ?? '';
+      const nextPublishedAt =
+        typeof saved.publishedAt === 'string' ? saved.publishedAt : toDateInput(post?.publishedAt);
+
+      setTitle(nextTitle);
+      setSlug(nextSlug);
+      setSlugEdited(nextSlugEdited);
+      setExcerpt(nextExcerpt);
+      setContent(nextContent);
+      setTags(nextTags);
+      setStatus(nextStatus);
+      setCoverImage(nextCoverImage);
+      setPublishedAt(nextPublishedAt);
+      if (nextPublishedAt) setCalendarMonth(new Date(nextPublishedAt));
+
+      lastSavedSnapshotRef.current = JSON.stringify({
+        title: nextTitle.trim(),
+        slug: nextSlug.trim(),
+        excerpt: nextExcerpt.trim(),
+        content: nextContent.trim(),
+        tagIds: nextTags.map((t) => t.id),
+        coverImage: nextCoverImage.trim(),
+        publishedAt: nextPublishedAt,
+      });
+    }
+    setHydratedKey(draftKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey]);
+
+  const currentLocalDraft = useMemo<PostLocalDraft>(
+    () => ({
+      title,
+      slug,
+      slugEdited,
+      excerpt,
+      content,
+      tags,
+      status,
+      coverImage,
+      publishedAt,
+    }),
+    [title, slug, slugEdited, excerpt, content, tags, status, coverImage, publishedAt],
+  );
+
+  // Persist changes to localStorage while writing so refresh does not lose edits
+  useEffect(() => {
+    if (hydratedKey !== draftKey || isSubmittingRef.current) return;
+    if (JSON.stringify(currentLocalDraft) === initialBaselineJson) {
+      removeLocalDraft(draftKey);
+      return;
+    }
+    writeLocalDraft(draftKey, currentLocalDraft);
+  }, [hydratedKey, draftKey, currentLocalDraft, initialBaselineJson]);
 
   const headings = useMemo(() => parseHeadings(content), [content]);
 
@@ -115,6 +217,7 @@ export function PostForm({
   );
 
   useEffect(() => {
+    if (hydratedKey !== draftKey) return;
     if (lastSavedSnapshotRef.current === null) {
       lastSavedSnapshotRef.current = draftSnapshot;
       return;
@@ -145,13 +248,18 @@ export function PostForm({
       if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftSnapshot, onAutoSave, saving]);
+  }, [draftSnapshot, onAutoSave, saving, hydratedKey, draftKey]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     isSubmittingRef.current = true;
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    onSave(buildPayload());
+    try {
+      await onSave(buildPayload());
+      removeLocalDraft(draftKey);
+    } catch {
+      isSubmittingRef.current = false;
+    }
   };
 
   return (
