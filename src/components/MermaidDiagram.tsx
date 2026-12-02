@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, Code2, Copy, Eye } from 'lucide-react';
 import type { Mermaid } from 'mermaid';
+import { attachChartHover, type ChartHoverPayload } from './mermaidChartHover';
 
-const THEME_VERSION = 3;
+const THEME_VERSION = 4;
 
 let mermaidPromise: Promise<Mermaid> | null = null;
 
@@ -278,11 +279,14 @@ export function MermaidDiagram({ code }: { code: string }) {
   const baseId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const renderCountRef = useRef(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const diagramAreaRef = useRef<HTMLDivElement | null>(null);
+  const svgHostRef = useRef<HTMLDivElement | null>(null);
 
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [hover, setHover] = useState<ChartHoverPayload | null>(null);
 
   useEffect(() => {
     return () => {
@@ -321,6 +325,28 @@ export function MermaidDiagram({ code }: { code: string }) {
     };
   }, [code, baseId]);
 
+  useEffect(() => {
+    setHover(null);
+    const host = svgHostRef.current;
+    if (!host) return;
+    if (!svg || showCode || error) {
+      host.innerHTML = '';
+      return;
+    }
+    host.innerHTML = svg;
+    const svgEl = host.querySelector('svg');
+    if (!(svgEl instanceof SVGSVGElement)) return;
+    return attachChartHover(svgEl, code, setHover);
+  }, [svg, showCode, error, code]);
+
+  const hasHover = hover !== null;
+  useEffect(() => {
+    if (!hasHover) return;
+    const clear = () => setHover(null);
+    window.addEventListener('scroll', clear, { passive: true, capture: true });
+    return () => window.removeEventListener('scroll', clear, { capture: true });
+  }, [hasHover]);
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
@@ -338,6 +364,10 @@ export function MermaidDiagram({ code }: { code: string }) {
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
   };
+
+  const flipLeft =
+    typeof window !== 'undefined' && hover ? hover.clientX > window.innerWidth - 240 : false;
+  const flipBelow = hover ? hover.clientY < 110 : false;
 
   return (
     <div className="prose-code-block">
@@ -402,9 +432,70 @@ export function MermaidDiagram({ code }: { code: string }) {
         </pre>
       ) : svg ? (
         <div
-          dangerouslySetInnerHTML={{ __html: svg }}
-          className="mermaid-diagram flex justify-center overflow-x-auto p-6 [&_svg]:h-auto [&_svg]:max-w-full"
-        />
+          ref={diagramAreaRef}
+          onMouseLeave={() => setHover(null)}
+          className="relative"
+        >
+          <div
+            ref={svgHostRef}
+            className="mermaid-diagram flex justify-center overflow-x-auto p-6 [&_svg]:h-auto [&_svg]:max-w-full"
+          />
+          {hover && (
+            <div
+              role="status"
+              aria-live="polite"
+              style={{
+                left: `${hover.clientX}px`,
+                top: `${hover.clientY}px`,
+                transform: `translate(${flipLeft ? 'calc(-100% - 14px)' : '14px'}, ${
+                  flipBelow ? '16px' : 'calc(-100% - 14px)'
+                })`,
+              }}
+              className="pointer-events-none fixed z-50 min-w-[152px] max-w-[260px] rounded-lg border border-white/[0.12] bg-[#131317]/95 px-3 py-2 font-mono text-[11.5px] shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur-md"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate font-medium text-[#EDEDEF]">
+                  {hover.title}
+                </span>
+                {hover.badge && (
+                  <span className="shrink-0 rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.05em] text-[#FF9E9E]">
+                    {hover.badge}
+                  </span>
+                )}
+              </div>
+              {hover.subtitle && (
+                <div className="mt-0.5 truncate text-[10.5px] text-[#8A8A93]">
+                  {hover.subtitle}
+                </div>
+              )}
+              {hover.rows.length > 0 && (
+                <div className="mt-1.5 space-y-1 border-t border-white/[0.08] pt-1.5">
+                  {hover.rows.map((row, idx) => (
+                    <div
+                      key={`${row.label}-${idx}`}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <span className="flex items-center gap-1.5 truncate text-[#A1A1AA]">
+                        {row.color && (
+                          <span
+                            className="inline-block h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: row.color }}
+                          />
+                        )}
+                        <span className={row.active ? 'text-[#EDEDEF]' : ''}>
+                          {row.label}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-[#EDEDEF]">
+                        {row.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       ) : (
         <div className="flex items-center justify-center p-8 font-mono text-[12px] text-[#6E6E78]">
           Rendering diagram…
