@@ -48,6 +48,9 @@ export function PostForm({
   const [status, setStatus] = useState<BlogStatus>(post?.status ?? BlogStatus.DRAFT);
   const [coverImage, setCoverImage] = useState(post?.coverImage ?? '');
   const [publishedAt, setPublishedAt] = useState(toDateInput(post?.publishedAt));
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() =>
+    post?.publishedAt ? new Date(toDateInput(post.publishedAt)) : new Date(),
+  );
   const [preview, setPreview] = useState(false);
   const [activeSlug, setActiveSlug] = useState<string>();
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -257,9 +260,39 @@ export function PostForm({
                   <Calendar
                     mode="single"
                     selected={publishedAt ? new Date(publishedAt) : undefined}
-                    onSelect={(date) => setPublishedAt(date ? format(date, 'yyyy-MM-dd') : '')}
-
+                    onSelect={(date) => {
+                      setPublishedAt(date ? format(date, 'yyyy-MM-dd') : '');
+                      if (date) setCalendarMonth(date);
+                    }}
+                    month={calendarMonth}
+                    onMonthChange={setCalendarMonth}
                   />
+                  <div className="flex items-center justify-between border-t border-border px-3 py-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        const today = new Date();
+                        setPublishedAt(format(today, 'yyyy-MM-dd'));
+                        setCalendarMonth(today);
+                      }}
+                      className="h-7 px-2 font-mono text-[11.5px] text-[#FF6B6B] hover:bg-[#FF6B6B]/10 hover:text-[#FF6B6B]"
+                    >
+                      Today
+                    </Button>
+                    {publishedAt && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPublishedAt('')}
+                        className="h-7 px-2 font-mono text-[11.5px] text-[#6E6E78] hover:text-[#EDEDEF]"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
                 </PopoverContent>
               </Popover>
             </Row>
