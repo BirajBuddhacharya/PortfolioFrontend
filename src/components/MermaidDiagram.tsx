@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Check, Code2, Copy, Eye } from 'lucide-react';
 import type { Mermaid } from 'mermaid';
 
+const THEME_VERSION = 3;
+
 let mermaidPromise: Promise<Mermaid> | null = null;
 
 async function loadMermaidWithRetry(retries = 2): Promise<Mermaid> {
@@ -13,26 +15,241 @@ async function loadMermaidWithRetry(retries = 2): Promise<Mermaid> {
     mermaid.initialize({
       startOnLoad: false,
       suppressErrorRendering: true,
-      theme: 'dark',
+      theme: 'base',
       darkMode: true,
       securityLevel: 'strict',
       fontFamily: 'var(--font-jetbrains-mono), ui-monospace, monospace',
+      fontSize: 13,
+      flowchart: {
+        padding: 16,
+        nodeSpacing: 44,
+        rankSpacing: 52,
+        curve: 'basis',
+      },
+      sequence: {
+        mirrorActors: false,
+        actorMargin: 44,
+        messageMargin: 36,
+      },
       themeVariables: {
+        darkMode: true,
         background: '#0c0c0f',
-        primaryColor: '#18181f',
-        primaryBorderColor: '#3f3f46',
+        fontFamily: 'var(--font-jetbrains-mono), ui-monospace, monospace',
+        fontSize: '13px',
+        radius: 8,
+        strokeWidth: 1.25,
+        useGradient: false,
+        dropShadow: 'none',
+
+        // Core obsidian + coral surfaces
+        mainBkg: '#141419',
+        secondBkg: '#1b1417',
+        primaryColor: '#16161d',
+        primaryBorderColor: '#32323c',
         primaryTextColor: '#ededef',
-        secondaryColor: '#131317',
-        secondaryBorderColor: '#27272a',
-        secondaryTextColor: '#c7c7ce',
-        tertiaryColor: '#0c0c0f',
-        lineColor: '#8a8a93',
+        secondaryColor: '#1b1417',
+        secondaryBorderColor: '#5c2b30',
+        secondaryTextColor: '#ededef',
+        tertiaryColor: '#101014',
+        tertiaryBorderColor: '#272730',
+        tertiaryTextColor: '#c7c7ce',
+
+        // Text & lines
         textColor: '#ededef',
-        mainBkg: '#18181f',
-        nodeBorder: '#3f3f46',
-        clusterBkg: '#111115',
-        clusterBorder: '#27272a',
+        darkTextColor: '#09090b',
+        titleColor: '#ededef',
+        lineColor: '#71717a',
+        arrowheadColor: '#ff6b6b',
+        defaultLinkColor: '#71717a',
+        border1: '#32323c',
+        border2: '#272730',
+
+        // Flowchart nodes, clusters, edge labels
+        nodeBkg: '#16161d',
+        nodeBorder: '#32323c',
+        nodeTextColor: '#ededef',
+        clusterBkg: '#101014',
+        clusterBorder: '#272730',
         edgeLabelBackground: '#0c0c0f',
+        labelBackground: '#0c0c0f',
+        labelTextColor: '#c7c7ce',
+
+        // Notes (obsidian + coral border instead of default yellow)
+        noteBkgColor: '#1c1417',
+        noteBorderColor: '#ff6b6b',
+        noteTextColor: '#ededef',
+
+        // Sequence diagrams
+        actorBkg: '#16161d',
+        actorBorder: '#3f3f4a',
+        actorTextColor: '#ededef',
+        actorLineColor: '#272730',
+        signalColor: '#a1a1aa',
+        signalTextColor: '#ededef',
+        labelBoxBkgColor: '#131317',
+        labelBoxBorderColor: '#32323c',
+        loopTextColor: '#ff9e9e',
+        activationBkgColor: '#29171a',
+        activationBorderColor: '#ff6b6b',
+        sequenceNumberColor: '#09090b',
+
+        // State diagrams
+        transitionColor: '#71717a',
+        transitionLabelColor: '#c7c7ce',
+        stateBkg: '#16161d',
+        stateLabelColor: '#ededef',
+        labelBackgroundColor: '#0c0c0f',
+        compositeBackground: '#101014',
+        compositeTitleBackground: '#16161d',
+        compositeBorder: '#2e2e38',
+        altBackground: '#131317',
+        innerEndBackground: '#ff6b6b',
+        specialStateColor: '#ff6b6b',
+
+        // Class & ER diagrams
+        classText: '#ededef',
+        relationColor: '#8a8a93',
+        relationLabelBackground: '#0c0c0f',
+        relationLabelColor: '#ededef',
+        attributeBackgroundColorOdd: '#121217',
+        attributeBackgroundColorEven: '#18181f',
+
+        // Gantt
+        gridColor: '#27272e',
+        todayLineColor: '#ff6b6b',
+        sectionBkgColor: '#131317',
+        altSectionBkgColor: '#0f0f13',
+        sectionBkgColor2: '#18181f',
+        taskBkgColor: '#23232d',
+        taskBorderColor: '#3f3f4a',
+        taskTextColor: '#ededef',
+        taskTextLightColor: '#ededef',
+        taskTextDarkColor: '#ededef',
+        taskTextOutsideColor: '#c7c7ce',
+        activeTaskBkgColor: '#3a1d21',
+        activeTaskBorderColor: '#ff6b6b',
+        doneTaskBkgColor: '#14241e',
+        doneTaskBorderColor: '#10b981',
+        critBkgColor: '#451a1a',
+        critBorderColor: '#ff6b6b',
+
+        // Error state
+        errorBkgColor: '#241215',
+        errorTextColor: '#ff9e9e',
+
+        // Warm editorial palette matching coral (#ff6b6b)
+        pie1: '#ff6b6b',
+        pie2: '#f6bd60',
+        pie3: '#ff9e9e',
+        pie4: '#a78bfa',
+        pie5: '#34d399',
+        pie6: '#f4a261',
+        pie7: '#e4e4e7',
+        pie8: '#fb7185',
+        pieStrokeColor: '#0c0c0f',
+        pieStrokeWidth: '2px',
+        pieOuterStrokeColor: '#27272e',
+        pieSectionTextColor: '#09090b',
+        pieLegendTextColor: '#c7c7ce',
+        pieTitleTextColor: '#ededef',
+        pieOpacity: '0.92',
+
+        // GitGraph (exact values, applied verbatim after updateColors)
+        git0: '#ff6b6b',
+        git1: '#f6bd60',
+        git2: '#ff9e9e',
+        git3: '#a78bfa',
+        git4: '#34d399',
+        git5: '#f4a261',
+        git6: '#e4e4e7',
+        git7: '#fb7185',
+        gitInv0: '#12080a',
+        gitInv1: '#12080a',
+        gitInv2: '#12080a',
+        gitInv3: '#12080a',
+        gitInv4: '#12080a',
+        gitInv5: '#12080a',
+        gitInv6: '#12080a',
+        gitInv7: '#12080a',
+        branchLabelColor: '#12080a',
+        gitBranchLabel0: '#12080a',
+        gitBranchLabel1: '#12080a',
+        gitBranchLabel2: '#12080a',
+        gitBranchLabel3: '#12080a',
+        gitBranchLabel4: '#12080a',
+        gitBranchLabel5: '#12080a',
+        gitBranchLabel6: '#12080a',
+        gitBranchLabel7: '#12080a',
+        commitLabelColor: '#c7c7ce',
+        commitLabelBackground: '#131317',
+        tagLabelColor: '#ededef',
+        tagLabelBackground: '#1c1417',
+        tagLabelBorder: '#ff6b6b',
+
+        // Mindmap / Kanban / Timeline scales (exact dark obsidian-tinted cards)
+        cScale0: '#ff6b6b',
+        cScale1: '#1e1417',
+        cScale2: '#1d1914',
+        cScale3: '#191620',
+        cScale4: '#141c19',
+        cScale5: '#1e1615',
+        cScale6: '#18181d',
+        cScale7: '#1e1519',
+        cScale8: '#1e1417',
+        cScale9: '#1d1914',
+        cScale10: '#191620',
+        cScale11: '#141c19',
+        cScaleInv0: '#12080a',
+        cScaleInv1: '#ff6b6b',
+        cScaleInv2: '#f6bd60',
+        cScaleInv3: '#a78bfa',
+        cScaleInv4: '#34d399',
+        cScaleInv5: '#f4a261',
+        cScaleInv6: '#a1a1aa',
+        cScaleInv7: '#fb7185',
+        cScaleLabel0: '#12080a',
+        cScaleLabel1: '#ededef',
+        cScaleLabel2: '#ededef',
+        cScaleLabel3: '#ededef',
+        cScaleLabel4: '#ededef',
+        cScaleLabel5: '#ededef',
+        cScaleLabel6: '#ededef',
+        cScaleLabel7: '#ededef',
+        scaleLabelColor: '#ededef',
+
+        // Quadrant
+        quadrant1Fill: '#1b1316',
+        quadrant2Fill: '#181512',
+        quadrant3Fill: '#131317',
+        quadrant4Fill: '#181420',
+        quadrant1TextFill: '#ededef',
+        quadrant2TextFill: '#ededef',
+        quadrant3TextFill: '#c7c7ce',
+        quadrant4TextFill: '#ededef',
+        quadrantPointFill: '#ff6b6b',
+        quadrantPointTextFill: '#ededef',
+        quadrantXAxisTextFill: '#a1a1aa',
+        quadrantYAxisTextFill: '#a1a1aa',
+        quadrantInternalBorderStrokeFill: '#272730',
+        quadrantExternalBorderStrokeFill: '#32323c',
+        quadrantTitleFill: '#ededef',
+
+        // XY Chart (warm coral bars + crisp champagne-gold trend line)
+        xyChart: {
+          backgroundColor: '#0c0c0f',
+          titleColor: '#ededef',
+          dataLabelColor: '#ededef',
+          legendTextColor: '#c7c7ce',
+          xAxisTitleColor: '#a1a1aa',
+          xAxisLabelColor: '#c7c7ce',
+          xAxisTickColor: '#3f3f4a',
+          xAxisLineColor: '#3f3f4a',
+          yAxisTitleColor: '#a1a1aa',
+          yAxisLabelColor: '#c7c7ce',
+          yAxisTickColor: '#3f3f4a',
+          yAxisLineColor: '#3f3f4a',
+          plotColorPalette: '#ff6b6b,#fde68a,#ff9e9e,#a78bfa,#34d399,#f4a261,#e4e4e7,#fb7185',
+        },
       },
     });
     return mermaid;
@@ -83,7 +300,7 @@ export function MermaidDiagram({ code }: { code: string }) {
       return;
     }
 
-    const renderId = `mermaid-${baseId}-${++renderCountRef.current}`;
+    const renderId = `mermaid-${baseId}-${THEME_VERSION}-${++renderCountRef.current}`;
 
     (async () => {
       try {
@@ -186,7 +403,7 @@ export function MermaidDiagram({ code }: { code: string }) {
       ) : svg ? (
         <div
           dangerouslySetInnerHTML={{ __html: svg }}
-          className="flex justify-center overflow-x-auto p-6 [&_svg]:h-auto [&_svg]:max-w-full"
+          className="mermaid-diagram flex justify-center overflow-x-auto p-6 [&_svg]:h-auto [&_svg]:max-w-full"
         />
       ) : (
         <div className="flex items-center justify-center p-8 font-mono text-[12px] text-[#6E6E78]">

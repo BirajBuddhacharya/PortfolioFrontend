@@ -305,6 +305,145 @@ body {
   overflow: hidden;
 }
 
+/* ── Mermaid diagrams inside prose blocks ────────────────────────────────── */
+
+.prose-spew .mermaid-diagram {
+  background-color: #0c0c0f;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.prose-spew .mermaid-diagram svg p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.prose-spew .mermaid-diagram svg ul,
+.prose-spew .mermaid-diagram svg ol {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.prose-spew .mermaid-diagram svg ul > li::before {
+  content: none;
+}
+
+.prose-spew .mermaid-diagram svg li {
+  margin-bottom: 0;
+}
+
+.prose-spew .mermaid-diagram svg code {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  padding: 0.1em 0.3em;
+  font-size: 0.9em;
+}
+
+.prose-spew .mermaid-diagram svg .node rect,
+.prose-spew .mermaid-diagram svg .node polygon,
+.prose-spew .mermaid-diagram svg .node circle,
+.prose-spew .mermaid-diagram svg .node ellipse {
+  stroke-width: 1.25px;
+}
+
+.prose-spew .mermaid-diagram svg .cluster rect {
+  stroke-dasharray: 4 3;
+  rx: 10px;
+  ry: 10px;
+}
+
+.prose-spew .mermaid-diagram svg .cluster-label span,
+.prose-spew .mermaid-diagram svg .cluster-label p {
+  color: #a1a1aa;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.prose-spew .mermaid-diagram svg .flowchart-link {
+  stroke-width: 1.4px;
+}
+
+.prose-spew .mermaid-diagram svg .edgeLabel .labelBkg {
+  background-color: #0c0c0f;
+  border-radius: 4px;
+}
+
+.prose-spew .mermaid-diagram svg marker[id*="pointEnd"] path,
+.prose-spew .mermaid-diagram svg marker[id*="pointStart"] path,
+.prose-spew .mermaid-diagram svg .arrowheadPath {
+  fill: #ff6b6b !important;
+  stroke: #ff6b6b !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="quadrantChart"] .data-points circle {
+  fill: #ff6b6b !important;
+  stroke: #0c0c0f !important;
+  stroke-width: 1.5px;
+}
+
+/* Mindmap: dark obsidian nodes with matching accent borders & visible edges */
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-root span,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-root text {
+  color: #12080a !important;
+  fill: #12080a !important;
+  font-weight: 600;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node:not(.section-root) span,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node:not(.section-root) text {
+  color: #ededef !important;
+  fill: #ededef !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-0 rect,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-0 path,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-0 polygon,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-0 circle {
+  stroke: rgba(255, 107, 107, 0.65) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .section-edge-0 {
+  stroke: rgba(255, 107, 107, 0.55) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-1 rect,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-1 path,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-1 polygon,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-1 circle {
+  stroke: rgba(246, 189, 96, 0.65) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .section-edge-1 {
+  stroke: rgba(246, 189, 96, 0.55) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-2 rect,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-2 path,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-2 polygon,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-2 circle {
+  stroke: rgba(167, 139, 250, 0.65) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .section-edge-2 {
+  stroke: rgba(167, 139, 250, 0.55) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-3 rect,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-3 path,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-3 polygon,
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node.section-3 circle {
+  stroke: rgba(52, 211, 153, 0.65) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .section-edge-3 {
+  stroke: rgba(52, 211, 153, 0.55) !important;
+}
+
+.prose-spew .mermaid-diagram svg[aria-roledescription="mindmap"] .mindmap-node line {
+  stroke-width: 1.5px !important;
+  opacity: 0.7;
+}
+
 .prose-spew pre {
   background: #0c0c0f;
   border: 1px solid rgba(255, 255, 255, 0.08);
