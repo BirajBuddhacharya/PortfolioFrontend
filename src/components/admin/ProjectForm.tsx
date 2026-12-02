@@ -409,7 +409,7 @@ export function ProjectForm({
       <Separator className="my-8" />
 
       {/* ── Body ───────────────────────────────────────────────────────── */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="sticky top-[57px] z-10 -mx-2 mb-4 flex items-center justify-between bg-background/85 px-2 py-2.5 backdrop-blur">
         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6E78]">
           body · markdown
         </span>

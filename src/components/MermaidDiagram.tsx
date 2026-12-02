@@ -60,8 +60,6 @@ function getMermaid(): Promise<Mermaid> {
 export function MermaidDiagram({ code }: { code: string }) {
   const baseId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const renderCountRef = useRef(0);
-  const svgContainerRef = useRef<HTMLDivElement>(null);
-  const bindFunctionsRef = useRef<((element: Element) => void) | undefined>(undefined);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [svg, setSvg] = useState<string | null>(null);
@@ -92,12 +90,10 @@ export function MermaidDiagram({ code }: { code: string }) {
         const mermaid = await getMermaid();
         const result = await mermaid.render(renderId, trimmed);
         if (cancelled) return;
-        bindFunctionsRef.current = result.bindFunctions;
         setSvg(result.svg);
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        bindFunctionsRef.current = undefined;
         setSvg(null);
         setError(err instanceof Error ? err.message : 'Invalid Mermaid syntax');
       }
@@ -107,13 +103,6 @@ export function MermaidDiagram({ code }: { code: string }) {
       cancelled = true;
     };
   }, [code, baseId]);
-
-  useEffect(() => {
-    const el = svgContainerRef.current;
-    if (!el || showCode || !svg) return;
-    el.innerHTML = svg;
-    bindFunctionsRef.current?.(el);
-  }, [svg, showCode]);
 
   const handleCopy = async () => {
     try {
@@ -196,7 +185,7 @@ export function MermaidDiagram({ code }: { code: string }) {
         </pre>
       ) : svg ? (
         <div
-          ref={svgContainerRef}
+          dangerouslySetInnerHTML={{ __html: svg }}
           className="flex justify-center overflow-x-auto p-6 [&_svg]:h-auto [&_svg]:max-w-full"
         />
       ) : (

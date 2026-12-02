@@ -276,9 +276,8 @@ export function MarkdownEditorClient({
           },
         }),
       ),
-      // The forms' `sticky top-0` bar (~57px) floats over the scroll container, so
-      // keep that much clear or `gg`/`k` park the cursor underneath it.
-      EditorView.scrollMargins.of(() => ({ top: 72 })),
+      // Keep cursor clear of the sticky top bar (~57px) + Write/Preview bar (~48px).
+      EditorView.scrollMargins.of(() => ({ top: 112 })),
       // vim() must come before default keymaps so its keymap wins.
       vim({ status: true }),
       markdown(),

@@ -77,6 +77,15 @@ const nextConfig: NextConfig = {
       "@": path.resolve(__dirname), // This allows `@/` to map to the root directory
     };
 
+    if (options.dev) {
+      config.watchOptions = {
+        ...config.watchOptions,
+        // Ignore Playwright MCP console logs written into the workspace root so
+        // they cannot trigger an infinite Fast Refresh / Tailwind rebuild loop.
+        ignored: /^((?:[^/]*(?:\/|$))*)(\.(git|next|playwright-mcp)|node_modules)(\/((?:[^/]*(?:\/|$))*)(?:$|\/))?/,
+      };
+    }
+
     return config;
   },
 };
