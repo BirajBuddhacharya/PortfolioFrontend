@@ -61,6 +61,7 @@ export function TagAutocompleteInput({
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const createTag = useCreateTag();
 
   useEffect(() => {
@@ -72,24 +73,39 @@ export function TagAutocompleteInput({
 
   const suggestions = searchResults.filter((t) => !values.find((v) => v.id === t.id));
 
+  const focusInput = () => {
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const addTag = (tag: Tag) => {
     if (!values.find((v) => v.id === tag.id)) onChange([...values, tag]);
     setDraft('');
     setDebouncedSearch('');
     setOpen(false);
+    focusInput();
   };
 
   const handleKeyDown = async (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
+      if (createTag.isPending) return;
       const trimmed = draft.trim();
       if (!trimmed) return;
+      const alreadySelected = values.find((v) => v.name.toLowerCase() === trimmed.toLowerCase());
+      if (alreadySelected) {
+        addTag(alreadySelected);
+        return;
+      }
       const exact = searchResults.find((t) => t.name.toLowerCase() === trimmed.toLowerCase());
       if (exact) {
         addTag(exact);
       } else {
-        const newTag = await createTag.mutateAsync({ name: trimmed });
-        addTag(newTag);
+        try {
+          const newTag = await createTag.mutateAsync({ name: trimmed });
+          addTag(newTag);
+        } catch {
+          focusInput();
+        }
       }
     } else if (e.key === 'Backspace' && !draft && values.length) {
       onChange(values.slice(0, -1));
@@ -121,6 +137,7 @@ export function TagAutocompleteInput({
       ))}
       <div className="relative min-w-[130px] flex-1">
         <Input
+          ref={inputRef}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -131,7 +148,7 @@ export function TagAutocompleteInput({
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder={values.length ? '' : 'Type tag name, press Enter…'}
           className={cn(field, 'h-7 font-mono text-[13px] hover:bg-transparent')}
-          disabled={createTag.isPending}
+          readOnly={createTag.isPending}
         />
         {open && suggestions.length > 0 && (
           <div className="absolute left-0 top-full z-50 mt-1 w-[200px] rounded-md border border-[#27272A] bg-[#111113] py-1 shadow-lg">
@@ -139,7 +156,10 @@ export function TagAutocompleteInput({
               <button
                 key={t.id}
                 type="button"
-                onMouseDown={() => addTag(t)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  addTag(t);
+                }}
                 className="w-full px-3 py-1.5 text-left font-mono text-[12.5px] text-[#C7C7CE] hover:bg-white/[0.06] hover:text-[#FF6B6B]"
               >
                 {t.name}

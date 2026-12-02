@@ -204,8 +204,6 @@ body {
 }
 
 .prose-spew h2 {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 1em;
   margin-top: 2.2em;
   margin-bottom: 0.8em;
   font-size: 28px;
@@ -299,13 +297,28 @@ body {
   color: #ededef;
 }
 
+.prose-spew .prose-code-block {
+  background: #0c0c0f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  margin: 1.5em 0;
+  overflow: hidden;
+}
+
 .prose-spew pre {
   background: #0c0c0f;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  padding: 1.5rem;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
   margin: 1.5em 0;
   overflow-x: auto;
+}
+
+.prose-spew .prose-code-block pre {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin: 0;
 }
 
 .prose-spew pre code {

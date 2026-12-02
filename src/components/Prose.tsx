@@ -1,9 +1,97 @@
 'use client';
 
+import { isValidElement, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
+import { Check, Copy } from 'lucide-react';
+
+function extractText(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractText).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractText(node.props.children);
+  }
+  return '';
+}
+
+function extractLanguage(children: ReactNode): string | null {
+  const child = Array.isArray(children) ? children[0] : children;
+  if (!isValidElement<{ className?: string }>(child)) return null;
+  const className = child.props.className;
+  if (!className) return null;
+  for (const token of className.split(/\s+/)) {
+    if (token.startsWith('language-')) return token.slice(9) || null;
+    if (token.startsWith('lang-')) return token.slice(5) || null;
+  }
+  return null;
+}
+
+function CodeBlock({
+  node: _node,
+  children,
+  ...props
+}: ComponentPropsWithoutRef<'pre'> & { node?: unknown }) {
+  void _node;
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const language = extractLanguage(children);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    const text = extractText(children).replace(/\n$/, '');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="prose-code-block">
+      <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2">
+        <span className="font-mono text-[11px] tracking-[0.06em] text-[#6E6E78]">
+          {language ?? 'text'}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="Copy code"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+        >
+          {copied ? (
+            <>
+              <Check size={12} className="text-[#10B981]" />
+              <span className="text-[#10B981]">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy size={12} />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+      <pre {...props}>{children}</pre>
+    </div>
+  );
+}
 
 export function Prose({ children }: { children: string }) {
   return (
@@ -11,6 +99,7 @@ export function Prose({ children }: { children: string }) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSlug, rehypeHighlight]}
+        components={{ pre: CodeBlock }}
       >
         {children}
       </ReactMarkdown>
