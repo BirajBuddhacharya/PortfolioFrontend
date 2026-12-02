@@ -10,7 +10,6 @@ const toSlug = (s: string) =>
 import Link from "next/link";
 import {
   ArrowLeft,
-  BarChart3,
   Calendar,
   CircleDot,
   Github,
@@ -60,7 +59,6 @@ interface ProjectLocalDraft {
   coverAccent: string;
   coverColor: string;
   coverHeight: number;
-  metrics: { value: string; label: string }[];
 }
 
 /* ── Form ─────────────────────────────────────────────────────────────────── */
@@ -96,9 +94,6 @@ export function ProjectForm({
     project?.coverColor ?? "#141418",
   );
   const [coverHeight, setCoverHeight] = useState(project?.coverHeight ?? 260);
-  const [metrics, setMetrics] = useState<{ value: string; label: string }[]>(
-    project?.metrics ?? [],
-  );
   const [preview, setPreview] = useState(false);
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const isSubmittingRef = useRef(false);
@@ -122,7 +117,6 @@ export function ProjectForm({
         coverAccent: project?.coverAccent ?? "#FF6B6B",
         coverColor: project?.coverColor ?? "#141418",
         coverHeight: project?.coverHeight ?? 260,
-        metrics: project?.metrics ?? [],
       } satisfies ProjectLocalDraft),
     // Capture initial server/empty baseline per draftKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,7 +150,6 @@ export function ProjectForm({
       if (typeof saved.coverHeight === "number" && Number.isFinite(saved.coverHeight)) {
         setCoverHeight(saved.coverHeight);
       }
-      if (Array.isArray(saved.metrics)) setMetrics(saved.metrics);
     }
     setHydratedKey(draftKey);
   }, [draftKey]);
@@ -179,7 +172,6 @@ export function ProjectForm({
       coverAccent,
       coverColor,
       coverHeight,
-      metrics,
     }),
     [
       title,
@@ -198,7 +190,6 @@ export function ProjectForm({
       coverAccent,
       coverColor,
       coverHeight,
-      metrics,
     ],
   );
 
@@ -232,7 +223,6 @@ export function ProjectForm({
         status,
         tagIds: tags.map((t) => t.id),
         gallery,
-        metrics: metrics.filter((m) => m.value.trim() || m.label.trim()),
         live: trimmed(live),
         repo: trimmed(repo),
         coverImage: trimmed(coverImage),
@@ -375,65 +365,6 @@ export function ProjectForm({
               "h-auto min-h-0 resize-y py-1.5 leading-relaxed",
             )}
           />
-        </Row>
-
-        <Row icon={BarChart3} label="Metrics" align="start">
-          <div className="flex flex-col gap-1.5 px-2 py-1">
-            {metrics.map((m, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <Input
-                  value={m.value}
-                  placeholder="80%+"
-                  onChange={(e) =>
-                    setMetrics((p) =>
-                      p.map((x, j) =>
-                        j === i ? { ...x, value: e.target.value } : x,
-                      ),
-                    )
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") e.preventDefault();
-                  }}
-                  className={cn(field, "flex-1 font-mono text-[13px]")}
-                />
-                <Input
-                  value={m.label}
-                  placeholder="model accuracy"
-                  onChange={(e) =>
-                    setMetrics((p) =>
-                      p.map((x, j) =>
-                        j === i ? { ...x, label: e.target.value } : x,
-                      ),
-                    )
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") e.preventDefault();
-                  }}
-                  className={cn(field, "flex-[2] text-[13px]")}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setMetrics((p) => p.filter((_, j) => j !== i))}
-                  className="size-7 shrink-0 text-[#6E6E78] hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <X size={13} />
-                </Button>
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                setMetrics((m) => [...m, { value: "", label: "" }])
-              }
-              className="h-7 w-fit gap-1.5 px-1 font-mono text-[12px] font-normal text-[#6E6E78] hover:bg-transparent hover:text-[#FF6B6B]"
-            >
-              <Plus size={12} /> Add metric
-            </Button>
-          </div>
         </Row>
 
         <Row icon={Images} label="Gallery" align="start">

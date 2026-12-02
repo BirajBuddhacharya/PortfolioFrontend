@@ -7,6 +7,7 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import { Check, Copy } from 'lucide-react';
 import { MermaidDiagram } from './MermaidDiagram';
+import { MetricsGrid } from './MetricsGrid';
 
 function extractText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
@@ -45,8 +46,12 @@ function CodeBlock({
     };
   }, []);
 
-  if (language?.toLowerCase() === 'mermaid') {
+  const normalizedLang = language?.toLowerCase();
+  if (normalizedLang === 'mermaid') {
     return <MermaidDiagram code={extractText(children).replace(/\n$/, '')} />;
+  }
+  if (normalizedLang === 'metrics' || normalizedLang === 'stats') {
+    return <MetricsGrid code={extractText(children).replace(/\n$/, '')} />;
   }
 
   const handleCopy = async () => {
@@ -103,7 +108,7 @@ export function Prose({ children }: { children: string }) {
     <div className="prose-spew">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSlug, [rehypeHighlight, { plainText: ['mermaid'] }]]}
+        rehypePlugins={[rehypeSlug, [rehypeHighlight, { plainText: ['mermaid', 'metrics', 'stats'] }]]}
         components={{ pre: CodeBlock }}
       >
         {children}

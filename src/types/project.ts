@@ -16,7 +16,6 @@ export interface Project {
   status: ProjectStatus;
   tags: Tag[];
   gallery: string[];
-  metrics: { value: string; label: string }[];
   live?: string | null;
   repo?: string | null;
   coverImage?: string | null;
@@ -37,7 +36,6 @@ export type CreateProjectPayload = {
   status?: ProjectStatus;
   tagIds?: string[];
   gallery?: string[];
-  metrics?: { value: string; label: string }[];
   live?: string;
   repo?: string;
   coverImage?: string;

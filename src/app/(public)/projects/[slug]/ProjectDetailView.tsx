@@ -126,30 +126,6 @@ export function ProjectDetailView({ project }: { project: Project }) {
             </div>
           )}
 
-          {project.metrics.length > 0 && (
-            <div
-              className="grid gap-[1px] border border-white/[0.08] rounded-[18px] overflow-hidden mb-[56px]"
-              style={{
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                background: 'rgba(255,255,255,0.08)',
-              }}
-            >
-              {project.metrics.map((m, i) => (
-                <div key={i} className="p-[26px]" style={{ background: '#0C0C0F' }}>
-                  <div
-                    className="text-[32px] font-semibold mb-2"
-                    style={{ fontFamily: heading, letterSpacing: '-0.03em', color: '#FF6B6B' }}
-                  >
-                    {m.value}
-                  </div>
-                  <div className="text-[11px] uppercase tracking-[0.06em]" style={{ fontFamily: mono, color: '#8A8A93' }}>
-                    {m.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
           {project.content && (
             <div className="mb-[56px]">
               <Prose>{project.content}</Prose>
