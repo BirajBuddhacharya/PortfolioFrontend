@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
-import { TagList } from '../../../../components/TagList';
 import { parseHeadings } from '../../../../lib/markdown';
 import { api } from '../../../../lib/apiClient';
 import { ApiUrls } from '../../../../lib/apiUrls';
@@ -22,6 +21,8 @@ export interface PostViewModel {
   readTime: string;
   author?: { name: string; bio: string | null; avatarImage: string | null };
 }
+
+const mono = 'var(--font-jetbrains-mono), monospace';
 
 export function PostView({ post }: { post: PostViewModel }) {
   const hasHeadings = useMemo(() => parseHeadings(post.content ?? '').length > 0, [post.content]);
@@ -46,7 +47,7 @@ export function PostView({ post }: { post: PostViewModel }) {
           <Link
             href="/blog"
             className="text-[12.5px] transition-colors duration-200"
-            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#8A8A93' }}
+            style={{ fontFamily: mono, color: '#8A8A93' }}
             onMouseEnter={(e) => { (e.target as HTMLElement).style.color = '#FF6B6B'; }}
             onMouseLeave={(e) => { (e.target as HTMLElement).style.color = '#8A8A93'; }}
           >
@@ -55,7 +56,7 @@ export function PostView({ post }: { post: PostViewModel }) {
 
           <div
             className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"
-            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
+            style={{ fontFamily: mono, color: '#6E6E78' }}
           >
             <span>{post.date}</span>
             <span>·</span>
@@ -70,15 +71,11 @@ export function PostView({ post }: { post: PostViewModel }) {
               letterSpacing: '-0.035em',
               fontWeight: 600,
               color: '#EDEDEF',
-              margin: post.tags.length > 0 ? '0 0 18px' : '0 0 28px',
+              margin: '0 0 28px',
             }}
           >
             {post.title}
           </h1>
-
-          {post.tags.length > 0 && (
-            <TagList tags={post.tags} className="mb-[28px]" />
-          )}
 
           {post.coverImage && (
             <div
@@ -94,7 +91,33 @@ export function PostView({ post }: { post: PostViewModel }) {
             </div>
           )}
 
-          {post.content && <Prose>{post.content}</Prose>}
+          {post.content && (
+            <div className="mb-[56px]">
+              <Prose>{post.content}</Prose>
+            </div>
+          )}
+
+          {post.tags.length > 0 && (
+            <div className="mb-[56px]">
+              <div
+                className="text-[12px] uppercase tracking-[0.1em] mb-4"
+                style={{ fontFamily: mono, color: '#FF6B6B' }}
+              >
+                tags
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {post.tags.map((t) => (
+                  <span
+                    key={t.id}
+                    className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-white/[0.08]"
+                    style={{ fontFamily: mono, color: '#C7C7CE', background: 'rgba(255,255,255,0.05)' }}
+                  >
+                    {t.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="border-t border-white/[0.08] mt-9 pt-8 pb-5 flex items-center gap-4">
             <div className="w-[46px] h-[46px] rounded-full flex-shrink-0 overflow-hidden">
@@ -115,7 +138,7 @@ export function PostView({ post }: { post: PostViewModel }) {
               {(post.author?.bio) && (
                 <div
                   className="text-[12px] mt-1"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#8A8A93' }}
+                  style={{ fontFamily: mono, color: '#8A8A93' }}
                 >
                   {post.author.bio}
                 </div>
