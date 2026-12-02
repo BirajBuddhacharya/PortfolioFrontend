@@ -536,7 +536,7 @@ export function ProjectForm({
           </div>
 
           <div className="pb-24">
-            {preview ? (
+            {preview && (
               <div ref={previewRef} className="min-h-[460px] scroll-mt-28">
                 {content.trim() ? (
                   <Prose>{content}</Prose>
@@ -546,9 +546,10 @@ export function ProjectForm({
                   </span>
                 )}
               </div>
-            ) : (
-              <MarkdownEditor handleRef={bodyRef} onReady={notifyEditorReady} value={content} onChange={setContent} />
             )}
+            <div className={preview ? "hidden" : undefined} aria-hidden={preview}>
+              <MarkdownEditor handleRef={bodyRef} onReady={notifyEditorReady} value={content} onChange={setContent} />
+            </div>
           </div>
         </div>
       </div>

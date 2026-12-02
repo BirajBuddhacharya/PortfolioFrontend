@@ -7,6 +7,125 @@ import { attachChartHover, type ChartHoverPayload } from "./mermaidChartHover";
 
 const THEME_VERSION = 4;
 
+type Rgba = { r: number; g: number; b: number; a: number };
+
+function parseCssColor(value: string | null | undefined): Rgba | null {
+  if (!value || value === "none" || value === "transparent") return null;
+  const match = value.match(
+    /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+%?))?\s*\)/i,
+  );
+  if (!match) return null;
+  const r = Number(match[1]);
+  const g = Number(match[2]);
+  const b = Number(match[3]);
+  let a = 1;
+  if (match[4] !== undefined) {
+    a = match[4].endsWith("%") ? Number(match[4].slice(0, -1)) / 100 : Number(match[4]);
+  }
+  if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b) || !Number.isFinite(a)) {
+    return null;
+  }
+  return { r, g, b, a };
+}
+
+function perceivedLuminance({ r, g, b }: Rgba): number {
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+}
+
+function colorSpread({ r, g, b }: Rgba): number {
+  return Math.max(r, g, b) - Math.min(r, g, b);
+}
+
+function mixDarkSurface(accent: Rgba, weight: number): string {
+  // Base deep obsidian-slate matching dark custom nodes like #1e293b / #16161d
+  const baseR = 22;
+  const baseG = 25;
+  const baseB = 34;
+  const r = Math.round(baseR * (1 - weight) + accent.r * weight);
+  const g = Math.round(baseG * (1 - weight) + accent.g * weight);
+  const b = Math.round(baseB * (1 - weight) + accent.b * weight);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+const SKIP_LIGHT_REMAP_ROLES = new Set([
+  "pie",
+  "quadrantChart",
+  "xyChart",
+  "mindmap",
+  "gitGraph",
+]);
+
+/**
+ * Remaps light/pastel node fills (often introduced via `classDef` or `style`
+ * authored for light backgrounds) to dark obsidian-tinted surfaces while
+ * preserving the stroke/hue accent and keeping text crisp and readable.
+ */
+function normalizeDarkDiagramNodes(svgEl: SVGSVGElement): void {
+  const role = svgEl.getAttribute("aria-roledescription") ?? "";
+  if (SKIP_LIGHT_REMAP_ROLES.has(role)) return;
+
+  const containers = svgEl.querySelectorAll<SVGGElement>(".node, .cluster");
+  for (const container of Array.from(containers)) {
+    const isCluster = container.classList.contains("cluster");
+    const shapes = Array.from(
+      container.querySelectorAll<SVGElement>("rect, polygon, circle, ellipse, path"),
+    ).filter((el) => !el.closest(".label"));
+
+    if (shapes.length === 0) continue;
+
+    let remapped = false;
+
+    for (const shape of shapes) {
+      const cs = getComputedStyle(shape);
+      const fill = parseCssColor(cs.fill);
+      if (!fill || fill.a <= 0.1) continue;
+
+      if (perceivedLuminance(fill) <= 0.42) continue;
+
+      const stroke = parseCssColor(cs.stroke);
+      const hasVividStroke = stroke && stroke.a > 0.1 && colorSpread(stroke) > 25;
+      const hasTintFill = colorSpread(fill) > 12;
+
+      const accent: Rgba = hasVividStroke
+        ? stroke
+        : hasTintFill
+          ? fill
+          : { r: 100, g: 116, b: 139, a: 1 };
+
+      const weight = isCluster ? 0.08 : hasVividStroke ? 0.14 : 0.1;
+      const darkFill = isCluster ? "#101218" : mixDarkSurface(accent, weight);
+
+      shape.style.setProperty("fill", darkFill, "important");
+
+      if (stroke && stroke.a > 0.1 && perceivedLuminance(stroke) > 0.85) {
+        shape.style.setProperty("stroke", "rgba(148, 163, 184, 0.45)", "important");
+      }
+
+      remapped = true;
+    }
+
+    if (!remapped) continue;
+
+    const htmlLabels = container.querySelectorAll<HTMLElement>(
+      "span, p, div, b, strong, i, em, code, a",
+    );
+    for (const el of Array.from(htmlLabels)) {
+      const color = parseCssColor(getComputedStyle(el).color);
+      if (!color || perceivedLuminance(color) < 0.6) {
+        el.style.setProperty("color", "#f1f5f9", "important");
+      }
+    }
+
+    const svgLabels = container.querySelectorAll<SVGElement>("text, tspan");
+    for (const el of Array.from(svgLabels)) {
+      const fill = parseCssColor(getComputedStyle(el).fill);
+      if (!fill || perceivedLuminance(fill) < 0.6) {
+        el.style.setProperty("fill", "#f1f5f9", "important");
+      }
+    }
+  }
+}
+
 let mermaidPromise: Promise<Mermaid> | null = null;
 
 async function loadMermaidWithRetry(retries = 2): Promise<Mermaid> {
@@ -338,6 +457,7 @@ export function MermaidDiagram({ code }: { code: string }) {
     host.innerHTML = svg;
     const svgEl = host.querySelector("svg");
     if (!(svgEl instanceof SVGSVGElement)) return;
+    normalizeDarkDiagramNodes(svgEl);
     return attachChartHover(svgEl, code, setHover);
   }, [svg, showCode, error, code]);
 
