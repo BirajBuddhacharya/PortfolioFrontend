@@ -16,13 +16,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/components
 import { cn } from '@/components/lib/utils';
 import { Prose } from '../Prose';
 import { MarkdownEditor, type MarkdownEditorHandle } from './MarkdownEditor';
-import { HeadingExplorer, parseHeadings, type Heading } from './HeadingExplorer';
+import { HeadingExplorer, parseHeadings } from './HeadingExplorer';
 import { TagAutocompleteInput, Row, field } from './FormPrimitives';
 import { BlogStatus } from '../../common/enums/blog-status.enum';
 import type { BlogPost, CreateBlogPostPayload } from '../../types/blog';
 import type { Tag } from '../../types/tag';
 import { ImagePickerButton } from './ImagePickerButton';
 import { getBlogDraftKey, readLocalDraft, removeLocalDraft, writeLocalDraft } from '../../lib/draftStorage';
+import { useEditorHeadingSpy } from '../../lib/useEditorHeadingSpy';
 
 /** `2026-09-26T10:00:00.000Z` → `2026-09-26` for a date input. */
 const toDateInput = (iso?: string | null) => (iso ? iso.slice(0, 10) : '');
@@ -66,7 +67,6 @@ export function PostForm({
     post?.publishedAt ? new Date(toDateInput(post.publishedAt)) : new Date(),
   );
   const [preview, setPreview] = useState(false);
-  const [activeSlug, setActiveSlug] = useState<string>();
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
 
@@ -164,26 +164,18 @@ export function PostForm({
   }, [hydratedKey, draftKey, currentLocalDraft, initialBaselineJson]);
 
   const headings = useMemo(() => parseHeadings(content), [content]);
+  const { activeSlug, goToHeading, notifyEditorReady } = useEditorHeadingSpy({
+    headings,
+    preview,
+    previewRef,
+    editorRef: bodyRef,
+  });
 
   const wordCount = useMemo(
     () => content.trim().split(/\s+/).filter(Boolean).length,
     [content],
   );
   const readTime = Math.max(1, Math.round(wordCount / 200));
-
-  /** Jump to a heading — scroll the editor to its line, or the preview to its anchor. */
-  const goToHeading = (h: Heading) => {
-    setActiveSlug(h.slug);
-
-    if (preview) {
-      previewRef.current
-        ?.querySelector(`#${CSS.escape(h.slug)}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-
-    bodyRef.current?.select(h.offset, h.offset + h.text.length + h.level + 1);
-  };
 
   useEffect(() => {
     if (!slugEdited) setSlug(toSlug(title));
@@ -474,7 +466,7 @@ export function PostForm({
                   : <span className="font-mono text-[13px] text-[#6E6E78]">Nothing to preview yet.</span>}
               </div>
             ) : (
-              <MarkdownEditor handleRef={bodyRef} value={content} onChange={setContent} />
+              <MarkdownEditor handleRef={bodyRef} onReady={notifyEditorReady} value={content} onChange={setContent} />
             )}
           </div>
         </div>

@@ -17,7 +17,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ slug: st
 
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
-      <main className="max-w-[820px] mx-auto px-7 pb-12">
+      <main className="mx-auto max-w-[1080px] px-7 pb-12">
         {isLoading && <ProjectFormSkeleton />}
 
         {isError && (

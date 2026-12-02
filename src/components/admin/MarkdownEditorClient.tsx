@@ -17,6 +17,8 @@ import { useUploadImage } from '../../services/uploadService';
 export type MarkdownEditorHandle = {
   /** Focus the editor and select `[from, to)`, scrolling it into view. */
   select: (from: number, to: number) => void;
+  /** Return viewport `top` coordinates for each character offset in the document. */
+  getOffsetTops: (offsets: number[]) => number[] | null;
 };
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
@@ -156,6 +158,7 @@ export function MarkdownEditorClient({
   value,
   onChange,
   handleRef,
+  onReady,
   placeholder,
   className,
   minHeight = '460px',
@@ -164,6 +167,8 @@ export function MarkdownEditorClient({
   onChange: (value: string) => void;
   /** Optional handle for driving the editor from the parent (see `select`). */
   handleRef?: RefObject<MarkdownEditorHandle | null>;
+  /** Called once the underlying CodeMirror EditorView has mounted. */
+  onReady?: () => void;
   placeholder?: string;
   className?: string;
   minHeight?: string;
@@ -293,10 +298,22 @@ export function MarkdownEditorClient({
       const view = cmRef.current?.view;
       if (!view) return;
       const max = view.state.doc.length;
+      const anchor = Math.min(from, max);
+      const head = Math.min(to, max);
       view.focus();
       view.dispatch({
-        selection: { anchor: Math.min(from, max), head: Math.min(to, max) },
-        scrollIntoView: true,
+        selection: { anchor, head },
+        effects: EditorView.scrollIntoView(anchor, { y: 'start' }),
+      });
+    },
+    getOffsetTops(offsets) {
+      const view = cmRef.current?.view;
+      if (!view || !view.dom.isConnected) return null;
+      const docTop = view.documentTop;
+      const max = view.state.doc.length;
+      return offsets.map((offset) => {
+        const clamped = Math.min(Math.max(0, offset), max);
+        return docTop + view.lineBlockAt(clamped).top;
       });
     },
   }));
@@ -365,6 +382,7 @@ export function MarkdownEditorClient({
         theme="none"
         value={value}
         onChange={onChange}
+        onCreateEditor={() => onReady?.()}
         placeholder={placeholder}
         extensions={extensions}
         basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false }}
