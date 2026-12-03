@@ -11,12 +11,12 @@ import {
 
 export function useEditorHeadingSpy({
   headings,
-  preview,
+  splitPreview = false,
   previewRef,
   editorRef,
 }: {
   headings: Heading[];
-  preview: boolean;
+  splitPreview?: boolean;
   previewRef: RefObject<HTMLDivElement | null>;
   editorRef: RefObject<MarkdownEditorHandle | null>;
 }) {
@@ -34,22 +34,12 @@ export function useEditorHeadingSpy({
     }
 
     const sync = () => {
-      let positions: HeadingPosition[] = [];
-
-      if (preview) {
-        const root = previewRef.current;
-        if (!root) return;
-        positions = headings
-          .map((h) => {
-            const el = root.querySelector<HTMLElement>(`#${CSS.escape(h.slug)}`);
-            return el ? { slug: h.slug, top: el.getBoundingClientRect().top } : null;
-          })
-          .filter((p): p is HeadingPosition => p !== null);
-      } else {
-        const tops = editorRef.current?.getOffsetTops(headings.map((h) => h.offset));
-        if (!tops) return;
-        positions = headings.map((h, i) => ({ slug: h.slug, top: tops[i] }));
-      }
+      const tops = editorRef.current?.getOffsetTops(headings.map((h) => h.offset));
+      if (!tops) return;
+      const positions: HeadingPosition[] = headings.map((h, i) => ({
+        slug: h.slug,
+        top: tops[i],
+      }));
 
       if (!positions.length) return;
       const next = pickActiveHeadingSlug(positions, getViewportMetrics(null));
@@ -64,8 +54,7 @@ export function useEditorHeadingSpy({
     let resizeObserver: ResizeObserver | undefined;
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(sync);
-      const target = preview ? previewRef.current : document.body;
-      if (target) resizeObserver.observe(target);
+      resizeObserver.observe(document.body);
     }
 
     return () => {
@@ -74,22 +63,25 @@ export function useEditorHeadingSpy({
       window.removeEventListener('resize', sync);
       resizeObserver?.disconnect();
     };
-  }, [headings, preview, previewRef, editorRef, editorReadyTick]);
+  }, [headings, editorRef, editorReadyTick]);
 
   const goToHeading = useCallback(
     (h: Heading) => {
       setActiveSlug(h.slug);
-
-      if (preview) {
-        previewRef.current
-          ?.querySelector(`#${CSS.escape(h.slug)}`)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-
       editorRef.current?.select(h.offset, h.offset + h.text.length + h.level + 1);
+
+      if (splitPreview && previewRef.current) {
+        const container = previewRef.current;
+        const target = container.querySelector<HTMLElement>(`#${CSS.escape(h.slug)}`);
+        if (target) {
+          const containerRect = container.getBoundingClientRect();
+          const targetRect = target.getBoundingClientRect();
+          const nextTop = container.scrollTop + (targetRect.top - containerRect.top) - 40;
+          container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
+        }
+      }
     },
-    [preview, previewRef, editorRef],
+    [splitPreview, previewRef, editorRef],
   );
 
   return { activeSlug, goToHeading, notifyEditorReady };

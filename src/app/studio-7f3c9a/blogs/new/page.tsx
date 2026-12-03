@@ -65,27 +65,25 @@ export default function NewPostPage() {
     <div
       style={{ background: "#09090B", color: "#EDEDEF", minHeight: "100vh" }}
     >
-      <main className="mx-auto max-w-[1080px] px-7 pb-12">
-        <PostForm
-          post={savedPost}
-          saving={manualSaving}
-          onAutoSave={persistDraftOrPost}
-          onSave={async (data) => {
-            setManualSaving(true);
-            try {
-              const saved = await persistDraftOrPost(data);
-              removeLocalDraft(BLOG_NEW_DRAFT_ID_KEY);
-              setSavedPost(saved);
-              if (typeof window !== "undefined" && saved.slug) {
-                window.history.replaceState(null, "", `/studio-7f3c9a/blogs/${saved.slug}/edit`);
-              }
-              toast.success("Saved");
-            } finally {
-              setManualSaving(false);
+      <PostForm
+        post={savedPost}
+        saving={manualSaving}
+        onAutoSave={persistDraftOrPost}
+        onSave={async (data) => {
+          setManualSaving(true);
+          try {
+            const saved = await persistDraftOrPost(data);
+            removeLocalDraft(BLOG_NEW_DRAFT_ID_KEY);
+            setSavedPost(saved);
+            if (typeof window !== "undefined" && saved.slug) {
+              window.history.replaceState(null, "", `/studio-7f3c9a/blogs/${saved.slug}/edit`);
             }
-          }}
-        />
-      </main>
+            toast.success("Saved");
+          } finally {
+            setManualSaving(false);
+          }
+        }}
+      />
     </div>
   );
 }

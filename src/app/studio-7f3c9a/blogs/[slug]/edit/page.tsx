@@ -34,34 +34,38 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
 
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
-      <main className="mx-auto max-w-[1080px] px-7 pb-12">
-        {isLoading && !activePost && <PostFormSkeleton />}
+      {isLoading && !activePost && (
+        <main className="mx-auto max-w-[1080px] px-7 pb-12">
+          <PostFormSkeleton />
+        </main>
+      )}
 
-        {notFound && (
+      {notFound && (
+        <main className="mx-auto max-w-[1080px] px-7 pb-12">
           <div className="flex flex-col gap-3 pt-12">
             <p style={{ color: '#8A8A93' }}>blog not found.</p>
             <Link href="/studio-7f3c9a/blogs" style={{ color: '#FF6B6B', fontFamily: mono, fontSize: 13 }}>
               ← back to blogs
             </Link>
           </div>
-        )}
+        </main>
+      )}
 
-        {activePost && (
-          <PostForm
-            post={activePost}
-            saving={updatePost.isPending}
-            onAutoSave={handleAutoSave}
-            onSave={async (data) => {
-              const updated = await updatePost.mutateAsync({ id: activePost.id, ...data });
-              setLoadedPost(updated);
-              if (typeof window !== 'undefined' && updated.slug) {
-                window.history.replaceState(null, '', `/studio-7f3c9a/blogs/${updated.slug}/edit`);
-              }
-              toast.success('Saved');
-            }}
-          />
-        )}
-      </main>
+      {activePost && (
+        <PostForm
+          post={activePost}
+          saving={updatePost.isPending}
+          onAutoSave={handleAutoSave}
+          onSave={async (data) => {
+            const updated = await updatePost.mutateAsync({ id: activePost.id, ...data });
+            setLoadedPost(updated);
+            if (typeof window !== 'undefined' && updated.slug) {
+              window.history.replaceState(null, '', `/studio-7f3c9a/blogs/${updated.slug}/edit`);
+            }
+            toast.success('Saved');
+          }}
+        />
+      )}
     </div>
   );
 }

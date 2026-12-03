@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Calendar,
   CircleDot,
+  Eye,
   Github,
   Hash,
   Images,
@@ -25,12 +26,13 @@ import {
 import { Input } from "@/components/components/ui/input";
 import { ColorPicker } from "@/components/components/ui/color-picker";
 import { Textarea } from "@/components/components/ui/textarea";
-import { MarkdownEditor, type MarkdownEditorHandle } from "./MarkdownEditor";
+import { type MarkdownEditorHandle } from "./MarkdownEditor";
+import { MarkdownSplitBody } from "./MarkdownSplitBody";
+import { ProjectPublicPreviewDialog } from "./PublicPreviewModal";
 import { HeadingExplorer, parseHeadings } from "./HeadingExplorer";
 import { Button } from "@/components/components/ui/button";
 import { Separator } from "@/components/components/ui/separator";
 import { cn } from "@/components/lib/utils";
-import { Prose } from "../Prose";
 import { TagAutocompleteInput, Row, field } from "./FormPrimitives";
 import type { Project, CreateProjectPayload } from "../../types/project";
 import { ProjectStatus } from "../../types/project";
@@ -42,6 +44,7 @@ import {
   removeLocalDraft,
   writeLocalDraft,
 } from "../../lib/draftStorage";
+import { readEditorPreferences, writeEditorPreferences } from "../../lib/editorPreferences";
 import { useEditorHeadingSpy } from "../../lib/useEditorHeadingSpy";
 
 interface ProjectLocalDraft {
@@ -96,7 +99,25 @@ export function ProjectForm({
     project?.coverColor ?? "#141418",
   );
   const [coverHeight, setCoverHeight] = useState(project?.coverHeight ?? 260);
-  const [preview, setPreview] = useState(false);
+  const [splitPreview, setSplitPreview] = useState(false);
+  const [publicPreviewOpen, setPublicPreviewOpen] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+
+  useEffect(() => {
+    const prefs = readEditorPreferences();
+    setSplitPreview(prefs.splitPreview);
+    setNavCollapsed(!prefs.navigatorOpen);
+  }, []);
+
+  const handleSplitPreviewChange = (next: boolean) => {
+    setSplitPreview(next);
+    writeEditorPreferences({ splitPreview: next });
+  };
+
+  const handleNavCollapsedChange = (nextCollapsed: boolean) => {
+    setNavCollapsed(nextCollapsed);
+    writeEditorPreferences({ navigatorOpen: !nextCollapsed });
+  };
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const bodyRef = useRef<MarkdownEditorHandle>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -210,7 +231,7 @@ export function ProjectForm({
   const headings = useMemo(() => parseHeadings(content), [content]);
   const { activeSlug, goToHeading, notifyEditorReady } = useEditorHeadingSpy({
     headings,
-    preview,
+    splitPreview,
     previewRef,
     editorRef: bodyRef,
   });
@@ -251,308 +272,319 @@ export function ProjectForm({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      {/* Sticky bar */}
-      <div className="sticky top-0 z-20 -mx-7 mb-10 flex items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur">
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1.5 px-2 font-mono text-[12px] text-[#6E6E78] hover:text-[#FF6B6B]"
-        >
-          <Link href="/studio-7f3c9a/projects">
-            <ArrowLeft size={13} /> projects
-          </Link>
-        </Button>
-
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] text-[#6E6E78]">
-            {isEdit ? "editing" : "draft"}
-          </span>
+    <main
+      className={cn(
+        "mx-auto px-7 pb-12 transition-[max-width] duration-200",
+        splitPreview ? "max-w-[1680px]" : "max-w-[1080px]",
+      )}
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Sticky bar */}
+        <div className="sticky top-0 z-20 -mx-7 mb-10 flex items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur">
           <Button
-            type="submit"
+            asChild
+            variant="ghost"
             size="sm"
-            disabled={saving || !title.trim()}
-            className="h-8 font-mono text-[12px] font-semibold"
+            className="h-8 gap-1.5 px-2 font-mono text-[12px] text-[#6E6E78] hover:text-[#FF6B6B]"
           >
-            {saving ? "Saving…" : isEdit ? "Save" : "Create"}
+            <Link href="/studio-7f3c9a/projects">
+              <ArrowLeft size={13} /> projects
+            </Link>
           </Button>
-        </div>
-      </div>
 
-      <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
-        {/* ── Explorer ─────────────────────────────────────────────────── */}
-        <HeadingExplorer
-          headings={headings}
-          activeSlug={activeSlug}
-          onSelect={goToHeading}
-          className="order-1 hidden lg:block"
-        />
-
-        {/* ── Page ─────────────────────────────────────────────────────── */}
-        <div className="order-2 min-w-0">
-          {/* Title */}
-          <Input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Untitled"
-            autoFocus={!isEdit}
-            className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(30px,4vw,40px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[#313139] focus-visible:ring-0 md:text-[clamp(30px,4vw,40px)]"
-          />
-
-          {/* Blurb */}
-          <Input
-            value={blurb}
-            onChange={(e) => setBlurb(e.target.value)}
-            placeholder="Add a short description…"
-            className={cn(field, "-ml-2 mb-6 mt-1 h-9 text-[15px] text-[#A1A1AA]")}
-          />
-
-          {/* ── Properties ─────────────────────────────────────────────────── */}
-          <div className="-ml-2 flex flex-col gap-0.5">
-            <Row icon={Calendar} label="Year">
-              <Input
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                placeholder="Empty"
-                className={field}
-              />
-            </Row>
-
-            <Row icon={Tags} label="Tags">
-              <TagAutocompleteInput values={tags} onChange={setTags} />
-            </Row>
-
-            <Row icon={CircleDot} label="Status">
-              <div className="flex gap-1.5 px-2 py-1">
-                {([ProjectStatus.ACTIVE, ProjectStatus.ARCHIVED] as const).map((s) => {
-                  const on = status === s;
-                  const color = s === ProjectStatus.ACTIVE ? "#10B981" : "#6E6E78";
-                  return (
-                    <Button
-                      key={s}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setStatus(s)}
-                      className="h-auto rounded-full px-[10px] py-[3px] font-mono text-[11.5px] font-normal"
-                      style={{
-                        color: on ? color : "#6E6E78",
-                        background: on ? `${color}18` : "transparent",
-                        borderColor: on ? `${color}45` : "rgba(255,255,255,0.07)",
-                      }}
-                    >
-                      {s}
-                    </Button>
-                  );
-                })}
-              </div>
-            </Row>
-
-            <Row icon={Hash} label="Slug">
-              <Input
-                value={slug}
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setSlugEdited(true);
-                }}
-                placeholder="auto-generated"
-                className={cn(field, "font-mono text-[13px]")}
-              />
-            </Row>
-
-            <Row icon={Link2} label="Live URL">
-              <Input
-                value={live}
-                onChange={(e) => setLive(e.target.value)}
-                placeholder="Empty"
-                className={field}
-              />
-            </Row>
-
-            <Row icon={Github} label="Repo URL">
-              <Input
-                value={repo}
-                onChange={(e) => setRepo(e.target.value)}
-                placeholder="Empty"
-                className={field}
-              />
-            </Row>
-
-            <Row icon={Text} label="Summary" align="start">
-              <Textarea
-                rows={2}
-                value={summary}
-                onChange={(e) => setSummary(e.target.value)}
-                placeholder="Intro paragraph shown above the body…"
-                className={cn(
-                  field,
-                  "h-auto min-h-0 resize-y py-1.5 leading-relaxed",
-                )}
-              />
-            </Row>
-
-            <Row icon={Images} label="Gallery" align="start">
-              <div className="flex flex-col gap-2 px-2 py-1 w-full">
-                {gallery.length > 0 && (
-                  <div
-                    className="grid gap-2"
-                    style={{ gridTemplateColumns: "repeat(auto-fill, 220px)" }}
-                  >
-                    {gallery.map((url, i) => (
-                      <div
-                        key={i}
-                        className="relative w-[220px] rounded border border-[#27272A] bg-[#111113] overflow-hidden group"
-                      >
-                        {url ? (
-                          <img
-                            src={url}
-                            alt=""
-                            className="w-full h-[120px] object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-[120px] flex items-center justify-center text-[#6E6E78] font-mono text-[11px]">
-                            no image
-                          </div>
-                        )}
-                        <Input
-                          value={url}
-                          onChange={(e) =>
-                            setGallery((g) =>
-                              g.map((v, j) => (j === i ? e.target.value : v)),
-                            )
-                          }
-                          className={cn(
-                            field,
-                            "w-full font-mono text-[10px] rounded-none border-0 border-t border-[#27272A]",
-                          )}
-                          placeholder="https://..."
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() =>
-                            setGallery((g) => g.filter((_, j) => j !== i))
-                          }
-                          className="absolute top-1 right-1 size-6 opacity-0 group-hover:opacity-100 bg-black/60 text-[#6E6E78] hover:bg-destructive/80 hover:text-white transition-opacity"
-                        >
-                          <X size={12} />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setGallery((g) => [...g, ""])}
-                    className="h-7 w-fit gap-1.5 px-1 font-mono text-[12px] font-normal text-[#6E6E78] hover:bg-transparent hover:text-[#FF6B6B]"
-                  >
-                    <Plus size={12} /> Add URL
-                  </Button>
-                  <ImagePickerButton
-                    onUploaded={(url) => setGallery((g) => [...g, url])}
-                  />
-                </div>
-              </div>
-            </Row>
-
-            <Row icon={Palette} label="Cover" align="start">
-              <div className="flex flex-col gap-2 px-2 py-1 w-full">
-                <div className="flex items-center gap-2">
-                  {coverImage && (
-                    <img
-                      src={coverImage}
-                      alt=""
-                      className="h-[60px] w-[100px] rounded-md object-cover border border-[#27272A]"
-                    />
-                  )}
-                  <div className="flex flex-col gap-1 flex-1">
-                    <Input
-                      value={coverImage}
-                      onChange={(e) => setCoverImage(e.target.value)}
-                      placeholder="https://… or upload →"
-                      className={cn(field, "font-mono text-[12px]")}
-                    />
-                    <ImagePickerButton onUploaded={(url) => setCoverImage(url)} />
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { v: coverAccent, set: setCoverAccent, label: "Accent" },
-                    { v: coverColor, set: setCoverColor, label: "Background" },
-                  ].map((c) => (
-                    <ColorPicker
-                      key={c.label}
-                      value={c.v}
-                      label={c.label}
-                      onChange={c.set}
-                    />
-                  ))}
-                  <span className="ml-1 font-mono text-[11.5px] text-[#6E6E78]">
-                    h
-                  </span>
-                  <Input
-                    type="number"
-                    value={coverHeight}
-                    onChange={(e) => setCoverHeight(Number(e.target.value))}
-                    className={cn(field, "w-[72px] font-mono text-[12.5px]")}
-                  />
-                </div>
-              </div>
-            </Row>
-          </div>
-
-          <Separator className="my-8" />
-
-          {/* ── Body ───────────────────────────────────────────────────────── */}
-          <div className="sticky top-[57px] z-10 -mx-2 mb-4 flex items-center justify-between bg-background/85 px-2 py-2.5 backdrop-blur">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6E78]">
-              body · markdown
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] text-[#6E6E78]">
+              {isEdit ? "editing" : "draft"}
             </span>
-            <div className="flex gap-1 rounded-lg border border-border p-[3px]">
-              {[
-                { id: false, label: "Write" },
-                { id: true, label: "Preview" },
-              ].map((t) => (
-                <Button
-                  key={t.label}
-                  type="button"
-                  variant={preview === t.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setPreview(t.id)}
-                  className={cn(
-                    "h-auto rounded-md px-3 py-1 font-mono text-[11px] font-normal",
-                    preview !== t.id && "text-[#A1A1AA] hover:bg-white/[0.05]",
-                  )}
-                >
-                  {t.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="pb-24">
-            {preview && (
-              <div ref={previewRef} className="min-h-[460px] scroll-mt-28">
-                {content.trim() ? (
-                  <Prose>{content}</Prose>
-                ) : (
-                  <span className="font-mono text-[13px] text-[#6E6E78]">
-                    Nothing to preview yet.
-                  </span>
-                )}
-              </div>
-            )}
-            <div className={preview ? "hidden" : undefined} aria-hidden={preview}>
-              <MarkdownEditor handleRef={bodyRef} onReady={notifyEditorReady} value={content} onChange={setContent} />
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPublicPreviewOpen(true)}
+              className="h-8 gap-1.5 border-white/[0.1] bg-transparent font-mono text-[12px] font-normal text-[#C7C7CE] hover:bg-white/[0.05] hover:text-[#EDEDEF]"
+            >
+              <Eye size={13} /> Public preview
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={saving || !title.trim()}
+              className="h-8 font-mono text-[12px] font-semibold"
+            >
+              {saving ? "Saving…" : isEdit ? "Save" : "Create"}
+            </Button>
           </div>
         </div>
-      </div>
-    </form>
+
+        <div
+          className={cn(
+            "grid gap-10 transition-[grid-template-columns] duration-200",
+            navCollapsed
+              ? "lg:grid-cols-[36px_minmax(0,1fr)] lg:gap-5"
+              : splitPreview
+                ? "lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8"
+                : "lg:grid-cols-[200px_minmax(0,1fr)]",
+          )}
+        >
+          {/* ── Explorer ─────────────────────────────────────────────────── */}
+          <HeadingExplorer
+            headings={headings}
+            activeSlug={activeSlug}
+            onSelect={goToHeading}
+            collapsed={navCollapsed}
+            onCollapsedChange={handleNavCollapsedChange}
+            className="order-1 hidden lg:block"
+          />
+
+          {/* ── Page ─────────────────────────────────────────────────────── */}
+          <div className="order-2 min-w-0">
+            {/* Title */}
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Untitled"
+              autoFocus={!isEdit}
+              className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(30px,4vw,40px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[#313139] focus-visible:ring-0 md:text-[clamp(30px,4vw,40px)]"
+            />
+
+            {/* Blurb */}
+            <Input
+              value={blurb}
+              onChange={(e) => setBlurb(e.target.value)}
+              placeholder="Add a short description…"
+              className={cn(field, "-ml-2 mb-6 mt-1 h-9 text-[15px] text-[#A1A1AA]")}
+            />
+
+            {/* ── Properties ─────────────────────────────────────────────────── */}
+            <div className="-ml-2 flex flex-col gap-0.5">
+              <Row icon={Calendar} label="Year">
+                <Input
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  placeholder="Empty"
+                  className={field}
+                />
+              </Row>
+
+              <Row icon={Tags} label="Tags">
+                <TagAutocompleteInput values={tags} onChange={setTags} />
+              </Row>
+
+              <Row icon={CircleDot} label="Status">
+                <div className="flex gap-1.5 px-2 py-1">
+                  {([ProjectStatus.ACTIVE, ProjectStatus.ARCHIVED] as const).map((s) => {
+                    const on = status === s;
+                    const color = s === ProjectStatus.ACTIVE ? "#10B981" : "#6E6E78";
+                    return (
+                      <Button
+                        key={s}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setStatus(s)}
+                        className="h-auto rounded-full px-[10px] py-[3px] font-mono text-[11.5px] font-normal"
+                        style={{
+                          color: on ? color : "#6E6E78",
+                          background: on ? `${color}18` : "transparent",
+                          borderColor: on ? `${color}45` : "rgba(255,255,255,0.07)",
+                        }}
+                      >
+                        {s}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </Row>
+
+              <Row icon={Hash} label="Slug">
+                <Input
+                  value={slug}
+                  onChange={(e) => {
+                    setSlug(e.target.value);
+                    setSlugEdited(true);
+                  }}
+                  placeholder="auto-generated"
+                  className={cn(field, "font-mono text-[13px]")}
+                />
+              </Row>
+
+              <Row icon={Link2} label="Live URL">
+                <Input
+                  value={live}
+                  onChange={(e) => setLive(e.target.value)}
+                  placeholder="Empty"
+                  className={field}
+                />
+              </Row>
+
+              <Row icon={Github} label="Repo URL">
+                <Input
+                  value={repo}
+                  onChange={(e) => setRepo(e.target.value)}
+                  placeholder="Empty"
+                  className={field}
+                />
+              </Row>
+
+              <Row icon={Text} label="Summary" align="start">
+                <Textarea
+                  rows={2}
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                  placeholder="Intro paragraph shown above the body…"
+                  className={cn(
+                    field,
+                    "h-auto min-h-0 resize-y py-1.5 leading-relaxed",
+                  )}
+                />
+              </Row>
+
+              <Row icon={Images} label="Gallery" align="start">
+                <div className="flex flex-col gap-2 px-2 py-1 w-full">
+                  {gallery.length > 0 && (
+                    <div
+                      className="grid gap-2"
+                      style={{ gridTemplateColumns: "repeat(auto-fill, 220px)" }}
+                    >
+                      {gallery.map((url, i) => (
+                        <div
+                          key={i}
+                          className="relative w-[220px] rounded border border-[#27272A] bg-[#111113] overflow-hidden group"
+                        >
+                          {url ? (
+                            <img
+                              src={url}
+                              alt=""
+                              className="w-full h-[120px] object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-[120px] flex items-center justify-center text-[#6E6E78] font-mono text-[11px]">
+                              no image
+                            </div>
+                          )}
+                          <Input
+                            value={url}
+                            onChange={(e) =>
+                              setGallery((g) =>
+                                g.map((v, j) => (j === i ? e.target.value : v)),
+                              )
+                            }
+                            className={cn(
+                              field,
+                              "w-full font-mono text-[10px] rounded-none border-0 border-t border-[#27272A]",
+                            )}
+                            placeholder="https://..."
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() =>
+                              setGallery((g) => g.filter((_, j) => j !== i))
+                            }
+                            className="absolute top-1 right-1 size-6 opacity-0 group-hover:opacity-100 bg-black/60 text-[#6E6E78] hover:bg-destructive/80 hover:text-white transition-opacity"
+                          >
+                            <X size={12} />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setGallery((g) => [...g, ""])}
+                      className="h-7 w-fit gap-1.5 px-1 font-mono text-[12px] font-normal text-[#6E6E78] hover:bg-transparent hover:text-[#FF6B6B]"
+                    >
+                      <Plus size={12} /> Add URL
+                    </Button>
+                    <ImagePickerButton
+                      onUploaded={(url) => setGallery((g) => [...g, url])}
+                    />
+                  </div>
+                </div>
+              </Row>
+
+              <Row icon={Palette} label="Cover" align="start">
+                <div className="flex flex-col gap-2 px-2 py-1 w-full">
+                  <div className="flex items-center gap-2">
+                    {coverImage && (
+                      <img
+                        src={coverImage}
+                        alt=""
+                        className="h-[60px] w-[100px] rounded-md object-cover border border-[#27272A]"
+                      />
+                    )}
+                    <div className="flex flex-col gap-1 flex-1">
+                      <Input
+                        value={coverImage}
+                        onChange={(e) => setCoverImage(e.target.value)}
+                        placeholder="https://… or upload →"
+                        className={cn(field, "font-mono text-[12px]")}
+                      />
+                      <ImagePickerButton onUploaded={(url) => setCoverImage(url)} />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      { v: coverAccent, set: setCoverAccent, label: "Accent" },
+                      { v: coverColor, set: setCoverColor, label: "Background" },
+                    ].map((c) => (
+                      <ColorPicker
+                        key={c.label}
+                        value={c.v}
+                        label={c.label}
+                        onChange={c.set}
+                      />
+                    ))}
+                    <span className="ml-1 font-mono text-[11.5px] text-[#6E6E78]">
+                      h
+                    </span>
+                    <Input
+                      type="number"
+                      value={coverHeight}
+                      onChange={(e) => setCoverHeight(Number(e.target.value))}
+                      className={cn(field, "w-[72px] font-mono text-[12.5px]")}
+                    />
+                  </div>
+                </div>
+              </Row>
+            </div>
+
+            <Separator className="my-8" />
+
+            {/* ── Body ───────────────────────────────────────────────────────── */}
+            <MarkdownSplitBody
+              value={content}
+              onChange={setContent}
+              splitPreview={splitPreview}
+              onSplitPreviewChange={handleSplitPreviewChange}
+              editorRef={bodyRef}
+              previewRef={previewRef}
+              onEditorReady={notifyEditorReady}
+              suppressPreview={publicPreviewOpen}
+            />
+          </div>
+        </div>
+      </form>
+
+      <ProjectPublicPreviewDialog
+        open={publicPreviewOpen}
+        onOpenChange={setPublicPreviewOpen}
+        title={title}
+        status={status}
+        year={year}
+        summary={summary}
+        live={live}
+        repo={repo}
+        coverImage={coverImage}
+        content={content}
+        tags={tags}
+        gallery={gallery}
+        publicHref={isEdit && project?.slug ? `/projects/${project.slug}` : undefined}
+      />
+    </main>
   );
 }

@@ -25,33 +25,37 @@ export default function EditProjectPage({ params }: { params: Promise<{ slug: st
 
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
-      <main className="mx-auto max-w-[1080px] px-7 pb-12">
-        {isLoading && !activeProject && <ProjectFormSkeleton />}
+      {isLoading && !activeProject && (
+        <main className="mx-auto max-w-[1080px] px-7 pb-12">
+          <ProjectFormSkeleton />
+        </main>
+      )}
 
-        {notFound && (
+      {notFound && (
+        <main className="mx-auto max-w-[1080px] px-7 pb-12">
           <div className="pt-12 flex flex-col gap-3">
             <p style={{ color: '#8A8A93' }}>Project not found.</p>
             <Link href="/studio-7f3c9a/projects" style={{ color: '#FF6B6B', fontFamily: mono, fontSize: 13 }}>
               ← back to projects
             </Link>
           </div>
-        )}
+        </main>
+      )}
 
-        {activeProject && (
-          <ProjectForm
-            project={activeProject}
-            saving={updateProject.isPending}
-            onSave={async (data) => {
-              const updated = await updateProject.mutateAsync({ id: activeProject.id, ...data });
-              setLoadedProject(updated);
-              if (typeof window !== 'undefined' && updated.slug) {
-                window.history.replaceState(null, '', `/studio-7f3c9a/projects/${updated.slug}/edit`);
-              }
-              toast.success('Saved');
-            }}
-          />
-        )}
-      </main>
+      {activeProject && (
+        <ProjectForm
+          project={activeProject}
+          saving={updateProject.isPending}
+          onSave={async (data) => {
+            const updated = await updateProject.mutateAsync({ id: activeProject.id, ...data });
+            setLoadedProject(updated);
+            if (typeof window !== 'undefined' && updated.slug) {
+              window.history.replaceState(null, '', `/studio-7f3c9a/projects/${updated.slug}/edit`);
+            }
+            toast.success('Saved');
+          }}
+        />
+      )}
     </div>
   );
 }
