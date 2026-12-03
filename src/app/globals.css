@@ -643,3 +643,25 @@ body {
 .cm-inline-math {
   color: #4fdcff;
 }
+
+
+.hero-video-mask {
+  mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
+}
+
+@media (min-width: 768px) {
+  .hero-video-mask {
+    mask-image: linear-gradient(to right, transparent 0%, black 24%), linear-gradient(to bottom, black 82%, transparent 100%);
+    mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 24%), linear-gradient(to bottom, black 82%, transparent 100%);
+    -webkit-mask-composite: source-in;
+  }
+}
+
+@media print {
+  * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
