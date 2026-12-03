@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cookies } from "next/headers";
 import type { Project } from "../types/project";
 import type { BlogPost } from "../types/blog";
 import type { Tag } from "../types/tag";
@@ -7,6 +8,7 @@ import type { Profile } from "../types/profile";
 import type { ResumeGrouped } from "../types/resume";
 import type { ContactLink } from "../types/contact";
 import { ApiUrls } from "./apiUrls";
+import { TOKEN_COOKIE, isTokenExpired } from "./authToken";
 
 /**
  * Server-side data access for public pages.
@@ -20,6 +22,8 @@ import { ApiUrls } from "./apiUrls";
  */
 const BASE =
   process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+
+const ADMIN_ROUTE_PREFIX = "/studio-7f3c9a";
 
 /** How long a public page may serve cached backend data, in seconds. */
 export const REVALIDATE = 60;
@@ -41,6 +45,35 @@ async function get<T>(path: string): Promise<T | null> {
     // failing the whole request.
     return null;
   }
+}
+
+/**
+ * Verifies the admin bearer token server-side against `AUTH_ME` without caching.
+ * JWT expiry alone is insufficient because logout bumps `tokenVersion` on the backend.
+ */
+export async function isAdminAuthenticated(): Promise<boolean> {
+  if (!BASE) return false;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(TOKEN_COOKIE)?.value;
+  if (!token || isTokenExpired(token)) return false;
+
+  try {
+    const res = await fetch(`${BASE}${ApiUrls.AUTH_ME}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export function buildAdminEditHref(
+  kind: "blog" | "project",
+  slug: string,
+): string {
+  const section = kind === "blog" ? "blogs" : "projects";
+  return `${ADMIN_ROUTE_PREFIX}/${section}/${encodeURIComponent(slug)}/edit`;
 }
 
 const list = async <T>(path: string): Promise<T[]> =>

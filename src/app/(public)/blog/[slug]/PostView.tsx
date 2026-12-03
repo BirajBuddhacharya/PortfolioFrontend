@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
@@ -25,7 +25,7 @@ export interface PostViewModel {
 
 const mono = 'var(--font-jetbrains-mono), monospace';
 
-export function PostView({ post }: { post: PostViewModel }) {
+export function PostView({ post, editHref }: { post: PostViewModel; editHref?: string }) {
   const hasHeadings = useMemo(() => parseHeadings(post.content ?? '').length > 0, [post.content]);
   const recordedRef = useRef(false);
 
@@ -45,14 +45,28 @@ export function PostView({ post }: { post: PostViewModel }) {
         >
           {hasHeadings && <Toc content={post.content ?? ''} className="order-1 hidden lg:block" />}
           <div className={hasHeadings ? "order-2 min-w-0" : "min-w-0"}>
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
-            style={{ fontFamily: mono }}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>all posts</span>
-          </Link>
+          <div className="flex items-center justify-between gap-4">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
+              style={{ fontFamily: mono }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>all posts</span>
+            </Link>
+
+            {editHref && (
+              <Link
+                href={editHref}
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[12px] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+                style={{ fontFamily: mono }}
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Edit post</span>
+              </Link>
+            )}
+          </div>
 
           <div
             className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"

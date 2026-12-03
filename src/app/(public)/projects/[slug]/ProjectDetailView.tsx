@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
@@ -18,7 +18,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ProjectDetailView({ project }: { project: Project }) {
+export function ProjectDetailView({ project, editHref }: { project: Project; editHref?: string }) {
   // B5 — never render the internal DB enum (ACTIVE/ARCHIVED) to visitors.
   const meta = [project.year]
     .map((m) => (typeof m === 'string' ? m.trim() : m))
@@ -35,14 +35,28 @@ export function ProjectDetailView({ project }: { project: Project }) {
         >
           <Toc content={project.content ?? ''} className="order-1 hidden lg:block" />
           <div className="order-2 min-w-0">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
-            style={{ fontFamily: mono }}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>all projects</span>
-          </Link>
+          <div className="flex items-center justify-between gap-4">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
+              style={{ fontFamily: mono }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>all projects</span>
+            </Link>
+
+            {editHref && (
+              <Link
+                href={editHref}
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[12px] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+                style={{ fontFamily: mono }}
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Edit project</span>
+              </Link>
+            )}
+          </div>
 
           <h1
             className="mt-[26px] mb-[18px]"

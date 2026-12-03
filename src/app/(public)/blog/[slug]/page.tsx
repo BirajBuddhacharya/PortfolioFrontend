@@ -1,5 +1,10 @@
 import { notFound } from "next/navigation";
-import { getBlog, getProfile } from "../../../../lib/serverApi";
+import {
+  buildAdminEditHref,
+  getBlog,
+  getProfile,
+  isAdminAuthenticated,
+} from "../../../../lib/serverApi";
 import {
   pageMetadata,
   toDescription,
@@ -9,7 +14,7 @@ import {
 import { PostView } from "./PostView";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const formatDate = (iso: string | null) =>
   iso
@@ -46,8 +51,14 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [post, profile] = await Promise.all([getBlog(slug), getProfile()]);
+  const [post, profile, isAdmin] = await Promise.all([
+    getBlog(slug),
+    getProfile(),
+    isAdminAuthenticated(),
+  ]);
   if (!post) notFound();
+
+  const editHref = isAdmin ? buildAdminEditHref("blog", post.slug) : undefined;
 
   const description = toDescription(post.excerpt || post.content);
   const ld = {
@@ -86,7 +97,7 @@ export default async function PostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <PostView post={view} />
+      <PostView post={view} editHref={editHref} />
     </>
   );
 }

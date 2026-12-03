@@ -1,10 +1,14 @@
 import { notFound } from 'next/navigation';
-import { getProject } from '../../../../lib/serverApi';
+import {
+  buildAdminEditHref,
+  getProject,
+  isAdminAuthenticated,
+} from '../../../../lib/serverApi';
 import { pageMetadata, toDescription, SITE_URL } from '../../../../lib/seo';
 import { ProjectDetailView } from './ProjectDetailView';
 import type { Metadata } from 'next';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -30,8 +34,15 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getProject(slug);
+  const [project, isAdmin] = await Promise.all([
+    getProject(slug),
+    isAdminAuthenticated(),
+  ]);
   if (!project) notFound();
+
+  const editHref = isAdmin
+    ? buildAdminEditHref('project', project.slug)
+    : undefined;
 
   const ld = {
     '@context': 'https://schema.org',
@@ -49,7 +60,7 @@ export default async function ProjectDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <ProjectDetailView project={project} />
+      <ProjectDetailView project={project} editHref={editHref} />
     </>
   );
 }
