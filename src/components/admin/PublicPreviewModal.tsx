@@ -170,7 +170,7 @@ export function PostPublicContent({
           style={{
             fontFamily: heading,
             fontSize: compact
-              ? 'clamp(26px, 3.2vw, 42px)'
+              ? 'clamp(32px, 3.6vw, 44px)'
               : 'clamp(32px, 5.2vw, 52px)',
             lineHeight: 1.08,
             letterSpacing: '-0.035em',
@@ -327,7 +327,7 @@ export function ProjectPublicContent({
           style={{
             fontFamily: heading,
             fontSize: compact
-              ? 'clamp(28px, 3.6vw, 48px)'
+              ? 'clamp(32px, 3.8vw, 48px)'
               : 'clamp(36px, 6vw, 68px)',
             lineHeight: 1.02,
             letterSpacing: '-0.04em',
