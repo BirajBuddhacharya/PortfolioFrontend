@@ -188,7 +188,7 @@ function AboutTab() {
         </div>
         {paragraphs.length === 0 ? (
           <EmptyState>
-            No bio paragraphs yet — add one to populate the About page.
+            No bio paragraphs yet.
           </EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
@@ -240,8 +240,7 @@ function AboutTab() {
         </div>
         {facts.length === 0 ? (
           <EmptyState>
-            No facts yet — add one to show it under “Beyond the keyboard” on the
-            About page.
+            No facts yet.
           </EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
@@ -356,7 +355,7 @@ function HomeTab() {
         <Input
           value={heroDescription}
           onChange={(e) => setHeroDescription(e.target.value)}
-          placeholder="e.g. I’m a full-stack engineer with a passion for building delightful user experiences."
+          placeholder="e.g. Machine learning engineer building RAG systems, APIs, and web interfaces."
           className={cn(
             formField,
             "h-auto px-4 py-[10px] text-[15px] font-semibold tracking-[-0.02em] md:text-[15px]",
@@ -383,7 +382,7 @@ function HomeTab() {
         </div>
         {stats.length === 0 ? (
           <EmptyState>
-            No stats yet — add one to show it in the homepage stats strip.
+            No stats yet.
           </EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
@@ -464,7 +463,7 @@ function HomeTab() {
         {ticker.length === 0 ? (
           <div className="mt-3">
             <EmptyState>
-              No ticker items yet — add skills to fill the marquee strip.
+              No ticker items yet.
             </EmptyState>
           </div>
         ) : (

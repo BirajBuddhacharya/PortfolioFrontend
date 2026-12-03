@@ -43,7 +43,7 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
           className="mt-[22px] mb-0 max-w-[52ch] text-[16px] leading-[1.7]"
           style={{ color: "#8A8A93" }}
         >
-          This page took a different route
+          This page doesn&apos;t exist or was moved.
         </p>
 
         <div className="flex flex-wrap gap-[10px] mt-[34px]">

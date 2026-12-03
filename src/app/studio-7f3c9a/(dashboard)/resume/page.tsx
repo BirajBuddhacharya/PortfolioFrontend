@@ -111,8 +111,7 @@ function ExperienceSection() {
         sectionLabel="experience"
         emptyState={
           <EmptyState>
-            no experience entries yet — use &quot;+ add experience&quot; to add
-            your first role.
+            No experience entries yet.
           </EmptyState>
         }
       />
@@ -182,8 +181,7 @@ function EducationCertsSection() {
           sectionLabel="education"
           emptyState={
             <EmptyState>
-              no education entries yet — use &quot;+ add education&quot; to add
-              one.
+              No education entries yet.
             </EmptyState>
           }
         />
@@ -196,8 +194,7 @@ function EducationCertsSection() {
           sectionLabel="certification"
           emptyState={
             <EmptyState>
-              no certifications yet — use &quot;+ add certification&quot; to add
-              one.
+              No certifications yet.
             </EmptyState>
           }
         />
@@ -267,7 +264,7 @@ function SkillsSection() {
       </div>
       {skills.length === 0 ? (
         <EmptyState>
-          no skill categories yet — use &quot;+ add category&quot; to add one.
+          No skill categories yet.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">

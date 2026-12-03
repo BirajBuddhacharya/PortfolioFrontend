@@ -150,7 +150,7 @@ export function ProjectsView({
                   color: "#6E6E78",
                 }}
               >
-                building something new — check back soon
+                New projects will appear here.
               </div>
             </div>
           </motion.div>

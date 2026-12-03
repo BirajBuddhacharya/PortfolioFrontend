@@ -209,7 +209,7 @@ export function PostPublicContent({
           </div>
         ) : (
           <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
-            Nothing written in the body yet.
+            No body content yet.
           </p>
         )}
 
@@ -421,7 +421,7 @@ export function ProjectPublicContent({
           </div>
         ) : (
           <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
-            Nothing written in the body yet.
+            No body content yet.
           </p>
         )}
 

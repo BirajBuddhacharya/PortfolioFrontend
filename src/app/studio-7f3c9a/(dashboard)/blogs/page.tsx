@@ -50,7 +50,7 @@ export default function AdminPostsPage() {
       <div className="flex items-center justify-between mb-5">
         <SectionLabel>all blogs</SectionLabel>
         <Button asChild variant="outline" size="sm" className={newButton}>
-          <Link href="/studio-7f3c9a/blogs/new" onClick={clearNewBlogDraft}>+ New blogs</Link>
+          <Link href="/studio-7f3c9a/blogs/new" onClick={clearNewBlogDraft}>+ New blog</Link>
         </Button>
       </div>
 
@@ -111,7 +111,7 @@ export default function AdminPostsPage() {
                       <path d="M10 13h16M10 18h16M10 23h10" stroke="#3F3F46" strokeWidth="1.5" strokeLinecap="round"/>
                     </svg>
                     <span className="text-[12px]" style={{ fontFamily: mono, color: MUTED }}>
-                      {search || statusFilter !== 'all' ? 'no matching posts' : 'no posts yet — add one above'}
+                      {search || statusFilter !== 'all' ? 'No matching posts' : 'No posts yet.'}
                     </span>
                   </div>
                 </TableCell>
@@ -167,7 +167,7 @@ export default function AdminPostsPage() {
                     </Button>
                     <ConfirmDelete
                       title="Delete this post?"
-                      description={`"${p.title}" will be permanently removed. This can't be undone.`}
+                      description={`"${p.title}" will be permanently deleted.`}
                       disabled={deletePost.isPending}
                       onConfirm={() => deletePost.mutate(p.id)}
                     />

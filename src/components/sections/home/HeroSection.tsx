@@ -122,7 +122,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             }
           >
             {heroDescription ||
-              "I build backends that think: RAG chatbots, recommendation engines and analytics systems and the interfaces that make them usable."}
+              "I build RAG chatbots, recommendation engines, analytics systems, and the interfaces that make them usable."}
           </p>
 
           <div className="flex gap-3 flex-wrap">

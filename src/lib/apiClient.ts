@@ -80,7 +80,7 @@ export function apiErrorMessage(error: unknown): string {
   const message = (error as AxiosError<{ message?: string | string[] }>)?.response?.data?.message;
   if (Array.isArray(message)) return message.join(', ');
   if (message) return message;
-  return (error as AxiosError)?.response ? 'Something went wrong' : 'Cannot reach the server';
+  return (error as AxiosError)?.response ? 'Request failed' : 'Cannot reach the server';
 }
 
 /** Backend wraps every payload as `{ data, message }`. */

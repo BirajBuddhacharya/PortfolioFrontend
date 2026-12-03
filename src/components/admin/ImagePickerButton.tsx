@@ -130,7 +130,7 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
       }
       toast.error('No image in clipboard');
     } catch {
-      toast.error('Clipboard access denied — allow clipboard permission and retry');
+      toast.error('Clipboard access denied. Allow clipboard permission and retry.');
     }
   };
 
@@ -194,7 +194,7 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex h-[220px] flex-col items-center justify-center gap-2 font-mono text-[12px]" style={{ color: MUTED }}>
-            {images.length === 0 ? 'no images yet — upload or paste one above' : 'no matches for this search'}
+            {images.length === 0 ? 'No images yet. Upload or paste one above.' : 'No matching images'}
           </div>
         ) : (
           <div className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>

@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata = pageMetadata({
   title: 'Projects | Biraj Buddhacharya',
   description:
-    'Client freelance builds, product work, and machine-learning experiments that made it past the notebook.',
+    'Client work, product builds, and machine-learning experiments that made it past the notebook.',
   path: '/projects',
 });
 

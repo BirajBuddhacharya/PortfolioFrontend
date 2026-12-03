@@ -112,7 +112,7 @@ export default function AdminLoginPage() {
               className="text-[11.5px]"
               style={{ fontFamily: mono, color: MUTED }}
             >
-              authorized personnel only
+              Portfolio admin
             </div>
           </div>
         </div>

@@ -180,8 +180,8 @@ export default function AdminProjectsPage() {
                       style={{ fontFamily: mono, color: MUTED }}
                     >
                       {search || statusFilter !== "all"
-                        ? "no matching projects"
-                        : "no projects yet — add one above"}
+                        ? "No matching projects"
+                        : "No projects yet."}
                     </span>
                   </div>
                 </TableCell>
@@ -261,7 +261,7 @@ export default function AdminProjectsPage() {
                       </Button>
                       <ConfirmDelete
                         title="Delete this project?"
-                        description={`"${p.title}" will be removed from your portfolio. This can't be undone.`}
+                        description={`"${p.title}" will be permanently deleted from your portfolio.`}
                         disabled={deleteProject.isPending}
                         onConfirm={() => deleteProject.mutate(p.id)}
                       />

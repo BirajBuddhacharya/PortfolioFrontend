@@ -409,7 +409,7 @@ export function PostForm({
               <Textarea
                 value={excerpt}
                 onChange={(e) => setExcerpt(e.target.value)}
-                placeholder="Add an excerpt — shown on the blog list…"
+                placeholder="Excerpt shown on the blog index…"
                 rows={1}
                 className={cn(
                   field,

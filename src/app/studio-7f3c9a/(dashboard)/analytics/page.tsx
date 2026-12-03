@@ -496,8 +496,8 @@ function PerformanceTab({ range }: { range: GaRange }) {
         className="text-[10.5px]"
         style={{ fontFamily: mono, color: MUTED }}
       >
-        Aggregated by Google Analytics 4. Percent changes compare the selected
-        range with the immediately preceding period of equal length.
+        Source: Google Analytics 4. Percent changes compare this range to the
+        previous period of the same length.
       </div>
     </div>
   );

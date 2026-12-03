@@ -44,7 +44,7 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
       {notFound && (
         <main className="mx-auto max-w-[1080px] px-7 pb-12">
           <div className="flex flex-col gap-3 pt-12">
-            <p style={{ color: '#8A8A93' }}>blog not found.</p>
+            <p style={{ color: '#8A8A93' }}>Post not found.</p>
             <Link
               href="/studio-7f3c9a/blogs"
               className="inline-flex items-center gap-1.5"

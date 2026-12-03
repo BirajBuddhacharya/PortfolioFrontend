@@ -137,7 +137,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                 className="text-[13px]"
                 style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
               >
-                first post is brewing — check back soon
+                New posts will appear here.
               </div>
             </div>
           </motion.div>

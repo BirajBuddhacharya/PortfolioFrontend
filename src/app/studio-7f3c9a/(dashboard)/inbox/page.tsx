@@ -126,7 +126,7 @@ export default function AdminInboxPage() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete {checkedIds.size} message{checkedIds.size > 1 ? 's' : ''}?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently remove the selected messages. This can&apos;t be undone.
+                        The selected messages will be permanently deleted.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -254,7 +254,7 @@ export default function AdminInboxPage() {
               <div className="px-6 py-4 border-t flex gap-2" style={{ borderColor: BORDER }}>
                 <ConfirmDelete
                   title="Delete this message?"
-                  description={`The message from ${selected.name} will be permanently removed. This can't be undone.`}
+                  description={`The message from ${selected.name} will be permanently deleted.`}
                   disabled={deleteMessage.isPending}
                   className="px-4 py-2 text-[12px]"
                   onConfirm={() => {

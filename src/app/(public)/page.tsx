@@ -21,7 +21,7 @@ export const revalidate = 60;
 export const metadata = pageMetadata({
   title: "Biraj Buddhacharya | ML Engineer & Full-stack Developer",
   description:
-    "AI engineer and full-stack developer. I build backends that think: RAG chatbots, recommendation engines and analytics systems and the interfaces that make them usable.",
+    "Machine learning engineer and full-stack developer building RAG chatbots, recommendation engines, analytics systems, and the interfaces that make them usable.",
   path: "/",
 });
 

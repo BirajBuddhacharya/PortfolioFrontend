@@ -10,6 +10,6 @@ export default async function OgImage() {
     title: profile?.name ?? 'Biraj Buddhacharya',
     description:
       profile?.headline ??
-      'ML Engineer & Full-stack Developer. Building backends that think.',
+      'ML Engineer & Full-stack Developer. RAG chatbots, recommendation engines, and analytics systems.',
   });
 }
