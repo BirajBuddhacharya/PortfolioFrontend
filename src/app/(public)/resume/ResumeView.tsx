@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ArrowDown } from "lucide-react";
 
 export interface ResumeRow {
   title: string;
@@ -57,7 +58,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
           <a
             href="/cv/download"
             target="_blank"
-            className="px-[22px] py-[13px] rounded-[11px] border border-white/[0.14] text-[12.5px] transition-colors duration-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-[22px] py-[13px] rounded-[11px] border border-white/[0.14] text-[12.5px] transition-colors duration-200 cursor-pointer"
             style={{
               fontFamily: "var(--font-jetbrains-mono), monospace",
               color: "#EDEDEF",
@@ -74,7 +75,8 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               el.style.color = "#EDEDEF";
             }}
           >
-            Download PDF ↓
+            <span>Download PDF</span>
+            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </motion.div>
 

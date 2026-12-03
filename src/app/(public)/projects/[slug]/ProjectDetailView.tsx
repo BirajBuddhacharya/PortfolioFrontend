@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
@@ -36,12 +37,11 @@ export function ProjectDetailView({ project }: { project: Project }) {
           <div className="order-2 min-w-0">
           <Link
             href="/projects"
-            className="text-[12.5px] transition-colors duration-200"
-            style={{ fontFamily: mono, color: '#8A8A93' }}
-            onMouseEnter={(e) => { (e.target as HTMLElement).style.color = '#FF6B6B'; }}
-            onMouseLeave={(e) => { (e.target as HTMLElement).style.color = '#8A8A93'; }}
+            className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
+            style={{ fontFamily: mono }}
           >
-            ← all projects
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>all projects</span>
           </Link>
 
           <h1
@@ -88,12 +88,11 @@ export function ProjectDetailView({ project }: { project: Project }) {
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold transition-colors duration-200"
-                  style={{ background: '#FF6B6B', color: '#12080A', fontFamily: mono }}
-                  onMouseEnter={(e) => { (e.target as HTMLElement).style.background = '#FF867F'; }}
-                  onMouseLeave={(e) => { (e.target as HTMLElement).style.background = '#FF6B6B'; }}
+                  className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold bg-[#FF6B6B] hover:bg-[#FF867F] text-[#12080A] transition-colors duration-200"
+                  style={{ fontFamily: mono }}
                 >
-                  Live site ↗
+                  <span>Live site</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
               {project.repo && (
@@ -101,12 +100,11 @@ export function ProjectDetailView({ project }: { project: Project }) {
                   href={project.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-5 py-[11px] rounded-[10px] text-[12.5px] border border-white/[0.14] transition-colors duration-200"
-                  style={{ color: '#EDEDEF', fontFamily: mono }}
-                  onMouseEnter={(e) => { const el = e.target as HTMLElement; el.style.borderColor = '#FF6B6B'; el.style.color = '#FF6B6B'; }}
-                  onMouseLeave={(e) => { const el = e.target as HTMLElement; el.style.borderColor = 'rgba(255,255,255,0.14)'; el.style.color = '#EDEDEF'; }}
+                  className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] border border-white/[0.14] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+                  style={{ fontFamily: mono }}
                 >
-                  GitHub ↗
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
             </div>

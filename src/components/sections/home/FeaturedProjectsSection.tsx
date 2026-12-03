@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Project } from "../../../types/project";
 import { ProjectCard } from "../../projects/ProjectCard";
@@ -47,13 +48,14 @@ export function FeaturedProjectsSection({
           </div>
           <Link
             href="/projects"
-            className="text-[13px] border-b border-[rgba(255,107,107,0.4)] pb-[3px] transition-colors duration-200"
+            className="inline-flex items-center gap-1.5 text-[13px] border-b border-[rgba(255,107,107,0.4)] pb-[3px] transition-colors duration-200"
             style={{
               fontFamily: "var(--font-jetbrains-mono), monospace",
               color: "#FF6B6B",
             }}
           >
-            all {total} projects →
+            <span>all {total} projects</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 

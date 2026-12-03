@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/components/ui/button";
 import { Input } from "@/components/components/ui/input";
@@ -481,11 +482,12 @@ function HomeTab() {
                 {item}
                 <button
                   type="button"
+                  aria-label={`Remove ${item}`}
                   onClick={() => removeTickerItem(i)}
-                  className="opacity-50 hover:opacity-100 transition-opacity text-[10px] leading-none"
+                  className="inline-flex items-center justify-center opacity-50 hover:opacity-100 transition-opacity leading-none"
                   style={{ color: MUTED }}
                 >
-                  ✕
+                  <X className="h-3 w-3" aria-hidden="true" />
                 </button>
               </span>
             ))}

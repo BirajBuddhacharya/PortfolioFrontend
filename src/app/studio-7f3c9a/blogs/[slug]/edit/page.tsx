@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useCallback, useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { PostForm } from '../../../../../components/admin/PostForm';
@@ -44,8 +45,13 @@ export default function EditPostPage({ params }: { params: Promise<{ slug: strin
         <main className="mx-auto max-w-[1080px] px-7 pb-12">
           <div className="flex flex-col gap-3 pt-12">
             <p style={{ color: '#8A8A93' }}>blog not found.</p>
-            <Link href="/studio-7f3c9a/blogs" style={{ color: '#FF6B6B', fontFamily: mono, fontSize: 13 }}>
-              ← back to blogs
+            <Link
+              href="/studio-7f3c9a/blogs"
+              className="inline-flex items-center gap-1.5"
+              style={{ color: '#FF6B6B', fontFamily: mono, fontSize: 13 }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>back to blogs</span>
             </Link>
           </div>
         </main>

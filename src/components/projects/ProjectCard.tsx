@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Project } from "../../types/project";
 
@@ -87,9 +88,7 @@ export function ProjectCard({
           >
             {p.title}
           </h3>
-          <span className="shrink-0 text-[16px]" style={{ color: accent }}>
-            ↗
-          </span>
+          <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: accent }} aria-hidden="true" />
         </div>
         {p.blurb && (
           <p

@@ -3,7 +3,7 @@
 import { useDeferredValue, useMemo } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { ExternalLink, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink, X } from 'lucide-react';
 import {
   Dialog,
   DialogClose,
@@ -151,10 +151,11 @@ export function PostPublicContent({
 
       <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
         <span
-          className="text-[12.5px]"
+          className="inline-flex items-center gap-1.5 text-[12.5px]"
           style={{ fontFamily: mono, color: '#8A8A93' }}
         >
-          ← all posts
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>all posts</span>
         </span>
 
         <div
@@ -316,10 +317,11 @@ export function ProjectPublicContent({
 
       <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
         <span
-          className="text-[12.5px]"
+          className="inline-flex items-center gap-1.5 text-[12.5px]"
           style={{ fontFamily: mono, color: '#8A8A93' }}
         >
-          ← all projects
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>all projects</span>
         </span>
 
         <h1
@@ -372,14 +374,15 @@ export function ProjectPublicContent({
                 href={live.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-[10px] px-5 py-[11px] text-[12.5px] font-semibold transition-colors duration-200 hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-[10px] px-5 py-[11px] text-[12.5px] font-semibold transition-colors duration-200 hover:opacity-90"
                 style={{
                   background: '#FF6B6B',
                   color: '#12080A',
                   fontFamily: mono,
                 }}
               >
-                Live site ↗
+                <span>Live site</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
             {repo?.trim() && (
@@ -387,10 +390,11 @@ export function ProjectPublicContent({
                 href={repo.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-[10px] border border-white/[0.14] px-5 py-[11px] text-[12.5px] transition-colors duration-200 hover:border-[#FF6B6B] hover:text-[#FF6B6B]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.14] px-5 py-[11px] text-[12.5px] transition-colors duration-200 hover:border-[#FF6B6B] hover:text-[#FF6B6B]"
                 style={{ color: '#EDEDEF', fontFamily: mono }}
               >
-                GitHub ↗
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
           </div>

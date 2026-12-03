@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -110,14 +111,15 @@ export function Delta({
   const flat = value === 0;
   const good = invert ? value < 0 : value > 0;
   const color = flat ? MUTED : good ? CHART_COLORS.green : '#F87171';
-  const arrow = flat ? '•' : value > 0 ? '↑' : '↓';
+  const Icon = flat ? Minus : value > 0 ? ArrowUp : ArrowDown;
 
   return (
     <span
-      className="text-[11px]"
+      className="inline-flex items-center gap-1 text-[11px]"
       style={{ fontFamily: mono, color }}
     >
-      {arrow} {Math.abs(value).toFixed(1)}%
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      {Math.abs(value).toFixed(1)}%
     </span>
   );
 }

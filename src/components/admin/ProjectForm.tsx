@@ -568,7 +568,7 @@ export function ProjectForm({
                         <Input
                           value={coverImage}
                           onChange={(e) => setCoverImage(e.target.value)}
-                          placeholder="https://… or upload →"
+                          placeholder="https://… or upload below"
                           className={cn(field, "font-mono text-[12px]")}
                         />
                         <ImagePickerButton onUploaded={(url) => setCoverImage(url)} />

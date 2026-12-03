@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowUpRight,
   LayoutDashboard,
   FolderKanban,
   FileText,
@@ -126,7 +128,10 @@ export default function AdminLayout({
               size="sm"
               className="h-auto rounded-[10px] border-border bg-transparent px-4 py-[7px] font-mono text-[12px] font-normal text-[#A1A1AA] hover:text-[#EDEDEF]"
             >
-              <Link href="/">View site ↗</Link>
+              <Link href="/" className="inline-flex items-center gap-1.5">
+                <span>View site</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </Button>
           </div>
         </div>
@@ -247,7 +252,10 @@ function Sidebar({
           variant="ghost"
           className="h-auto w-full justify-start gap-2 rounded-[10px] px-3 py-[8px] font-mono text-[12px] font-normal text-[#6E6E78] hover:bg-transparent hover:text-[#A1A1AA]"
         >
-          <Link href="/">← back to site</Link>
+          <Link href="/">
+            <ArrowLeft size={13} strokeWidth={1.7} aria-hidden="true" />
+            <span>back to site</span>
+          </Link>
         </Button>
         <Button
           type="button"

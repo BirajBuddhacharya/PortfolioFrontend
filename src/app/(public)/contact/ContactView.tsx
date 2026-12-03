@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { useSubmitContact } from "../../../services/contactService";
@@ -250,7 +251,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                     {c.value}
                   </div>
                 </div>
-                <span style={{ color: "#FF6B6B" }}>↗</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: "#FF6B6B" }} aria-hidden="true" />
               </a>
             ))}
           </motion.div>

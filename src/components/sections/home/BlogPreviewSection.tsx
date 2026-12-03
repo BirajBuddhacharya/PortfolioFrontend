@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 interface BlogPreviewItem {
@@ -43,10 +44,11 @@ export function BlogPreviewSection({ posts }: { posts: BlogPreviewItem[] }) {
           </div>
           <Link
             href="/blog"
-            className="text-[13px] border-b border-[rgba(255,107,107,0.4)] pb-[3px]"
+            className="inline-flex items-center gap-1.5 text-[13px] border-b border-[rgba(255,107,107,0.4)] pb-[3px]"
             style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
           >
-            read the blog →
+            <span>read the blog</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 

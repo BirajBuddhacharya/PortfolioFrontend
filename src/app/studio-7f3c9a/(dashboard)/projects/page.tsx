@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, ExternalLink } from "lucide-react";
+import { ArrowUpRight, Pencil, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/components/ui/button";
 import { Badge } from "@/components/components/ui/badge";
@@ -400,14 +400,15 @@ export default function AdminProjectsPage() {
                               href={preview.live}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold"
+                              className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold"
                               style={{
                                 background: "#FF6B6B",
                                 color: "#12080A",
                                 fontFamily: mono,
                               }}
                             >
-                              Live site ↗
+                              <span>Live site</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
                           )}
                           {preview.repo && (
@@ -415,10 +416,11 @@ export default function AdminProjectsPage() {
                               href={preview.repo}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-5 py-[11px] rounded-[10px] text-[12.5px] border border-white/[0.14]"
+                              className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] border border-white/[0.14]"
                               style={{ color: "#EDEDEF", fontFamily: mono }}
                             >
-                              GitHub ↗
+                              <span>GitHub</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
                           )}
                         </div>

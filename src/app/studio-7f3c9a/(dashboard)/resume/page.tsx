@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Briefcase, FileText, GraduationCap, Wrench } from 'lucide-react';
+import { ArrowUpRight, Briefcase, FileText, GraduationCap, Wrench } from 'lucide-react';
 import { Button } from '@/components/components/ui/button';
 import { Input } from '@/components/components/ui/input';
 import { Textarea } from '@/components/components/ui/textarea';
@@ -409,7 +409,7 @@ function ResumePdfSection() {
         {pdfUrl && (
           <button
             type="button"
-            className="text-[11px] self-start cursor-pointer bg-transparent border-none p-0"
+            className="inline-flex items-center gap-1 text-[11px] self-start cursor-pointer bg-transparent border-none p-0"
             style={{ fontFamily: mono, color: '#FF6B6B' }}
             onClick={async () => {
               const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/resume/pdf`);
@@ -419,7 +419,8 @@ function ResumePdfSection() {
               setTimeout(() => URL.revokeObjectURL(url), 10000);
             }}
           >
-            view current PDF ↗
+            <span>view current PDF</span>
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </button>
         )}
       </div>

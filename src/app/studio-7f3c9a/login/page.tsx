@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import { useAdminLogin } from "../../../services/authService";
 import { setTokens } from "../../../lib/authToken";
 
@@ -232,7 +232,7 @@ export default function AdminLoginPage() {
 
         <Link
           href="/"
-          className="block mt-5 text-[12px] transition-colors duration-150"
+          className="inline-flex items-center gap-1.5 mt-5 text-[12px] transition-colors duration-150"
           style={{ fontFamily: mono, color: MUTED, textDecoration: "none" }}
           onMouseEnter={(e) => {
             e.currentTarget.style.color = TEXT;
@@ -241,7 +241,8 @@ export default function AdminLoginPage() {
             e.currentTarget.style.color = MUTED;
           }}
         >
-          ← back to site
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>back to site</span>
         </Link>
       </motion.div>
     </div>

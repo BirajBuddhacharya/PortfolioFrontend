@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
@@ -46,12 +47,11 @@ export function PostView({ post }: { post: PostViewModel }) {
           <div className={hasHeadings ? "order-2 min-w-0" : "min-w-0"}>
           <Link
             href="/blog"
-            className="text-[12.5px] transition-colors duration-200"
-            style={{ fontFamily: mono, color: '#8A8A93' }}
-            onMouseEnter={(e) => { (e.target as HTMLElement).style.color = '#FF6B6B'; }}
-            onMouseLeave={(e) => { (e.target as HTMLElement).style.color = '#8A8A93'; }}
+            className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
+            style={{ fontFamily: mono }}
           >
-            ← all posts
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>all posts</span>
           </Link>
 
           <div

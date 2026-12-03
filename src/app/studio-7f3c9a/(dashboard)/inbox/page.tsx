@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Inbox, CheckCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Inbox, CheckCheck, Trash2 } from 'lucide-react';
 import { Button } from '@/components/components/ui/button';
 import { Badge } from '@/components/components/ui/badge';
 import { Card } from '@/components/components/ui/card';
@@ -126,7 +126,7 @@ export default function AdminInboxPage() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete {checkedIds.size} message{checkedIds.size > 1 ? 's' : ''}?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently remove the selected messages. This can't be undone.
+                        This will permanently remove the selected messages. This can&apos;t be undone.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -232,11 +232,12 @@ export default function AdminInboxPage() {
             <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-[16px] border-border bg-[#111115] p-0 shadow-none">
               <div className="px-6 py-5 border-b" style={{ borderColor: BORDER }}>
                 <button
-                  className="sm:hidden flex items-center gap-1 text-[11.5px] mb-3 cursor-pointer bg-transparent border-none p-0"
+                  className="sm:hidden inline-flex items-center gap-1.5 text-[11.5px] mb-3 cursor-pointer bg-transparent border-none p-0"
                   style={{ fontFamily: mono, color: MUTED }}
                   onClick={() => setSelected(null)}
                 >
-                  ← back
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>back</span>
                 </button>
                 <div className="text-[17px] font-semibold mb-1" style={{ fontFamily: heading, color: TEXT }}>{selected.subject}</div>
                 <div className="flex flex-wrap items-center gap-2 text-[12px]" style={{ fontFamily: mono, color: MUTED }}>

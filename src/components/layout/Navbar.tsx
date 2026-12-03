@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence, useMotionValueEvent, useScroll } from "framer-motion";
 import {
   Avatar,
@@ -127,7 +128,11 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? "✕" : "☰"}
+          {mobileOpen ? (
+            <X className="h-[18px] w-[18px]" aria-hidden="true" />
+          ) : (
+            <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
+          )}
         </button>
       </motion.nav>
 

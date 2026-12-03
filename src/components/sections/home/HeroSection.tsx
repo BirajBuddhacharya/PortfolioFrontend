@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export function HeroSection({ heroDescription }: { heroDescription?: string }) {
@@ -127,37 +128,19 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
           <div className="flex gap-3 flex-wrap">
             <Link
               href="/projects"
-              className="px-6 py-[14px] rounded-[12px] text-[13px] font-semibold transition-colors duration-200"
+              className="inline-flex items-center gap-1.5 px-6 py-[14px] rounded-[12px] text-[13px] font-semibold bg-[#FF6B6B] hover:bg-[#FF867F] text-[#12080A] transition-colors duration-200"
               style={{
-                background: "#FF6B6B",
-                color: "#12080A",
                 fontFamily: "var(--font-jetbrains-mono), monospace",
               }}
-              onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.background = "#FF867F";
-              }}
-              onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.background = "#FF6B6B";
-              }}
             >
-              View projects →
+              <span>View projects</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <Link
               href="/resume"
-              className="px-6 py-[14px] rounded-[12px] text-[13px] font-medium border border-white/[0.14] transition-colors duration-200"
+              className="px-6 py-[14px] rounded-[12px] text-[13px] font-medium border border-white/[0.14] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
               style={{
-                color: "#EDEDEF",
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-              }}
-              onMouseEnter={(e) => {
-                const el = e.target as HTMLElement;
-                el.style.borderColor = "#FF6B6B";
-                el.style.color = "#FF6B6B";
-              }}
-              onMouseLeave={(e) => {
-                const el = e.target as HTMLElement;
-                el.style.borderColor = "rgba(255,255,255,0.14)";
-                el.style.color = "#EDEDEF";
               }}
             >
               Résumé
