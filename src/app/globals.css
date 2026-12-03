@@ -203,6 +203,12 @@ body {
   scroll-margin-top: 110px;
 }
 
+.prose-spew h1 {
+  margin-top: 2.2em;
+  margin-bottom: 0.85em;
+  font-size: 34px;
+}
+
 .prose-spew h2 {
   margin-top: 2.2em;
   margin-bottom: 0.8em;
