@@ -334,9 +334,6 @@ export function PostForm({
             {autoSaveStatus === 'error' && (
               <span className="font-mono text-[11px] text-[#FF6B6B]">Draft save failed</span>
             )}
-            <span className="hidden font-mono text-[11px] text-[#6E6E78] sm:inline">
-              {wordCount.toLocaleString()} words · {readTime} min
-            </span>
             <button
               type="button"
               role="checkbox"
