@@ -26,6 +26,7 @@ import {
   ChartSkeleton,
   StatCardSkeleton,
 } from '../../../components/admin/analyticsSkeleton';
+import { clearNewBlogDraft, clearNewProjectDraft } from '../../../lib/draftStorage';
 
 const fade = (delay = 0) => ({
   initial: { opacity: 0, y: 12 },
@@ -135,8 +136,8 @@ export default function AdminDashboardPage() {
             </div>
             <div className="flex flex-1 flex-col gap-2">
               {[
-                { label: '+ New blog', href: '/studio-7f3c9a/blogs/new' },
-                { label: '+ New project', href: '/studio-7f3c9a/projects/new' },
+                { label: '+ New blog', href: '/studio-7f3c9a/blogs/new', onClick: clearNewBlogDraft },
+                { label: '+ New project', href: '/studio-7f3c9a/projects/new', onClick: clearNewProjectDraft },
               ].map((action) => (
                 <Button
                   key={action.label}
@@ -144,7 +145,7 @@ export default function AdminDashboardPage() {
                   variant="outline"
                   className="h-auto w-full justify-start rounded-[10px] border-white/[0.08] bg-black/35 px-4 py-[10px] font-mono text-[13px] font-normal text-[#EDEDEF] hover:border-[#FF6B6B]/50 hover:bg-black/35 hover:text-[#FF6B6B]"
                 >
-                  <Link href={action.href}>{action.label}</Link>
+                  <Link href={action.href} onClick={action.onClick}>{action.label}</Link>
                 </Button>
               ))}
             </div>

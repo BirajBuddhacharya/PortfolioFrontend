@@ -44,23 +44,24 @@ npx tsc --noEmit     # TypeScript check (no test runner is configured)
 Both **Blogs** (`PostForm.tsx`) and **Projects** (`ProjectForm.tsx`) share the same studio editor architecture:
 
 - **Form Pages**: `src/app/studio-7f3c9a/blogs/{new,[slug]/edit}/page.tsx` and `src/app/studio-7f3c9a/projects/{new,[slug]/edit}/page.tsx` render `<PostForm>` / `<ProjectForm>` directly (while keeping `max-w-[1080px]` on skeleton/not-found wrappers).
-- **Split-Screen Live Preview (`MarkdownSplitBody.tsx`)**:
-  - Replaces separate Write/Preview tabs with a **Split preview** `Switch` (`@/components/components/ui/switch`).
-  - Off (`splitPreview = false`): `<main>` uses `max-w-[1080px]` and shows only the CodeMirror editor.
-  - On (`splitPreview = true`): `<main>` widens to `max-w-[1680px]` (reducing outer horizontal margins) and displays a two-column layout (`md:grid-cols-2`) with `<MarkdownEditor>` on the left and a sticky, scrollable `<Prose>` live preview on the right (using `useDeferredValue` so typing stays responsive).
+- **Full-Page Split Live Preview (`PostForm.tsx`, `ProjectForm.tsx`, `PublicPreviewModal.tsx`)**:
+  - Top sticky bar includes a **Live preview** `Switch` (`@/components/components/ui/switch`).
+  - Off (`livePreview = false`): `<main>` uses `max-w-[1080px]` and shows the single-column editor (outline navigator, title/excerpt/properties, and `<MarkdownEditor>`).
+  - On (`livePreview = true`): `<main>` widens to `max-w-[1760px]` (reducing outer horizontal margins) and displays a two-column split (`lg:grid-cols-2`) with the full editor on the left and a sticky, scrollable **Live public view** panel on the right (`lg:sticky lg:top-[73px] lg:h-[calc(100vh-96px)]`).
+  - The right pane renders `PostPublicContent` / `ProjectPublicContent` (`compact` mode, using `useDeferredValue`) from `PublicPreviewModal.tsx` — mirroring the full public page view (headings, metadata/date/read time or year/summary/live/repo links, cover image, `Prose`, tags, author/gallery) without triggering public view-count analytics.
 - **Collapsible Outline Navigator (`HeadingExplorer.tsx` + `src/lib/useEditorHeadingSpy.ts`)**:
   - `HeadingExplorer` displays an **On this page** outline parsed via `parseHeadings(content)`.
-  - Clicking the collapse/expand toggle (`PanelLeftClose` / `PanelLeftOpen`) collapses the left column from `200px` to `36px`, giving more horizontal room to the editor and split preview.
-  - `useEditorHeadingSpy` tracks heading positions in CodeMirror via `getOffsetTops`, jumps the editor selection via `editorRef.current.select(...)`, and when `splitPreview` is enabled also scrolls the right-hand `previewRef` container to the selected heading.
+  - Clicking the collapse/expand toggle (`PanelLeftClose` / `PanelLeftOpen`) collapses the left column (`200px` or `190px` → `36px`), giving more horizontal room to the editor and live public preview. In split mode, the navigator shows at `xl:` (`1280px+`) so `1024px` split view stays uncramped.
+  - `useEditorHeadingSpy` tracks heading positions in CodeMirror via `getOffsetTops`, jumps the editor selection via `editorRef.current.select(...)`, and when `livePreview` is enabled also scrolls the right-hand `previewRef` container to the selected heading `#slug`.
 - **Public Preview Modal (`PublicPreviewModal.tsx`)**:
-  - Triggered by the **Public preview** button in the top sticky bar of `PostForm` and `ProjectForm` (accessible regardless of scroll position or split-preview state).
-  - `PostPublicPreviewDialog` and `ProjectPublicPreviewDialog` render the full public layout (`Toc`, title, metadata, cover image, `Prose`, tags, author/gallery) without triggering public view-count analytics.
-  - Passes `suppressPreview={publicPreviewOpen}` to `MarkdownSplitBody` so the background split pane unmounts `<Prose>` while the modal is open, preventing duplicate heading `#slug` IDs for `Toc`.
+  - Triggered by the **Public preview** button in the top sticky bar of `PostForm` and `ProjectForm`.
+  - `PostPublicPreviewDialog` and `ProjectPublicPreviewDialog` open a full-width (`1400px`) modal rendering `PostPublicContent` / `ProjectPublicContent` with `showToc` enabled (`Toc` scroll-spy).
+  - When `publicPreviewOpen` is true, the background split `Live public view` pane suppresses rendering `PostPublicContent` / `ProjectPublicContent` so heading `#slug` IDs remain unique for `Toc`.
 - **CodeMirror Editor (`MarkdownEditorClient.tsx`, wrapped via dynamic import in `MarkdownEditor.tsx`)**:
   - CodeMirror 6 with `@replit/codemirror-vim` (`jk` mapped to `<Esc>` in insert mode, `:w` and `Mod-s` submit the form), inline math `$...$`/`$$...$$` syntax decorations, and drag-and-drop / clipboard paste image uploads via `useUploadImage`.
 - **`localStorage` Persistence**:
-  - **Drafts** (`src/lib/draftStorage.ts`): keys `studio-draft:blog:new`, `studio-draft:blog:new:id`, `studio-draft:blog:edit:<id>`, `studio-draft:project:new`, `studio-draft:project:edit:<id>`. `PostForm` also debounces backend draft auto-save (1500ms).
-  - **Editor UI Preferences** (`src/lib/editorPreferences.ts`): key `studio-editor:preferences` stores `{ navigatorOpen: boolean, splitPreview: boolean }` (defaults `{ navigatorOpen: true, splitPreview: false }`). Read inside `useEffect` on mount to prevent SSR hydration mismatches, and updated on user toggle via `writeEditorPreferences`.
+  - **Drafts** (`src/lib/draftStorage.ts`): keys `studio-draft:blog:new`, `studio-draft:blog:new:id`, `studio-draft:blog:edit:<id>`, `studio-draft:project:new`, `studio-draft:project:edit:<id>`. Clicking `+ New blogs` / `+ New blog` or `+ New project` calls `clearNewBlogDraft()` / `clearNewProjectDraft()` to clear any previous new-item cache while preserving refresh persistence once inside `/new`. `PostForm` also debounces backend draft auto-save (1500ms).
+  - **Editor UI Preferences** (`src/lib/editorPreferences.ts`): key `studio-editor:preferences` stores `{ navigatorOpen: boolean, livePreview: boolean }` (defaults `{ navigatorOpen: true, livePreview: false }`, with read fallback for legacy `splitPreview`). Read inside `useEffect` on mount to prevent SSR hydration mismatches, and updated on user toggle via `writeEditorPreferences`.
 
 ### Public Markdown Rendering (`src/components/Prose.tsx`)
 

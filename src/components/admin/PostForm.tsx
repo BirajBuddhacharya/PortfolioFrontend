@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 const toSlug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -11,12 +11,12 @@ import { Input } from '@/components/components/ui/input';
 import { Textarea } from '@/components/components/ui/textarea';
 import { Button } from '@/components/components/ui/button';
 import { Separator } from '@/components/components/ui/separator';
+import { Switch } from '@/components/components/ui/switch';
 import { Calendar } from '@/components/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/components/ui/popover';
 import { cn } from '@/components/lib/utils';
-import { type MarkdownEditorHandle } from './MarkdownEditor';
-import { MarkdownSplitBody } from './MarkdownSplitBody';
-import { PostPublicPreviewDialog } from './PublicPreviewModal';
+import { MarkdownEditor, type MarkdownEditorHandle } from './MarkdownEditor';
+import { PostPublicContent, PostPublicPreviewDialog, StatusPill } from './PublicPreviewModal';
 import { HeadingExplorer, parseHeadings } from './HeadingExplorer';
 import { TagAutocompleteInput, Row, field } from './FormPrimitives';
 import { BlogStatus } from '../../common/enums/blog-status.enum';
@@ -55,6 +55,7 @@ export function PostForm({
 }) {
   const isEdit = !!post;
   const draftKey = getBlogDraftKey(post?.id);
+  const liveSwitchId = useId();
 
   const [title, setTitle] = useState(post?.title ?? '');
   const [slug, setSlug] = useState(post?.slug ?? '');
@@ -68,25 +69,26 @@ export function PostForm({
   const [calendarMonth, setCalendarMonth] = useState<Date>(() =>
     post?.publishedAt ? new Date(toDateInput(post.publishedAt)) : new Date(),
   );
-  const [splitPreview, setSplitPreview] = useState(false);
+  const [livePreview, setLivePreview] = useState(false);
   const [publicPreviewOpen, setPublicPreviewOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
 
   useEffect(() => {
     const prefs = readEditorPreferences();
-    setSplitPreview(prefs.splitPreview);
+    setLivePreview(prefs.livePreview);
     setNavCollapsed(!prefs.navigatorOpen);
   }, []);
 
-  const handleSplitPreviewChange = (next: boolean) => {
-    setSplitPreview(next);
-    writeEditorPreferences({ splitPreview: next });
+  const handleLivePreviewChange = (next: boolean) => {
+    setLivePreview(next);
+    writeEditorPreferences({ livePreview: next });
   };
 
   const handleNavCollapsedChange = (nextCollapsed: boolean) => {
     setNavCollapsed(nextCollapsed);
     writeEditorPreferences({ navigatorOpen: !nextCollapsed });
   };
+
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
 
@@ -186,7 +188,7 @@ export function PostForm({
   const headings = useMemo(() => parseHeadings(content), [content]);
   const { activeSlug, goToHeading, notifyEditorReady } = useEditorHeadingSpy({
     headings,
-    splitPreview,
+    livePreview,
     previewRef,
     editorRef: bodyRef,
   });
@@ -278,23 +280,30 @@ export function PostForm({
     }
   };
 
+  const statusTone =
+    status === BlogStatus.ACTIVE
+      ? 'active'
+      : status === BlogStatus.INACTIVE
+        ? 'inactive'
+        : 'muted';
+
   return (
     <main
       className={cn(
         'mx-auto px-7 pb-12 transition-[max-width] duration-200',
-        splitPreview ? 'max-w-[1680px]' : 'max-w-[1080px]',
+        livePreview ? 'max-w-[1760px]' : 'max-w-[1080px]',
       )}
     >
       <form onSubmit={handleSubmit}>
         {/* Sticky bar */}
-        <div className="sticky top-0 z-20 -mx-7 mb-10 flex items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur">
+        <div className="sticky top-0 z-20 -mx-7 mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur">
           <Button asChild variant="ghost" size="sm" className="h-8 gap-1.5 px-2 font-mono text-[12px] text-[#6E6E78] hover:text-[#FF6B6B]">
             <Link href="/studio-7f3c9a/blogs">
               <ArrowLeft size={13} /> Blogs
             </Link>
           </Button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {autoSaveStatus === 'saving' && (
               <span className="font-mono text-[11px] text-[#8A8A93]">Saving draft…</span>
             )}
@@ -304,9 +313,29 @@ export function PostForm({
             {autoSaveStatus === 'error' && (
               <span className="font-mono text-[11px] text-[#FF6B6B]">Draft save failed</span>
             )}
-            <span className="font-mono text-[11px] text-[#6E6E78]">
+            <span className="hidden font-mono text-[11px] text-[#6E6E78] sm:inline">
               {wordCount.toLocaleString()} words · {readTime} min
             </span>
+            <label
+              htmlFor={liveSwitchId}
+              className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1"
+            >
+              <span
+                className={cn(
+                  'font-mono text-[11px] uppercase tracking-[0.08em] transition-colors',
+                  livePreview ? 'text-[#EDEDEF]' : 'text-[#8A8A93]',
+                )}
+              >
+                Live preview
+              </span>
+              <Switch
+                id={liveSwitchId}
+                size="sm"
+                checked={livePreview}
+                onCheckedChange={handleLivePreviewChange}
+                className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
+              />
+            </label>
             <Button
               type="button"
               variant="outline"
@@ -322,180 +351,219 @@ export function PostForm({
           </div>
         </div>
 
-        <div
-          className={cn(
-            'grid gap-10 transition-[grid-template-columns] duration-200',
-            navCollapsed
-              ? 'lg:grid-cols-[36px_minmax(0,1fr)] lg:gap-5'
-              : splitPreview
-                ? 'lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8'
-                : 'lg:grid-cols-[200px_minmax(0,1fr)]',
-          )}
-        >
-          {/* ── Explorer ─────────────────────────────────────────────────── */}
-          <HeadingExplorer
-            headings={headings}
-            activeSlug={activeSlug}
-            onSelect={goToHeading}
-            collapsed={navCollapsed}
-            onCollapsedChange={handleNavCollapsedChange}
-            className="order-1 hidden lg:block"
-          />
-
-          {/* ── Page ─────────────────────────────────────────────────────── */}
-          <div className="order-2 min-w-0">
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Untitled"
-              autoFocus={!isEdit}
-              className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[#313139] focus-visible:ring-0 md:text-[clamp(28px,3.6vw,38px)]"
+        <div className={cn(livePreview && 'grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start')}>
+          <div
+            className={cn(
+              'min-w-0 grid gap-10 transition-[grid-template-columns] duration-200',
+              livePreview
+                ? navCollapsed
+                  ? 'xl:grid-cols-[36px_minmax(0,1fr)] xl:gap-5'
+                  : 'xl:grid-cols-[190px_minmax(0,1fr)] xl:gap-6'
+                : navCollapsed
+                  ? 'lg:grid-cols-[36px_minmax(0,1fr)] lg:gap-5'
+                  : 'lg:grid-cols-[200px_minmax(0,1fr)]',
+            )}
+          >
+            {/* ── Explorer ─────────────────────────────────────────────────── */}
+            <HeadingExplorer
+              headings={headings}
+              activeSlug={activeSlug}
+              onSelect={goToHeading}
+              collapsed={navCollapsed}
+              onCollapsedChange={handleNavCollapsedChange}
+              className={cn('order-1 hidden', livePreview ? 'xl:block' : 'lg:block')}
             />
 
-            <Textarea
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="Add an excerpt — shown on the blog list…"
-              rows={1}
-              className={cn(
-                field,
-                '-ml-2 mb-6 mt-1 h-auto min-h-9 resize-none py-1.5 text-[15px] leading-relaxed text-[#A1A1AA] md:text-[15px] dark:bg-transparent dark:focus-visible:bg-[#131317]',
-              )}
-            />
+            {/* ── Page ─────────────────────────────────────────────────────── */}
+            <div className="order-2 min-w-0">
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Untitled"
+                autoFocus={!isEdit}
+                className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[#313139] focus-visible:ring-0 md:text-[clamp(28px,3.6vw,38px)]"
+              />
 
-            {/* Properties */}
-            <div className="-ml-2 flex flex-col gap-0.5">
-              <Row icon={CircleDot} label="Status">
-                <div className="flex gap-1.5 px-2 py-1">
-                  {Object.values(BlogStatus).map((s) => {
-                    const on = status === s;
-                    const color = s === BlogStatus.ACTIVE ? '#10B981' : s === BlogStatus.INACTIVE ? '#F59E0B' : '#6E6E78';
-                    return (
-                      <Button
-                        key={s}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setStatus(s)}
-                        className="h-auto rounded-full px-[10px] py-[3px] font-mono text-[11.5px] font-normal"
-                        style={{
-                          color: on ? color : '#6E6E78',
-                          background: on ? `${color}18` : 'transparent',
-                          borderColor: on ? `${color}45` : 'rgba(255,255,255,0.07)',
-                        }}
-                      >
-                        {s}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </Row>
+              <Textarea
+                value={excerpt}
+                onChange={(e) => setExcerpt(e.target.value)}
+                placeholder="Add an excerpt — shown on the blog list…"
+                rows={1}
+                className={cn(
+                  field,
+                  '-ml-2 mb-6 mt-1 h-auto min-h-9 resize-none py-1.5 text-[15px] leading-relaxed text-[#A1A1AA] md:text-[15px] dark:bg-transparent dark:focus-visible:bg-[#131317]',
+                )}
+              />
 
-              <Row icon={Tags} label="Tags">
-                <TagAutocompleteInput values={tags} onChange={setTags} />
-              </Row>
+              {/* Properties */}
+              <div className="-ml-2 flex flex-col gap-0.5">
+                <Row icon={CircleDot} label="Status">
+                  <div className="flex gap-1.5 px-2 py-1">
+                    {Object.values(BlogStatus).map((s) => {
+                      const on = status === s;
+                      const color = s === BlogStatus.ACTIVE ? '#10B981' : s === BlogStatus.INACTIVE ? '#F59E0B' : '#6E6E78';
+                      return (
+                        <Button
+                          key={s}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setStatus(s)}
+                          className="h-auto rounded-full px-[10px] py-[3px] font-mono text-[11.5px] font-normal"
+                          style={{
+                            color: on ? color : '#6E6E78',
+                            background: on ? `${color}18` : 'transparent',
+                            borderColor: on ? `${color}45` : 'rgba(255,255,255,0.07)',
+                          }}
+                        >
+                          {s}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </Row>
 
-              <Row icon={CalendarClock} label="Published">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      className={cn(field, 'w-[180px] justify-start font-mono text-[13px] font-normal', !publishedAt && 'text-[#45454E]')}
-                    >
-                      {publishedAt ? format(new Date(publishedAt), 'MMM d, yyyy') : 'Empty'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={publishedAt ? new Date(publishedAt) : undefined}
-                      onSelect={(date) => {
-                        setPublishedAt(date ? format(date, 'yyyy-MM-dd') : '');
-                        if (date) setCalendarMonth(date);
-                      }}
-                      month={calendarMonth}
-                      onMonthChange={setCalendarMonth}
-                    />
-                    <div className="flex items-center justify-between border-t border-border px-3 py-2">
+                <Row icon={Tags} label="Tags">
+                  <TagAutocompleteInput values={tags} onChange={setTags} />
+                </Row>
+
+                <Row icon={CalendarClock} label="Published">
+                  <Popover>
+                    <PopoverTrigger asChild>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          const today = new Date();
-                          setPublishedAt(format(today, 'yyyy-MM-dd'));
-                          setCalendarMonth(today);
-                        }}
-                        className="h-7 px-2 font-mono text-[11.5px] text-[#FF6B6B] hover:bg-[#FF6B6B]/10 hover:text-[#FF6B6B]"
+                        className={cn(field, 'w-[180px] justify-start font-mono text-[13px] font-normal', !publishedAt && 'text-[#45454E]')}
                       >
-                        Today
+                        {publishedAt ? format(new Date(publishedAt), 'MMM d, yyyy') : 'Empty'}
                       </Button>
-                      {publishedAt && (
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={publishedAt ? new Date(publishedAt) : undefined}
+                        onSelect={(date) => {
+                          setPublishedAt(date ? format(date, 'yyyy-MM-dd') : '');
+                          if (date) setCalendarMonth(date);
+                        }}
+                        month={calendarMonth}
+                        onMonthChange={setCalendarMonth}
+                      />
+                      <div className="flex items-center justify-between border-t border-border px-3 py-2">
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => setPublishedAt('')}
-                          className="h-7 px-2 font-mono text-[11.5px] text-[#6E6E78] hover:text-[#EDEDEF]"
+                          onClick={() => {
+                            const today = new Date();
+                            setPublishedAt(format(today, 'yyyy-MM-dd'));
+                            setCalendarMonth(today);
+                          }}
+                          className="h-7 px-2 font-mono text-[11.5px] text-[#FF6B6B] hover:bg-[#FF6B6B]/10 hover:text-[#FF6B6B]"
                         >
-                          Clear
+                          Today
                         </Button>
-                      )}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </Row>
+                        {publishedAt && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setPublishedAt('')}
+                            className="h-7 px-2 font-mono text-[11.5px] text-[#6E6E78] hover:text-[#EDEDEF]"
+                          >
+                            Clear
+                          </Button>
+                        )}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </Row>
 
-              <Row icon={ImageIcon} label="Cover image">
-                <div className="flex gap-2 items-center px-2 py-1 w-full">
-                  {coverImage && (
-                    <img
-                      src={coverImage}
-                      alt=""
-                      className="h-9 w-14 shrink-0 rounded-md border border-[#27272A] object-cover"
+                <Row icon={ImageIcon} label="Cover image">
+                  <div className="flex gap-2 items-center px-2 py-1 w-full">
+                    {coverImage && (
+                      <img
+                        src={coverImage}
+                        alt=""
+                        className="h-9 w-14 shrink-0 rounded-md border border-[#27272A] object-cover"
+                      />
+                    )}
+                    <Input
+                      value={coverImage}
+                      onChange={(e) => setCoverImage(e.target.value)}
+                      placeholder="Empty"
+                      className={cn(field, 'flex-1')}
                     />
-                  )}
+                    <ImagePickerButton onSelect={(url) => setCoverImage(url)} />
+                  </div>
+                </Row>
+
+                <Row icon={Hash} label="Slug">
                   <Input
-                    value={coverImage}
-                    onChange={(e) => setCoverImage(e.target.value)}
-                    placeholder="Empty"
-                    className={cn(field, 'flex-1')}
+                    value={slug}
+                    onChange={(e) => { setSlug(e.target.value); setSlugEdited(true); }}
+                    placeholder="auto-generated"
+                    className={cn(field, 'font-mono text-[13px]')}
                   />
-                  <ImagePickerButton onSelect={(url) => setCoverImage(url)} />
-                </div>
-              </Row>
+                </Row>
 
-              <Row icon={Hash} label="Slug">
-                <Input
-                  value={slug}
-                  onChange={(e) => { setSlug(e.target.value); setSlugEdited(true); }}
-                  placeholder="auto-generated"
-                  className={cn(field, 'font-mono text-[13px]')}
-                />
-              </Row>
+                <Row icon={Clock} label="Read time">
+                  <span className="px-2 font-mono text-[13px] text-[#8A8A93]">
+                    {readTime} min · {wordCount.toLocaleString()} words
+                  </span>
+                </Row>
+              </div>
 
-              <Row icon={Clock} label="Read time">
-                <span className="px-2 font-mono text-[13px] text-[#8A8A93]">
-                  {readTime} min · {wordCount.toLocaleString()} words
+              <Separator className="my-8" />
+
+              {/* Body */}
+              <div className="sticky top-[57px] z-10 -mx-2 mb-4 flex items-center justify-between bg-background/85 px-2 py-2.5 backdrop-blur">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6E78]">
+                  body · markdown
                 </span>
-              </Row>
+              </div>
+
+              <div className="pb-24">
+                <MarkdownEditor
+                  handleRef={bodyRef}
+                  onReady={notifyEditorReady}
+                  value={content}
+                  onChange={setContent}
+                />
+              </div>
             </div>
-
-            <Separator className="my-8" />
-
-            {/* Body */}
-            <MarkdownSplitBody
-              value={content}
-              onChange={setContent}
-              splitPreview={splitPreview}
-              onSplitPreviewChange={handleSplitPreviewChange}
-              editorRef={bodyRef}
-              previewRef={previewRef}
-              onEditorReady={notifyEditorReady}
-              suppressPreview={publicPreviewOpen}
-            />
           </div>
+
+          {/* ── Split Live Public Preview ──────────────────────────────────── */}
+          {livePreview && (
+            <aside className="min-w-0 overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#09090B] lg:sticky lg:top-[73px] lg:flex lg:h-[calc(100vh-96px)] lg:flex-col">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-[#0C0C0F] px-5 py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8A8A93]">
+                    Live public view
+                  </span>
+                  <StatusPill label={status} tone={statusTone} />
+                </div>
+                <span className="truncate font-mono text-[11px] text-[#52525B]">
+                  /blog/{slug.trim() || 'untitled'}
+                </span>
+              </div>
+
+              <div ref={previewRef} className="flex-1 overflow-y-auto px-7 py-8">
+                {!publicPreviewOpen && (
+                  <PostPublicContent
+                    title={title}
+                    publishedAt={publishedAt || post?.createdAt}
+                    readTime={readTime}
+                    coverImage={coverImage}
+                    content={content}
+                    tags={tags}
+                    compact
+                  />
+                )}
+              </div>
+            </aside>
+          )}
         </div>
       </form>
 

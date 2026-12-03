@@ -45,6 +45,7 @@ import {
 import { cn } from "@/components/lib/utils";
 import type { Project } from "../../../../types/project";
 import { ProjectStatus } from "../../../../types/project";
+import { clearNewProjectDraft } from "../../../../lib/draftStorage";
 
 const PROJECT_STATUSES = [ProjectStatus.ACTIVE, ProjectStatus.ARCHIVED];
 const SIZE = 10;
@@ -82,7 +83,7 @@ export default function AdminProjectsPage() {
       <div className="flex items-center justify-between mb-5">
         <SectionLabel>all projects</SectionLabel>
         <Button asChild variant="outline" size="sm" className={newButton}>
-          <Link href="/studio-7f3c9a/projects/new">+ New project</Link>
+          <Link href="/studio-7f3c9a/projects/new" onClick={clearNewProjectDraft}>+ New project</Link>
         </Button>
       </div>
 

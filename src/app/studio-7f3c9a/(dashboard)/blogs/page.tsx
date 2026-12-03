@@ -16,6 +16,7 @@ import { BORDER, TEXT, MUTED, ACCENT, mono, heading, formField, newButton, table
 import { cn } from '@/components/lib/utils';
 import { BlogStatus } from '../../../../common/enums/blog-status.enum';
 import type { BlogPost } from '../../../../types/blog';
+import { clearNewBlogDraft } from '../../../../lib/draftStorage';
 
 const BLOG_STATUSES = Object.values(BlogStatus);
 const SIZE = 10;
@@ -49,7 +50,7 @@ export default function AdminPostsPage() {
       <div className="flex items-center justify-between mb-5">
         <SectionLabel>all blogs</SectionLabel>
         <Button asChild variant="outline" size="sm" className={newButton}>
-          <Link href="/studio-7f3c9a/blogs/new">+ New blogs</Link>
+          <Link href="/studio-7f3c9a/blogs/new" onClick={clearNewBlogDraft}>+ New blogs</Link>
         </Button>
       </div>
 

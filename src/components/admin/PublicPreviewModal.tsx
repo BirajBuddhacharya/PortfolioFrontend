@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { ExternalLink, X } from 'lucide-react';
@@ -21,23 +21,21 @@ import { Toc } from '../Toc';
 const mono = 'var(--font-jetbrains-mono), monospace';
 const heading = 'var(--font-space-grotesk), sans-serif';
 
-function ModalHeader({
-  statusLabel,
-  statusTone,
-  publicHref,
+export function StatusPill({
+  label,
+  tone,
 }: {
-  statusLabel: string;
-  statusTone: 'active' | 'inactive' | 'muted';
-  publicHref?: string;
+  label: string;
+  tone: 'active' | 'inactive' | 'muted';
 }) {
   const badgeStyle =
-    statusTone === 'active'
+    tone === 'active'
       ? {
           background: 'rgba(16,185,129,0.1)',
           borderColor: 'rgba(16,185,129,0.25)',
           color: '#10B981',
         }
-      : statusTone === 'inactive'
+      : tone === 'inactive'
         ? {
             background: 'rgba(245,158,11,0.1)',
             borderColor: 'rgba(245,158,11,0.25)',
@@ -50,6 +48,25 @@ function ModalHeader({
           };
 
   return (
+    <span
+      className="rounded-full border px-[8px] py-[2px] text-[10px]"
+      style={{ fontFamily: mono, ...badgeStyle }}
+    >
+      {label}
+    </span>
+  );
+}
+
+function ModalHeader({
+  statusLabel,
+  statusTone,
+  publicHref,
+}: {
+  statusLabel: string;
+  statusTone: 'active' | 'inactive' | 'muted';
+  publicHref?: string;
+}) {
+  return (
     <div className="flex shrink-0 items-center justify-between border-b border-border bg-[#0C0C0F] px-7 py-3">
       <div className="flex items-center gap-3">
         <DialogTitle
@@ -58,12 +75,7 @@ function ModalHeader({
         >
           public preview
         </DialogTitle>
-        <span
-          className="rounded-full border px-[8px] py-[2px] text-[10px]"
-          style={{ fontFamily: mono, ...badgeStyle }}
-        >
-          {statusLabel}
-        </span>
+        <StatusPill label={statusLabel} tone={statusTone} />
       </div>
 
       <div className="flex items-center gap-2">
@@ -93,6 +105,383 @@ function ModalHeader({
   );
 }
 
+export function PostPublicContent({
+  title,
+  publishedAt,
+  readTime,
+  coverImage,
+  content,
+  tags,
+  showToc = false,
+  compact = false,
+}: {
+  title: string;
+  publishedAt?: string;
+  readTime: number;
+  coverImage?: string;
+  content: string;
+  tags: Tag[];
+  showToc?: boolean;
+  compact?: boolean;
+}) {
+  const deferredContent = useDeferredValue(content);
+  const hasHeadings = useMemo(
+    () => showToc && parseHeadings(deferredContent).length > 0,
+    [showToc, deferredContent],
+  );
+  const formattedDate = useMemo(() => {
+    if (!publishedAt) return 'Unpublished';
+    const d = new Date(publishedAt);
+    return Number.isNaN(d.getTime()) ? publishedAt : format(d, 'MMM d, yyyy');
+  }, [publishedAt]);
+
+  return (
+    <div
+      className={
+        hasHeadings
+          ? 'mx-auto grid max-w-[1060px] gap-12 lg:grid-cols-[200px_minmax(0,720px)] lg:justify-center'
+          : 'mx-auto max-w-[720px]'
+      }
+    >
+      {hasHeadings && (
+        <Toc content={deferredContent} className="order-1 hidden lg:block" />
+      )}
+
+      <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
+        <span
+          className="text-[12.5px]"
+          style={{ fontFamily: mono, color: '#8A8A93' }}
+        >
+          ← all posts
+        </span>
+
+        <div
+          className="mb-[14px] mt-[22px] flex flex-wrap gap-[14px] text-[12px]"
+          style={{ fontFamily: mono, color: '#6E6E78' }}
+        >
+          <span>{formattedDate}</span>
+          <span>·</span>
+          <span>{readTime} min</span>
+        </div>
+
+        <h1
+          style={{
+            fontFamily: heading,
+            fontSize: compact
+              ? 'clamp(26px, 3.2vw, 42px)'
+              : 'clamp(32px, 5.2vw, 52px)',
+            lineHeight: 1.08,
+            letterSpacing: '-0.035em',
+            fontWeight: 600,
+            color: '#EDEDEF',
+            margin: '0 0 28px',
+          }}
+        >
+          {title.trim() || 'Untitled'}
+        </h1>
+
+        {coverImage?.trim() && (
+          <div
+            className={
+              compact
+                ? 'mb-[36px] flex h-[240px] items-center justify-center overflow-hidden rounded-[16px] border border-white/[0.09]'
+                : 'mb-[44px] flex h-[300px] items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.09]'
+            }
+            style={{
+              background: 'linear-gradient(135deg,#141418,#0C0C0F)',
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverImage.trim()}
+              alt={title.trim() || 'Cover image'}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
+
+        {deferredContent.trim() ? (
+          <div className="mb-[56px]">
+            <Prose>{deferredContent}</Prose>
+          </div>
+        ) : (
+          <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
+            Nothing written in the body yet.
+          </p>
+        )}
+
+        {tags.length > 0 && (
+          <div className="mb-[56px]">
+            <div
+              className="mb-4 text-[12px] uppercase tracking-[0.1em]"
+              style={{ fontFamily: mono, color: '#FF6B6B' }}
+            >
+              tags
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <span
+                  key={t.id}
+                  className="rounded-[8px] border border-white/[0.08] px-[14px] py-2 text-[12.5px]"
+                  style={{
+                    fontFamily: mono,
+                    color: '#C7C7CE',
+                    background: 'rgba(255,255,255,0.05)',
+                  }}
+                >
+                  {t.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-9 flex items-center gap-4 border-t border-white/[0.08] pb-5 pt-8">
+          <div className="h-[46px] w-[46px] flex-shrink-0 overflow-hidden rounded-full">
+            <div
+              className="h-full w-full"
+              style={{
+                background: 'linear-gradient(135deg,#FF6B6B,#7C3AED)',
+              }}
+            />
+          </div>
+          <div>
+            <div
+              className="text-[16px] font-semibold"
+              style={{ fontFamily: heading, color: '#EDEDEF' }}
+            >
+              Biraj Buddhacharya
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ProjectPublicContent({
+  title,
+  year,
+  summary,
+  live,
+  repo,
+  coverImage,
+  content,
+  tags,
+  gallery,
+  showToc = false,
+  compact = false,
+}: {
+  title: string;
+  year?: string;
+  summary?: string;
+  live?: string;
+  repo?: string;
+  coverImage?: string;
+  content: string;
+  tags: Tag[];
+  gallery: string[];
+  showToc?: boolean;
+  compact?: boolean;
+}) {
+  const deferredContent = useDeferredValue(content);
+  const hasHeadings = useMemo(
+    () => showToc && parseHeadings(deferredContent).length > 0,
+    [showToc, deferredContent],
+  );
+  const meta = useMemo(
+    () => [year?.trim()].filter((m): m is string => !!m),
+    [year],
+  );
+  const validGallery = useMemo(
+    () => gallery.map((g) => g.trim()).filter(Boolean),
+    [gallery],
+  );
+
+  return (
+    <div
+      className={
+        hasHeadings
+          ? 'mx-auto grid max-w-[1220px] gap-12 lg:grid-cols-[200px_minmax(0,1000px)] lg:justify-center'
+          : 'mx-auto max-w-[1000px]'
+      }
+    >
+      {hasHeadings && (
+        <Toc content={deferredContent} className="order-1 hidden lg:block" />
+      )}
+
+      <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
+        <span
+          className="text-[12.5px]"
+          style={{ fontFamily: mono, color: '#8A8A93' }}
+        >
+          ← all projects
+        </span>
+
+        <h1
+          className="mb-[18px] mt-[22px]"
+          style={{
+            fontFamily: heading,
+            fontSize: compact
+              ? 'clamp(28px, 3.6vw, 48px)'
+              : 'clamp(36px, 6vw, 68px)',
+            lineHeight: 1.02,
+            letterSpacing: '-0.04em',
+            fontWeight: 600,
+            color: '#EDEDEF',
+          }}
+        >
+          {title.trim() || 'Untitled'}
+        </h1>
+
+        {meta.length > 0 && (
+          <div className="mb-[20px] flex flex-wrap gap-2">
+            {meta.map((m) => (
+              <span
+                key={m}
+                className="rounded-[8px] border px-[10px] py-[5px] text-[11px] uppercase tracking-[0.1em]"
+                style={{
+                  fontFamily: mono,
+                  color: '#8A8A93',
+                  borderColor: 'rgba(255,255,255,0.09)',
+                }}
+              >
+                {m}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {summary?.trim() && (
+          <p
+            className="mb-[26px] max-w-[60ch] text-[18px] leading-[1.7]"
+            style={{ color: '#A1A1AA', textWrap: 'pretty' }}
+          >
+            {summary.trim()}
+          </p>
+        )}
+
+        {(live?.trim() || repo?.trim()) && (
+          <div className="mb-[34px] flex flex-wrap gap-[10px]">
+            {live?.trim() && (
+              <a
+                href={live.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-[10px] px-5 py-[11px] text-[12.5px] font-semibold transition-colors duration-200 hover:opacity-90"
+                style={{
+                  background: '#FF6B6B',
+                  color: '#12080A',
+                  fontFamily: mono,
+                }}
+              >
+                Live site ↗
+              </a>
+            )}
+            {repo?.trim() && (
+              <a
+                href={repo.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-[10px] border border-white/[0.14] px-5 py-[11px] text-[12.5px] transition-colors duration-200 hover:border-[#FF6B6B] hover:text-[#FF6B6B]"
+                style={{ color: '#EDEDEF', fontFamily: mono }}
+              >
+                GitHub ↗
+              </a>
+            )}
+          </div>
+        )}
+
+        {coverImage?.trim() && (
+          <div
+            className="mb-[48px] overflow-hidden rounded-[18px] border border-white/[0.08]"
+            style={{ background: '#0C0C0F' }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverImage.trim()}
+              alt={title.trim() || 'Cover image'}
+              className="w-full object-cover"
+              style={{ maxHeight: compact ? 300 : 420 }}
+            />
+          </div>
+        )}
+
+        {deferredContent.trim() ? (
+          <div className="mb-[56px]">
+            <Prose>{deferredContent}</Prose>
+          </div>
+        ) : (
+          <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
+            Nothing written in the body yet.
+          </p>
+        )}
+
+        {tags.length > 0 && (
+          <div className="mb-[56px]">
+            <div
+              className="mb-4 text-[12px] uppercase tracking-[0.1em]"
+              style={{ fontFamily: mono, color: '#FF6B6B' }}
+            >
+              tags
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <span
+                  key={t.id}
+                  className="rounded-[8px] border border-white/[0.08] px-[14px] py-2 text-[12.5px]"
+                  style={{
+                    fontFamily: mono,
+                    color: '#C7C7CE',
+                    background: 'rgba(255,255,255,0.05)',
+                  }}
+                >
+                  {t.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {validGallery.length > 0 && (
+          <div className="pb-5">
+            <div
+              className="mb-4 text-[12px] uppercase tracking-[0.1em]"
+              style={{ fontFamily: mono, color: '#FF6B6B' }}
+            >
+              gallery
+            </div>
+            <div
+              className="grid gap-[14px]"
+              style={{
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              }}
+            >
+              {validGallery.map((g, i) => (
+                <div
+                  key={i}
+                  className="overflow-hidden rounded-[14px] border border-white/[0.08] transition-colors duration-200 hover:border-[#FF6B6B]/40"
+                  style={{
+                    aspectRatio: '16/10',
+                    background: 'linear-gradient(135deg,#141418,#0C0C0F)',
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={g}
+                    alt={`${title.trim() || 'Project'} screenshot ${i + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function PostPublicPreviewDialog({
   open,
   onOpenChange,
@@ -116,16 +505,6 @@ export function PostPublicPreviewDialog({
   tags: Tag[];
   publicHref?: string;
 }) {
-  const hasHeadings = useMemo(
-    () => parseHeadings(content).length > 0,
-    [content],
-  );
-  const formattedDate = useMemo(() => {
-    if (!publishedAt) return 'Unpublished';
-    const d = new Date(publishedAt);
-    return Number.isNaN(d.getTime()) ? publishedAt : format(d, 'MMM d, yyyy');
-  }, [publishedAt]);
-
   const statusTone =
     status === BlogStatus.ACTIVE
       ? 'active'
@@ -147,122 +526,15 @@ export function PostPublicPreviewDialog({
         />
 
         <div className="flex-1 overflow-y-auto px-7 pb-16 pt-12 text-[#EDEDEF]">
-          <div className="mx-auto max-w-[1060px]">
-            <div
-              className={
-                hasHeadings
-                  ? 'grid gap-12 lg:grid-cols-[200px_minmax(0,720px)] lg:justify-center'
-                  : 'mx-auto max-w-[720px]'
-              }
-            >
-              {hasHeadings && (
-                <Toc content={content} className="order-1 hidden lg:block" />
-              )}
-
-              <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
-                <span
-                  className="text-[12.5px]"
-                  style={{ fontFamily: mono, color: '#8A8A93' }}
-                >
-                  ← all posts
-                </span>
-
-                <div
-                  className="mb-[14px] mt-[26px] flex flex-wrap gap-[14px] text-[12px]"
-                  style={{ fontFamily: mono, color: '#6E6E78' }}
-                >
-                  <span>{formattedDate}</span>
-                  <span>·</span>
-                  <span>{readTime} min</span>
-                </div>
-
-                <h1
-                  style={{
-                    fontFamily: heading,
-                    fontSize: 'clamp(32px, 5.2vw, 52px)',
-                    lineHeight: 1.08,
-                    letterSpacing: '-0.035em',
-                    fontWeight: 600,
-                    color: '#EDEDEF',
-                    margin: '0 0 28px',
-                  }}
-                >
-                  {title.trim() || 'Untitled'}
-                </h1>
-
-                {coverImage?.trim() && (
-                  <div
-                    className="mb-[44px] flex h-[300px] items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.09]"
-                    style={{
-                      background: 'linear-gradient(135deg,#141418,#0C0C0F)',
-                    }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverImage.trim()}
-                      alt={title.trim() || 'Cover image'}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                )}
-
-                {content.trim() ? (
-                  <div className="mb-[56px]">
-                    <Prose>{content}</Prose>
-                  </div>
-                ) : (
-                  <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
-                    Nothing written in the body yet.
-                  </p>
-                )}
-
-                {tags.length > 0 && (
-                  <div className="mb-[56px]">
-                    <div
-                      className="mb-4 text-[12px] uppercase tracking-[0.1em]"
-                      style={{ fontFamily: mono, color: '#FF6B6B' }}
-                    >
-                      tags
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map((t) => (
-                        <span
-                          key={t.id}
-                          className="rounded-[8px] border border-white/[0.08] px-[14px] py-2 text-[12.5px]"
-                          style={{
-                            fontFamily: mono,
-                            color: '#C7C7CE',
-                            background: 'rgba(255,255,255,0.05)',
-                          }}
-                        >
-                          {t.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-9 flex items-center gap-4 border-t border-white/[0.08] pb-5 pt-8">
-                  <div className="h-[46px] w-[46px] flex-shrink-0 overflow-hidden rounded-full">
-                    <div
-                      className="h-full w-full"
-                      style={{
-                        background: 'linear-gradient(135deg,#FF6B6B,#7C3AED)',
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <div
-                      className="text-[16px] font-semibold"
-                      style={{ fontFamily: heading, color: '#EDEDEF' }}
-                    >
-                      Biraj Buddhacharya
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <PostPublicContent
+            title={title}
+            publishedAt={publishedAt}
+            readTime={readTime}
+            coverImage={coverImage}
+            content={content}
+            tags={tags}
+            showToc
+          />
         </div>
       </DialogContent>
     </Dialog>
@@ -298,19 +570,6 @@ export function ProjectPublicPreviewDialog({
   gallery: string[];
   publicHref?: string;
 }) {
-  const hasHeadings = useMemo(
-    () => parseHeadings(content).length > 0,
-    [content],
-  );
-  const meta = useMemo(
-    () => [year?.trim()].filter((m): m is string => !!m),
-    [year],
-  );
-  const validGallery = useMemo(
-    () => gallery.map((g) => g.trim()).filter(Boolean),
-    [gallery],
-  );
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -325,188 +584,18 @@ export function ProjectPublicPreviewDialog({
         />
 
         <div className="flex-1 overflow-y-auto px-7 pb-16 pt-12 text-[#EDEDEF]">
-          <div className="mx-auto max-w-[1220px]">
-            <div
-              className={
-                hasHeadings
-                  ? 'grid gap-12 lg:grid-cols-[200px_minmax(0,1000px)] lg:justify-center'
-                  : 'mx-auto max-w-[1000px]'
-              }
-            >
-              {hasHeadings && (
-                <Toc content={content} className="order-1 hidden lg:block" />
-              )}
-
-              <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
-                <span
-                  className="text-[12.5px]"
-                  style={{ fontFamily: mono, color: '#8A8A93' }}
-                >
-                  ← all projects
-                </span>
-
-                <h1
-                  className="mb-[18px] mt-[26px]"
-                  style={{
-                    fontFamily: heading,
-                    fontSize: 'clamp(36px, 6vw, 68px)',
-                    lineHeight: 1.02,
-                    letterSpacing: '-0.04em',
-                    fontWeight: 600,
-                    color: '#EDEDEF',
-                  }}
-                >
-                  {title.trim() || 'Untitled'}
-                </h1>
-
-                {meta.length > 0 && (
-                  <div className="mb-[20px] flex flex-wrap gap-2">
-                    {meta.map((m) => (
-                      <span
-                        key={m}
-                        className="rounded-[8px] border px-[10px] py-[5px] text-[11px] uppercase tracking-[0.1em]"
-                        style={{
-                          fontFamily: mono,
-                          color: '#8A8A93',
-                          borderColor: 'rgba(255,255,255,0.09)',
-                        }}
-                      >
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {summary?.trim() && (
-                  <p
-                    className="mb-[26px] max-w-[60ch] text-[18px] leading-[1.7]"
-                    style={{ color: '#A1A1AA', textWrap: 'pretty' }}
-                  >
-                    {summary.trim()}
-                  </p>
-                )}
-
-                {(live?.trim() || repo?.trim()) && (
-                  <div className="mb-[34px] flex flex-wrap gap-[10px]">
-                    {live?.trim() && (
-                      <a
-                        href={live.trim()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-[10px] px-5 py-[11px] text-[12.5px] font-semibold transition-colors duration-200 hover:opacity-90"
-                        style={{
-                          background: '#FF6B6B',
-                          color: '#12080A',
-                          fontFamily: mono,
-                        }}
-                      >
-                        Live site ↗
-                      </a>
-                    )}
-                    {repo?.trim() && (
-                      <a
-                        href={repo.trim()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-[10px] border border-white/[0.14] px-5 py-[11px] text-[12.5px] transition-colors duration-200 hover:border-[#FF6B6B] hover:text-[#FF6B6B]"
-                        style={{ color: '#EDEDEF', fontFamily: mono }}
-                      >
-                        GitHub ↗
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                {coverImage?.trim() && (
-                  <div
-                    className="mb-[48px] overflow-hidden rounded-[18px] border border-white/[0.08]"
-                    style={{ background: '#0C0C0F' }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverImage.trim()}
-                      alt={title.trim() || 'Cover image'}
-                      className="w-full object-cover"
-                      style={{ maxHeight: 420 }}
-                    />
-                  </div>
-                )}
-
-                {content.trim() ? (
-                  <div className="mb-[56px]">
-                    <Prose>{content}</Prose>
-                  </div>
-                ) : (
-                  <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
-                    Nothing written in the body yet.
-                  </p>
-                )}
-
-                {tags.length > 0 && (
-                  <div className="mb-[56px]">
-                    <div
-                      className="mb-4 text-[12px] uppercase tracking-[0.1em]"
-                      style={{ fontFamily: mono, color: '#FF6B6B' }}
-                    >
-                      tags
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map((t) => (
-                        <span
-                          key={t.id}
-                          className="rounded-[8px] border border-white/[0.08] px-[14px] py-2 text-[12.5px]"
-                          style={{
-                            fontFamily: mono,
-                            color: '#C7C7CE',
-                            background: 'rgba(255,255,255,0.05)',
-                          }}
-                        >
-                          {t.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {validGallery.length > 0 && (
-                  <div className="pb-5">
-                    <div
-                      className="mb-4 text-[12px] uppercase tracking-[0.1em]"
-                      style={{ fontFamily: mono, color: '#FF6B6B' }}
-                    >
-                      gallery
-                    </div>
-                    <div
-                      className="grid gap-[14px]"
-                      style={{
-                        gridTemplateColumns:
-                          'repeat(auto-fit, minmax(240px, 1fr))',
-                      }}
-                    >
-                      {validGallery.map((g, i) => (
-                        <div
-                          key={i}
-                          className="overflow-hidden rounded-[14px] border border-white/[0.08] transition-colors duration-200 hover:border-[#FF6B6B]/40"
-                          style={{
-                            aspectRatio: '16/10',
-                            background:
-                              'linear-gradient(135deg,#141418,#0C0C0F)',
-                          }}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={g}
-                            alt={`${title.trim() || 'Project'} screenshot ${i + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <ProjectPublicContent
+            title={title}
+            year={year}
+            summary={summary}
+            live={live}
+            repo={repo}
+            coverImage={coverImage}
+            content={content}
+            tags={tags}
+            gallery={gallery}
+            showToc
+          />
         </div>
       </DialogContent>
     </Dialog>

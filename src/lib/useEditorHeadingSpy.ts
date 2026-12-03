@@ -11,12 +11,12 @@ import {
 
 export function useEditorHeadingSpy({
   headings,
-  splitPreview = false,
+  livePreview = false,
   previewRef,
   editorRef,
 }: {
   headings: Heading[];
-  splitPreview?: boolean;
+  livePreview?: boolean;
   previewRef: RefObject<HTMLDivElement | null>;
   editorRef: RefObject<MarkdownEditorHandle | null>;
 }) {
@@ -70,18 +70,18 @@ export function useEditorHeadingSpy({
       setActiveSlug(h.slug);
       editorRef.current?.select(h.offset, h.offset + h.text.length + h.level + 1);
 
-      if (splitPreview && previewRef.current) {
+      if (livePreview && previewRef.current) {
         const container = previewRef.current;
         const target = container.querySelector<HTMLElement>(`#${CSS.escape(h.slug)}`);
         if (target) {
           const containerRect = container.getBoundingClientRect();
           const targetRect = target.getBoundingClientRect();
-          const nextTop = container.scrollTop + (targetRect.top - containerRect.top) - 40;
+          const nextTop = container.scrollTop + (targetRect.top - containerRect.top) - 24;
           container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
         }
       }
     },
-    [splitPreview, previewRef, editorRef],
+    [livePreview, previewRef, editorRef],
   );
 
   return { activeSlug, goToHeading, notifyEditorReady };

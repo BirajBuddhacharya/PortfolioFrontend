@@ -3,13 +3,13 @@ export const EDITOR_PREFERENCES_KEY = 'studio-editor:preferences';
 export interface EditorPreferences {
   /** Whether the "On this page" outline navigator is expanded (`true`) or collapsed (`false`). */
   navigatorOpen: boolean;
-  /** Whether the body editor shows the side-by-side live preview (`true`) or editor only (`false`). */
-  splitPreview: boolean;
+  /** Whether the top "Live preview" split-screen public view is enabled (`true`) or editor-only (`false`). */
+  livePreview: boolean;
 }
 
 export const DEFAULT_EDITOR_PREFERENCES: EditorPreferences = {
   navigatorOpen: true,
-  splitPreview: false,
+  livePreview: false,
 };
 
 export function readEditorPreferences(): EditorPreferences {
@@ -17,16 +17,22 @@ export function readEditorPreferences(): EditorPreferences {
   try {
     const raw = window.localStorage.getItem(EDITOR_PREFERENCES_KEY);
     if (!raw) return DEFAULT_EDITOR_PREFERENCES;
-    const parsed = JSON.parse(raw) as Partial<EditorPreferences>;
+    const parsed = JSON.parse(raw) as Partial<EditorPreferences> & {
+      splitPreview?: boolean;
+    };
+    const live =
+      typeof parsed.livePreview === 'boolean'
+        ? parsed.livePreview
+        : typeof parsed.splitPreview === 'boolean'
+          ? parsed.splitPreview
+          : DEFAULT_EDITOR_PREFERENCES.livePreview;
+
     return {
       navigatorOpen:
         typeof parsed.navigatorOpen === 'boolean'
           ? parsed.navigatorOpen
           : DEFAULT_EDITOR_PREFERENCES.navigatorOpen,
-      splitPreview:
-        typeof parsed.splitPreview === 'boolean'
-          ? parsed.splitPreview
-          : DEFAULT_EDITOR_PREFERENCES.splitPreview,
+      livePreview: live,
     };
   } catch {
     return DEFAULT_EDITOR_PREFERENCES;

@@ -8,6 +8,15 @@ export const getBlogDraftKey = (postId?: string) =>
 export const getProjectDraftKey = (projectId?: string) =>
   projectId ? `studio-draft:project:edit:${projectId}` : PROJECT_NEW_DRAFT_KEY;
 
+export function clearNewBlogDraft(): void {
+  removeLocalDraft(BLOG_NEW_DRAFT_KEY);
+  removeLocalDraft(BLOG_NEW_DRAFT_ID_KEY);
+}
+
+export function clearNewProjectDraft(): void {
+  removeLocalDraft(PROJECT_NEW_DRAFT_KEY);
+}
+
 export function readLocalDraft<T>(key: string): T | null {
   if (typeof window === 'undefined') return null;
   try {
