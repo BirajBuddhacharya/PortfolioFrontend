@@ -1,5 +1,6 @@
 import { getResume } from '../../../lib/serverApi';
 import { pageMetadata } from '../../../lib/seo';
+import { formatPeriod } from '../../../lib/formatPeriod';
 import { ResumeView, type ResumeRow } from './ResumeView';
 import type { ResumeItem } from '../../../types/resume';
 
@@ -11,10 +12,13 @@ export const metadata = pageMetadata({
   path: '/resume',
 });
 
-const toRow = (e: Pick<ResumeItem, 'title' | 'period' | 'organization' | 'body'>): ResumeRow => ({
+const toRow = (
+  e: Pick<ResumeItem, 'title' | 'period' | 'organization' | 'body' | 'points'>,
+): ResumeRow => ({
   title: e.title,
-  meta: [e.organization, e.period].filter(Boolean).join(' · '),
+  meta: [e.organization, formatPeriod(e.period)].filter(Boolean).join(' · '),
   body: e.body ?? '',
+  points: e.points ?? [],
 });
 
 export default async function ResumePage() {

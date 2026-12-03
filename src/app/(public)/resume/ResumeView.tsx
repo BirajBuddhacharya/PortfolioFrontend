@@ -7,6 +7,7 @@ export interface ResumeRow {
   title: string;
   meta: string;
   body: string;
+  points?: string[];
 }
 
 export interface ResumeBlock {
@@ -103,7 +104,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               >
                 {rb.label}
               </div>
-              <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-6">
                 {rb.rows.map((r, j) => (
                   <div key={j}>
                     <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-baseline">
@@ -129,17 +130,34 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                         </div>
                       )}
                     </div>
-                    <div
-                      className="text-[14.5px] leading-[1.7] mt-[7px]"
-                      style={
-                        {
-                          color: "#8A8A93",
-                          textWrap: "pretty",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {r.body}
-                    </div>
+                    {r.body && (
+                      <div
+                        className="text-[14.5px] leading-[1.7] mt-[7px]"
+                        style={
+                          {
+                            color: "#8A8A93",
+                            textWrap: "pretty",
+                          } as React.CSSProperties
+                        }
+                      >
+                        {r.body}
+                      </div>
+                    )}
+                    {r.points && r.points.length > 0 && (
+                      <ul
+                        className="mt-[10px] list-disc pl-[18px] text-[14.5px] leading-[1.7] space-y-1.5 marker:text-[#6E6E78]"
+                        style={
+                          {
+                            color: "#8A8A93",
+                            textWrap: "pretty",
+                          } as React.CSSProperties
+                        }
+                      >
+                        {r.points.map((pt, k) => (
+                          <li key={k}>{pt}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 ))}
               </div>
