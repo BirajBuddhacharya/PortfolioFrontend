@@ -57,7 +57,7 @@ export default function AdminPostsPage() {
       {/* Search + filter */}
       <div className="flex gap-3 mb-4 items-center flex-wrap">
         <Input
-          placeholder="Search posts..."
+          placeholder="Search posts…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className={cn(formField, 'h-auto px-3 py-[7px] text-[13px] max-w-[220px]')}

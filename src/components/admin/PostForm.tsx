@@ -6,7 +6,7 @@ const toSlug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { ArrowLeft, CalendarClock, CircleDot, Clock, Eye, Hash, Image as ImageIcon, Tags } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CircleDot, Clock, Eye, Hash, Image as ImageIcon, Maximize2, Tags } from 'lucide-react';
 import { Input } from '@/components/components/ui/input';
 import { Textarea } from '@/components/components/ui/textarea';
 import { Button } from '@/components/components/ui/button';
@@ -56,7 +56,6 @@ export function PostForm({
 }) {
   const isEdit = !!post;
   const draftKey = getBlogDraftKey(post?.id);
-  const liveSwitchId = useId();
   const followSwitchId = useId();
 
   const [title, setTitle] = useState(post?.title ?? '');
@@ -338,26 +337,22 @@ export function PostForm({
             <span className="hidden font-mono text-[11px] text-[#6E6E78] sm:inline">
               {wordCount.toLocaleString()} words · {readTime} min
             </span>
-            <label
-              htmlFor={liveSwitchId}
-              className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1"
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={livePreview}
+              aria-label="Live preview"
+              title={livePreview ? 'Hide live preview' : 'Show live preview'}
+              onClick={() => handleLivePreviewChange(!livePreview)}
+              className={cn(
+                'inline-flex size-8 cursor-pointer items-center justify-center rounded-md border transition-colors',
+                livePreview
+                  ? 'border-primary/45 bg-primary/10 text-primary hover:border-primary/65 hover:bg-primary/15'
+                  : 'border-white/[0.1] bg-transparent text-[#8A8A93] hover:border-white/[0.18] hover:bg-white/[0.05] hover:text-[#EDEDEF]',
+              )}
             >
-              <span
-                className={cn(
-                  'font-mono text-[11px] uppercase tracking-[0.08em] transition-colors',
-                  livePreview ? 'text-[#EDEDEF]' : 'text-[#8A8A93]',
-                )}
-              >
-                Live preview
-              </span>
-              <Switch
-                id={liveSwitchId}
-                size="sm"
-                checked={livePreview}
-                onCheckedChange={handleLivePreviewChange}
-                className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
-              />
-            </label>
+              <Eye size={15} />
+            </button>
             <Button
               type="button"
               variant="outline"
@@ -365,7 +360,7 @@ export function PostForm({
               onClick={() => setPublicPreviewOpen(true)}
               className="h-8 gap-1.5 border-white/[0.1] bg-transparent font-mono text-[12px] font-normal text-[#C7C7CE] hover:bg-white/[0.05] hover:text-[#EDEDEF]"
             >
-              <Eye size={13} /> Public preview
+              <Maximize2 size={11} /> Preview
             </Button>
             <Button type="submit" size="sm" disabled={saving || !title.trim()} className="h-8 font-mono text-[12px] font-semibold">
               {saving ? 'Saving…' : isEdit ? 'Save' : 'Create'}
@@ -409,7 +404,7 @@ export function PostForm({
               <Textarea
                 value={excerpt}
                 onChange={(e) => setExcerpt(e.target.value)}
-                placeholder="Excerpt shown on the blog index…"
+                placeholder="Excerpt…"
                 rows={1}
                 className={cn(
                   field,
@@ -513,7 +508,7 @@ export function PostForm({
                     <Input
                       value={coverImage}
                       onChange={(e) => setCoverImage(e.target.value)}
-                      placeholder="Empty"
+                      placeholder="Image URL"
                       className={cn(field, 'flex-1')}
                     />
                     <ImagePickerButton onSelect={(url) => setCoverImage(url)} />
@@ -567,32 +562,27 @@ export function PostForm({
                   </span>
                   <StatusPill label={status} tone={statusTone} />
                 </div>
-                <div className="flex min-w-0 items-center gap-3">
-                  <label
-                    htmlFor={followSwitchId}
-                    title="Sync preview scroll with editor cursor line"
-                    className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5"
+                <label
+                  htmlFor={followSwitchId}
+                  title="Sync preview scroll with editor cursor line"
+                  className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5"
+                >
+                  <span
+                    className={cn(
+                      'font-mono text-[10px] uppercase tracking-[0.08em] transition-colors',
+                      followCursor ? 'text-[#EDEDEF]' : 'text-[#6E6E78]',
+                    )}
                   >
-                    <span
-                      className={cn(
-                        'font-mono text-[10px] uppercase tracking-[0.08em] transition-colors',
-                        followCursor ? 'text-[#EDEDEF]' : 'text-[#6E6E78]',
-                      )}
-                    >
-                      Follow cursor
-                    </span>
-                    <Switch
-                      id={followSwitchId}
-                      size="sm"
-                      checked={followCursor}
-                      onCheckedChange={handleFollowCursorChange}
-                      className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
-                    />
-                  </label>
-                  <span className="hidden truncate font-mono text-[11px] text-[#52525B] sm:inline">
-                    /blog/{slug.trim() || 'untitled'}
+                    Follow cursor
                   </span>
-                </div>
+                  <Switch
+                    id={followSwitchId}
+                    size="sm"
+                    checked={followCursor}
+                    onCheckedChange={handleFollowCursorChange}
+                    className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
+                  />
+                </label>
               </div>
 
               <div ref={previewRef} className="flex-1 overflow-y-auto px-7 py-8">

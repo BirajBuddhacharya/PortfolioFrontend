@@ -400,7 +400,7 @@ function ResumePdfSection() {
         <Input
           value={pdfUrl}
           onChange={(e) => setPdfUrl(e.target.value)}
-          placeholder="https://res.cloudinary.com/…"
+          placeholder="https://…"
           className={cn(formField, 'h-auto px-4 py-[10px] text-[13px]')}
         />
         {pdfUrl && (

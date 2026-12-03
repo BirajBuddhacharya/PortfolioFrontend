@@ -434,7 +434,7 @@ export function ResumeRowEditor<T extends ResumeRow>({
                       ),
                     )
                   }
-                  placeholder="e.g. 2023 — present"
+                  placeholder="2023 — present"
                   className={cn(
                     formField,
                     "h-auto rounded-[9px] px-3 py-[8px] text-[13px] md:text-[13px]",
@@ -452,7 +452,7 @@ export function ResumeRowEditor<T extends ResumeRow>({
                       ),
                     )
                   }
-                  placeholder="e.g. Remote, Kathmandu"
+                  placeholder="Remote, City"
                   className={cn(
                     formField,
                     "h-auto rounded-[9px] px-3 py-[8px] text-[13px] md:text-[13px]",

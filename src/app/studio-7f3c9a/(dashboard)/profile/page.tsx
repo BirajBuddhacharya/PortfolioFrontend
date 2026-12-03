@@ -131,7 +131,7 @@ function AboutTab() {
         <Input
           value={headline}
           onChange={(e) => setHeadline(e.target.value)}
-          placeholder="e.g. ML engineer with a full-stack habit"
+          placeholder="Headline"
           className={cn(
             formField,
             "h-auto px-4 py-[10px] text-[15px] font-semibold tracking-[-0.02em] md:text-[15px]",
@@ -153,7 +153,7 @@ function AboutTab() {
           <Input
             value={coverImage}
             onChange={(e) => setCoverImage(e.target.value)}
-            placeholder="cover image"
+            placeholder="Image URL"
             className={cn(formField, "flex-1 h-auto px-4 py-[10px]")}
           />
           <ImagePickerButton onUploaded={(url) => setCoverImage(url)} />
@@ -355,7 +355,7 @@ function HomeTab() {
         <Input
           value={heroDescription}
           onChange={(e) => setHeroDescription(e.target.value)}
-          placeholder="e.g. Machine learning engineer building RAG systems, APIs, and web interfaces."
+          placeholder="Short intro…"
           className={cn(
             formField,
             "h-auto px-4 py-[10px] text-[15px] font-semibold tracking-[-0.02em] md:text-[15px]",
@@ -412,7 +412,7 @@ function HomeTab() {
                       ),
                     )
                   }
-                  placeholder="years experience"
+                  placeholder="Stat label"
                   className={cn(
                     formField,
                     "h-auto flex-1 rounded-[9px] px-3 py-[8px]",
@@ -448,7 +448,7 @@ function HomeTab() {
                 addTickerItem();
               }
             }}
-            placeholder="e.g. TypeScript"
+            placeholder="Add item…"
             className={cn(formField, "flex-1 h-auto px-4 py-[10px]")}
           />
           <Button
@@ -553,7 +553,7 @@ function BrandingTab() {
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
+              placeholder="Full name"
               className={cn(formField, "h-auto px-4 py-[10px]")}
             />
           </div>
@@ -567,7 +567,7 @@ function BrandingTab() {
             <Input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Kathmandu, Nepal"
+              placeholder="City, Country"
               className={cn(formField, "h-auto px-4 py-[10px]")}
             />
           </div>
@@ -595,7 +595,7 @@ function BrandingTab() {
             <Input
               value={footerNote}
               onChange={(e) => setFooterNote(e.target.value)}
-              placeholder="e.g. built from scratch"
+              placeholder="Short note"
               className={cn(formField, "h-auto px-4 py-[10px]")}
             />
           </div>
@@ -608,7 +608,7 @@ function BrandingTab() {
           <Input
             value={avatarImage}
             onChange={(e) => setAvatarImage(e.target.value)}
-            placeholder="avatar image"
+            placeholder="Image URL"
             className={cn(formField, "flex-1 h-auto px-4 py-[10px]")}
           />
           <ImagePickerButton onUploaded={(url) => setAvatarImage(url)} />

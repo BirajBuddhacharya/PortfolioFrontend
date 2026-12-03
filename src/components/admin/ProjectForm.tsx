@@ -17,6 +17,7 @@ import {
   Hash,
   Images,
   Link2,
+  Maximize2,
   Palette,
   Plus,
   Tags,
@@ -79,7 +80,6 @@ export function ProjectForm({
 }) {
   const isEdit = !!project;
   const draftKey = getProjectDraftKey(project?.id);
-  const liveSwitchId = useId();
   const followSwitchId = useId();
 
   const [title, setTitle] = useState(project?.title ?? "");
@@ -320,26 +320,22 @@ export function ProjectForm({
             <span className="hidden font-mono text-[11px] text-[#6E6E78] sm:inline">
               {isEdit ? "editing" : "draft"}
             </span>
-            <label
-              htmlFor={liveSwitchId}
-              className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1"
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={livePreview}
+              aria-label="Live preview"
+              title={livePreview ? "Hide live preview" : "Show live preview"}
+              onClick={() => handleLivePreviewChange(!livePreview)}
+              className={cn(
+                "inline-flex size-8 cursor-pointer items-center justify-center rounded-md border transition-colors",
+                livePreview
+                  ? "border-primary/45 bg-primary/10 text-primary hover:border-primary/65 hover:bg-primary/15"
+                  : "border-white/[0.1] bg-transparent text-[#8A8A93] hover:border-white/[0.18] hover:bg-white/[0.05] hover:text-[#EDEDEF]",
+              )}
             >
-              <span
-                className={cn(
-                  "font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
-                  livePreview ? "text-[#EDEDEF]" : "text-[#8A8A93]",
-                )}
-              >
-                Live preview
-              </span>
-              <Switch
-                id={liveSwitchId}
-                size="sm"
-                checked={livePreview}
-                onCheckedChange={handleLivePreviewChange}
-                className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
-              />
-            </label>
+              <Eye size={15} />
+            </button>
             <Button
               type="button"
               variant="outline"
@@ -347,7 +343,7 @@ export function ProjectForm({
               onClick={() => setPublicPreviewOpen(true)}
               className="h-8 gap-1.5 border-white/[0.1] bg-transparent font-mono text-[12px] font-normal text-[#C7C7CE] hover:bg-white/[0.05] hover:text-[#EDEDEF]"
             >
-              <Eye size={13} /> Public preview
+              <Maximize2 size={11} /> Preview
             </Button>
             <Button
               type="submit"
@@ -398,7 +394,7 @@ export function ProjectForm({
               <Input
                 value={blurb}
                 onChange={(e) => setBlurb(e.target.value)}
-                placeholder="Add a short description…"
+                placeholder="Short description…"
                 className={cn(field, "-ml-2 mb-6 mt-1 h-9 text-[15px] text-[#A1A1AA]")}
               />
 
@@ -478,7 +474,7 @@ export function ProjectForm({
                     rows={2}
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
-                    placeholder="Intro paragraph shown above the body…"
+                    placeholder="Short summary…"
                     className={cn(
                       field,
                       "h-auto min-h-0 resize-y py-1.5 leading-relaxed",
@@ -520,7 +516,7 @@ export function ProjectForm({
                                 field,
                                 "w-full font-mono text-[10px] rounded-none border-0 border-t border-[#27272A]",
                               )}
-                              placeholder="https://..."
+                              placeholder="Image URL"
                             />
                             <Button
                               type="button"
@@ -568,7 +564,7 @@ export function ProjectForm({
                         <Input
                           value={coverImage}
                           onChange={(e) => setCoverImage(e.target.value)}
-                          placeholder="https://… or upload below"
+                          placeholder="Image URL"
                           className={cn(field, "font-mono text-[12px]")}
                         />
                         <ImagePickerButton onUploaded={(url) => setCoverImage(url)} />
@@ -634,32 +630,27 @@ export function ProjectForm({
                     tone={status === ProjectStatus.ACTIVE ? "active" : "muted"}
                   />
                 </div>
-                <div className="flex min-w-0 items-center gap-3">
-                  <label
-                    htmlFor={followSwitchId}
-                    title="Sync preview scroll with editor cursor line"
-                    className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5"
+                <label
+                  htmlFor={followSwitchId}
+                  title="Sync preview scroll with editor cursor line"
+                  className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5"
+                >
+                  <span
+                    className={cn(
+                      "font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
+                      followCursor ? "text-[#EDEDEF]" : "text-[#6E6E78]",
+                    )}
                   >
-                    <span
-                      className={cn(
-                        "font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
-                        followCursor ? "text-[#EDEDEF]" : "text-[#6E6E78]",
-                      )}
-                    >
-                      Follow cursor
-                    </span>
-                    <Switch
-                      id={followSwitchId}
-                      size="sm"
-                      checked={followCursor}
-                      onCheckedChange={handleFollowCursorChange}
-                      className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
-                    />
-                  </label>
-                  <span className="hidden truncate font-mono text-[11px] text-[#52525B] sm:inline">
-                    /projects/{slug.trim() || "untitled"}
+                    Follow cursor
                   </span>
-                </div>
+                  <Switch
+                    id={followSwitchId}
+                    size="sm"
+                    checked={followCursor}
+                    onCheckedChange={handleFollowCursorChange}
+                    className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
+                  />
+                </label>
               </div>
 
               <div ref={previewRef} className="flex-1 overflow-y-auto px-7 py-8">

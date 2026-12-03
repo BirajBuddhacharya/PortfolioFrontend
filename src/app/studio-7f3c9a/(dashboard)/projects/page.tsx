@@ -90,7 +90,7 @@ export default function AdminProjectsPage() {
       {/* Search + filter */}
       <div className="flex gap-3 mb-4 items-center flex-wrap">
         <Input
-          placeholder="Search projects..."
+          placeholder="Search projects…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className={cn(

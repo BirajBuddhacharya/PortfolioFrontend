@@ -15,6 +15,7 @@ import { BlogStatus } from '../../common/enums/blog-status.enum';
 import { ProjectStatus } from '../../types/project';
 import type { Tag } from '../../types/tag';
 import { parseHeadings } from '../../lib/markdown';
+import { useProfile } from '../../services/aboutService';
 import { Prose } from '../Prose';
 import { Toc } from '../Toc';
 
@@ -126,6 +127,7 @@ export function PostPublicContent({
   compact?: boolean;
   trackSourceLines?: boolean;
 }) {
+  const { data: profile } = useProfile();
   const deferredContent = useDeferredValue(content);
   const hasHeadings = useMemo(
     () => showToc && parseHeadings(deferredContent).length > 0,
@@ -136,6 +138,10 @@ export function PostPublicContent({
     const d = new Date(publishedAt);
     return Number.isNaN(d.getTime()) ? publishedAt : format(d, 'MMM d, yyyy');
   }, [publishedAt]);
+
+  const authorName = profile?.name?.trim() || 'Biraj Buddhacharya';
+  const authorBio = profile?.headline?.trim();
+  const authorAvatar = profile?.avatarImage?.trim() || '/img/avatar.png';
 
   return (
     <div
@@ -203,14 +209,10 @@ export function PostPublicContent({
           </div>
         )}
 
-        {deferredContent.trim() ? (
+        {deferredContent.trim() && (
           <div className="mb-[56px]">
             <Prose trackSourceLines={trackSourceLines}>{deferredContent}</Prose>
           </div>
-        ) : (
-          <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
-            No body content yet.
-          </p>
         )}
 
         {tags.length > 0 && (
@@ -241,11 +243,11 @@ export function PostPublicContent({
 
         <div className="mt-9 flex items-center gap-4 border-t border-white/[0.08] pb-5 pt-8">
           <div className="h-[46px] w-[46px] flex-shrink-0 overflow-hidden rounded-full">
-            <div
-              className="h-full w-full"
-              style={{
-                background: 'linear-gradient(135deg,#FF6B6B,#7C3AED)',
-              }}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={authorAvatar}
+              alt={authorName}
+              className="h-full w-full object-cover"
             />
           </div>
           <div>
@@ -253,8 +255,16 @@ export function PostPublicContent({
               className="text-[16px] font-semibold"
               style={{ fontFamily: heading, color: '#EDEDEF' }}
             >
-              Biraj Buddhacharya
+              {authorName}
             </div>
+            {authorBio && (
+              <div
+                className="mt-1 text-[12px]"
+                style={{ fontFamily: mono, color: '#8A8A93' }}
+              >
+                {authorBio}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -415,14 +425,10 @@ export function ProjectPublicContent({
           </div>
         )}
 
-        {deferredContent.trim() ? (
+        {deferredContent.trim() && (
           <div className="mb-[56px]">
             <Prose trackSourceLines={trackSourceLines}>{deferredContent}</Prose>
           </div>
-        ) : (
-          <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
-            No body content yet.
-          </p>
         )}
 
         {tags.length > 0 && (

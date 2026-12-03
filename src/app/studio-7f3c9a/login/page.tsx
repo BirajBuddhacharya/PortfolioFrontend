@@ -132,7 +132,7 @@ export default function AdminLoginPage() {
             <input
               type="email"
               autoComplete="username"
-              placeholder="Enter your email"
+              placeholder="you@domain.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               style={inputStyle}

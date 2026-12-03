@@ -146,7 +146,7 @@ export function TagAutocompleteInput({
           onKeyDown={handleKeyDown}
           onFocus={() => draft && setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
-          placeholder={values.length ? '' : 'Type tag name, press Enter…'}
+          placeholder={values.length ? '' : 'Add tag…'}
           className={cn(field, 'h-7 font-mono text-[13px] hover:bg-transparent')}
           readOnly={createTag.isPending}
         />
