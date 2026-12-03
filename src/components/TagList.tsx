@@ -4,11 +4,11 @@ import type { Tag } from '../types/tag';
 export function TagPill({ tag }: { tag: Tag }) {
   return (
     <span
-      className="text-[11px] border border-[rgba(255,107,107,0.25)] px-[10px] py-1 rounded-full"
+      className="rounded-[6px] border border-white/[0.08] px-[10px] py-1 text-[11.5px]"
       style={{
         fontFamily: 'var(--font-jetbrains-mono), monospace',
-        color: '#FF6B6B',
-        background: 'rgba(255,107,107,0.08)',
+        color: '#C7C7CE',
+        background: 'rgba(255,255,255,0.05)',
       }}
     >
       {tag.name}
