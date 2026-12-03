@@ -1,7 +1,7 @@
 'use client';
 
 import 'katex/dist/katex.min.css';
-import { isValidElement, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { isValidElement, useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -16,8 +16,34 @@ import { KatexBlock } from './KatexBlock';
 interface HastNode {
   type?: string;
   tagName?: string;
-  properties?: { className?: string[] | string };
+  position?: {
+    start?: { line?: number };
+    end?: { line?: number };
+  };
+  properties?: Record<string, unknown> & { className?: string[] | string };
   children?: HastNode[];
+}
+
+/**
+ * Stamps 1-indexed markdown source line attributes onto HAST elements so the
+ * studio live-preview can align scroll position with the active editor line.
+ */
+function annotateSourceLines() {
+  const walk = (node: HastNode) => {
+    const startLine = node.position?.start?.line;
+    if (node.type === 'element' && typeof startLine === 'number') {
+      node.properties ??= {};
+      node.properties['data-source-line'] = startLine;
+      const endLine = node.position?.end?.line;
+      if (typeof endLine === 'number') {
+        node.properties['data-source-end-line'] = endLine;
+      }
+    }
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) walk(child);
+    }
+  };
+  return (tree: HastNode) => walk(tree);
 }
 
 /**
@@ -77,11 +103,19 @@ function extractLanguage(children: ReactNode): string | null {
   return null;
 }
 
+type CodeBlockProps = ComponentPropsWithoutRef<'pre'> & {
+  node?: unknown;
+  'data-source-line'?: number;
+  'data-source-end-line'?: number;
+};
+
 function CodeBlock({
   node: _node,
   children,
+  'data-source-line': sourceLine,
+  'data-source-end-line': sourceEndLine,
   ...props
-}: ComponentPropsWithoutRef<'pre'> & { node?: unknown }) {
+}: CodeBlockProps) {
   void _node;
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -93,19 +127,30 @@ function CodeBlock({
     };
   }, []);
 
+  const sourceAttrs =
+    sourceLine !== undefined
+      ? {
+          'data-source-line': sourceLine,
+          ...(sourceEndLine !== undefined ? { 'data-source-end-line': sourceEndLine } : {}),
+        }
+      : undefined;
+
+  const wrapCustom = (content: ReactNode) =>
+    sourceAttrs ? <div {...sourceAttrs}>{content}</div> : content;
+
   const normalizedLang = language?.toLowerCase();
   if (normalizedLang === 'mermaid') {
-    return <MermaidDiagram code={extractText(children).replace(/\n$/, '')} />;
+    return wrapCustom(<MermaidDiagram code={extractText(children).replace(/\n$/, '')} />);
   }
   if (normalizedLang === 'metrics' || normalizedLang === 'stats') {
-    return <MetricsGrid code={extractText(children).replace(/\n$/, '')} />;
+    return wrapCustom(<MetricsGrid code={extractText(children).replace(/\n$/, '')} />);
   }
   if (normalizedLang === 'katex' || normalizedLang === 'math-block') {
-    return (
+    return wrapCustom(
       <KatexBlock
         code={extractText(children).replace(/\n$/, '')}
         language={normalizedLang === 'math-block' ? 'math' : 'katex'}
-      />
+      />,
     );
   }
 
@@ -129,7 +174,7 @@ function CodeBlock({
   };
 
   return (
-    <div className="prose-code-block">
+    <div className="prose-code-block" {...sourceAttrs}>
       <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2">
         <span className="font-mono text-[11px] tracking-[0.06em] text-[#6E6E78]">
           {language ?? 'text'}
@@ -158,20 +203,35 @@ function CodeBlock({
   );
 }
 
-export function Prose({ children }: { children: string }) {
+export function Prose({
+  children,
+  trackSourceLines = false,
+}: {
+  children: string;
+  trackSourceLines?: boolean;
+}) {
+  const rehypePlugins = useMemo(
+    () => [
+      ...(trackSourceLines ? [annotateSourceLines] : []),
+      rehypeSlug,
+      preserveFencedMathBlocks,
+      [rehypeKatex, { errorColor: '#ff6b6b', strict: 'ignore' }] as [
+        typeof rehypeKatex,
+        { errorColor: string; strict: string },
+      ],
+      [
+        rehypeHighlight,
+        { plainText: ['mermaid', 'metrics', 'stats', 'katex', 'math', 'math-block'] },
+      ] as [typeof rehypeHighlight, { plainText: string[] }],
+    ],
+    [trackSourceLines],
+  );
+
   return (
     <div className="prose-spew">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[
-          rehypeSlug,
-          preserveFencedMathBlocks,
-          [rehypeKatex, { errorColor: '#ff6b6b', strict: 'ignore' }],
-          [
-            rehypeHighlight,
-            { plainText: ['mermaid', 'metrics', 'stats', 'katex', 'math', 'math-block'] },
-          ],
-        ]}
+        rehypePlugins={rehypePlugins}
         components={{ pre: CodeBlock }}
       >
         {children}

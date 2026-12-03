@@ -46,6 +46,7 @@ import {
 } from "../../lib/draftStorage";
 import { readEditorPreferences, writeEditorPreferences } from "../../lib/editorPreferences";
 import { useEditorHeadingSpy } from "../../lib/useEditorHeadingSpy";
+import { useFollowCursorPreview } from "../../lib/useFollowCursorPreview";
 
 interface ProjectLocalDraft {
   title: string;
@@ -79,6 +80,7 @@ export function ProjectForm({
   const isEdit = !!project;
   const draftKey = getProjectDraftKey(project?.id);
   const liveSwitchId = useId();
+  const followSwitchId = useId();
 
   const [title, setTitle] = useState(project?.title ?? "");
   const [slug, setSlug] = useState(project?.slug ?? "");
@@ -101,18 +103,28 @@ export function ProjectForm({
   );
   const [coverHeight, setCoverHeight] = useState(project?.coverHeight ?? 260);
   const [livePreview, setLivePreview] = useState(false);
+  const [followCursor, setFollowCursor] = useState(true);
   const [publicPreviewOpen, setPublicPreviewOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
 
   useEffect(() => {
     const prefs = readEditorPreferences();
     setLivePreview(prefs.livePreview);
+    setFollowCursor(prefs.followCursor);
     setNavCollapsed(!prefs.navigatorOpen);
   }, []);
 
   const handleLivePreviewChange = (next: boolean) => {
     setLivePreview(next);
     writeEditorPreferences({ livePreview: next });
+  };
+
+  const handleFollowCursorChange = (next: boolean) => {
+    setFollowCursor(next);
+    writeEditorPreferences({ followCursor: next });
+    if (next) {
+      requestAnimationFrame(() => syncToCurrentCursor(true));
+    }
   };
 
   const handleNavCollapsedChange = (nextCollapsed: boolean) => {
@@ -234,6 +246,13 @@ export function ProjectForm({
   const { activeSlug, goToHeading, notifyEditorReady } = useEditorHeadingSpy({
     headings,
     livePreview,
+    followCursor,
+    previewRef,
+    editorRef: bodyRef,
+  });
+
+  const { handleCursorChange, syncToCurrentCursor } = useFollowCursorPreview({
+    enabled: livePreview && followCursor && !publicPreviewOpen,
     previewRef,
     editorRef: bodyRef,
   });
@@ -276,13 +295,16 @@ export function ProjectForm({
   return (
     <main
       className={cn(
-        "mx-auto px-7 pb-12 transition-[max-width] duration-200",
-        livePreview ? "max-w-[1760px]" : "max-w-[1080px]",
+        "mx-auto px-7 transition-[max-width] duration-200",
+        livePreview ? "max-w-[1760px] pb-6" : "max-w-[1080px] pb-12",
       )}
     >
       <form onSubmit={handleSubmit}>
         {/* Sticky bar */}
-        <div className="sticky top-0 z-20 -mx-7 mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur">
+        <div className={cn(
+          "sticky top-0 z-20 -mx-7 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur",
+          livePreview ? "mb-6" : "mb-10",
+        )}>
           <Button
             asChild
             variant="ghost"
@@ -591,6 +613,7 @@ export function ProjectForm({
                 <MarkdownEditor
                   handleRef={bodyRef}
                   onReady={notifyEditorReady}
+                  onCursorChange={handleCursorChange}
                   value={content}
                   onChange={setContent}
                 />
@@ -600,7 +623,7 @@ export function ProjectForm({
 
           {/* ── Split Live Public Preview ──────────────────────────────────── */}
           {livePreview && (
-            <aside className="min-w-0 overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#09090B] lg:sticky lg:top-[73px] lg:flex lg:h-[calc(100vh-96px)] lg:flex-col">
+            <aside className="min-w-0 overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#09090B] lg:sticky lg:top-[81px] lg:flex lg:h-[calc(100vh-105px)] lg:flex-col">
               <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-[#0C0C0F] px-5 py-2.5">
                 <div className="flex items-center gap-2.5">
                   <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8A8A93]">
@@ -611,9 +634,32 @@ export function ProjectForm({
                     tone={status === ProjectStatus.ACTIVE ? "active" : "muted"}
                   />
                 </div>
-                <span className="truncate font-mono text-[11px] text-[#52525B]">
-                  /projects/{slug.trim() || "untitled"}
-                </span>
+                <div className="flex min-w-0 items-center gap-3">
+                  <label
+                    htmlFor={followSwitchId}
+                    title="Sync preview scroll with editor cursor line"
+                    className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5"
+                  >
+                    <span
+                      className={cn(
+                        "font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
+                        followCursor ? "text-[#EDEDEF]" : "text-[#6E6E78]",
+                      )}
+                    >
+                      Follow cursor
+                    </span>
+                    <Switch
+                      id={followSwitchId}
+                      size="sm"
+                      checked={followCursor}
+                      onCheckedChange={handleFollowCursorChange}
+                      className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
+                    />
+                  </label>
+                  <span className="hidden truncate font-mono text-[11px] text-[#52525B] sm:inline">
+                    /projects/{slug.trim() || "untitled"}
+                  </span>
+                </div>
               </div>
 
               <div ref={previewRef} className="flex-1 overflow-y-auto px-7 py-8">
@@ -629,6 +675,7 @@ export function ProjectForm({
                     tags={tags}
                     gallery={gallery}
                     compact
+                    trackSourceLines
                   />
                 )}
               </div>

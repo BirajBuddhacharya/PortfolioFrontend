@@ -35,7 +35,7 @@ export function HeadingExplorer({
   if (collapsed) {
     return (
       <aside className={cn('w-9 shrink-0', className)}>
-        <div className="sticky top-[72px] flex flex-col items-center">
+        <div className="sticky top-[81px] flex flex-col items-center">
           <button
             type="button"
             onClick={() => setCollapsed(false)}
@@ -52,7 +52,7 @@ export function HeadingExplorer({
 
   return (
     <aside className={cn('w-[200px] shrink-0', className)}>
-      <div className="sticky top-[72px]">
+      <div className="sticky top-[81px]">
         <div className="mb-3 flex items-center justify-between gap-2">
           <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6E6E78]">
             On this page

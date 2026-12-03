@@ -1,6 +1,6 @@
 'use client';
 
-import { useImperativeHandle, useMemo, useRef, useState, type DragEvent, type RefObject } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type DragEvent, type RefObject } from 'react';
 import CodeMirror, {
   Decoration,
   EditorView,
@@ -24,11 +24,33 @@ import { cn } from '@/components/lib/utils';
 import { QueryKeys } from '../../lib/queryKeys';
 import { useUploadImage } from '../../services/uploadService';
 
+export interface EditorCursorPosition {
+  /** 1-indexed markdown source line number. */
+  line: number;
+  /** Total lines in the document. */
+  lineCount: number;
+  /** Viewport Y coordinate of the cursor line. */
+  clientY: number;
+}
+
+function readCursorPosition(view: EditorView): EditorCursorPosition {
+  const head = view.state.selection.main.head;
+  const line = view.state.doc.lineAt(head).number;
+  const lineCount = view.state.doc.lines;
+  const coords = view.coordsAtPos(head);
+  const clientY = coords
+    ? coords.top
+    : view.documentTop + view.lineBlockAt(head).top;
+  return { line, lineCount, clientY };
+}
+
 export type MarkdownEditorHandle = {
   /** Focus the editor and select `[from, to)`, scrolling it into view. */
   select: (from: number, to: number) => void;
   /** Return viewport `top` coordinates for each character offset in the document. */
   getOffsetTops: (offsets: number[]) => number[] | null;
+  /** Return the current cursor line and viewport Y coordinate. */
+  getCursorPosition: () => EditorCursorPosition | null;
 };
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
@@ -262,6 +284,7 @@ export function MarkdownEditorClient({
   onChange,
   handleRef,
   onReady,
+  onCursorChange,
   placeholder,
   className,
   minHeight = '460px',
@@ -272,6 +295,8 @@ export function MarkdownEditorClient({
   handleRef?: RefObject<MarkdownEditorHandle | null>;
   /** Called once the underlying CodeMirror EditorView has mounted. */
   onReady?: () => void;
+  /** Called when the cursor moves or the document changes. */
+  onCursorChange?: (cursor: EditorCursorPosition) => void;
   placeholder?: string;
   className?: string;
   minHeight?: string;
@@ -288,6 +313,16 @@ export function MarkdownEditorClient({
 
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+
+  const onCursorChangeRef = useRef(onCursorChange);
+  onCursorChangeRef.current = onCursorChange;
+
+  const cursorRafRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (cursorRafRef.current !== null) cancelAnimationFrame(cursorRafRef.current);
+    };
+  }, []);
 
   const replacePlaceholder = (target: string, replacement: string) => {
     const view = cmRef.current?.view;
@@ -393,6 +428,17 @@ export function MarkdownEditorClient({
       inlineMathHighlighter,
       theme,
       EditorView.lineWrapping,
+      EditorView.updateListener.of((update) => {
+        if (!update.selectionSet && !update.docChanged) return;
+        if (!onCursorChangeRef.current) return;
+        const view = update.view;
+        if (cursorRafRef.current !== null) cancelAnimationFrame(cursorRafRef.current);
+        cursorRafRef.current = requestAnimationFrame(() => {
+          cursorRafRef.current = null;
+          if (!view.dom.isConnected) return;
+          onCursorChangeRef.current?.(readCursorPosition(view));
+        });
+      }),
     ],
     [],
   );
@@ -419,6 +465,11 @@ export function MarkdownEditorClient({
         const clamped = Math.min(Math.max(0, offset), max);
         return docTop + view.lineBlockAt(clamped).top;
       });
+    },
+    getCursorPosition() {
+      const view = cmRef.current?.view;
+      if (!view || !view.dom.isConnected) return null;
+      return readCursorPosition(view);
     },
   }));
 

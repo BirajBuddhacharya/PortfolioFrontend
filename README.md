@@ -13,9 +13,9 @@ Frontend for Biraj Buddhacharya's personal portfolio, blog, project showcase, an
   - Dashboard for managing blogs, projects, media gallery, profile, about, resume, inbox messages, analytics/visitor map, and settings.
   - **Studio Markdown Editor** (`PostForm`, `ProjectForm`):
     - **CodeMirror 6 + Vim mode** (`MarkdownEditorClient`) with `jk` escape mapping, `:w` / `Cmd/Ctrl+S` save, inline math highlighting, and drag-and-drop / paste image uploads.
-    - **Full-page split live preview**: toggled via the **Live preview** switch in the top sticky bar; widens the editor container (`1080px` → `1760px`) and renders the full editor on the left alongside a sticky live public page view (`PostPublicContent` / `ProjectPublicContent`) on the right including title, metadata, tags, cover image, prose, and author/gallery.
+    - **Full-page split live preview & follow cursor**: toggled via the **Live preview** switch in the top sticky bar; widens the editor container (`1080px` → `1760px`) and renders the full editor on the left alongside a sticky live public page view (`PostPublicContent` / `ProjectPublicContent`) on the right including title, metadata, tags, cover image, prose, and author/gallery. Includes a **Follow cursor** toggle (`useFollowCursorPreview`) that keeps the rendered preview scrolled level with your active editor line.
     - **Collapsible "On this page" navigator** (`HeadingExplorer`): outline sidebar can be collapsed (`200px` → `36px`) to maximize horizontal workspace.
-    - **Persistent editor preferences** (`src/lib/editorPreferences.ts`): remembers `navigatorOpen` and `livePreview` settings in `localStorage` (`studio-editor:preferences`) across blog and project editors.
+    - **Persistent editor preferences** (`src/lib/editorPreferences.ts`): remembers `navigatorOpen`, `livePreview`, and `followCursor` settings in `localStorage` (`studio-editor:preferences`) across blog and project editors.
     - **Local draft recovery & auto-save** (`src/lib/draftStorage.ts`): saves unsaved form state in `localStorage`, clears cached new-item drafts when clicking `+ New blogs` / `+ New blog` / `+ New project`, and debounces backend draft auto-saves for blog posts.
     - **Public preview modal** (`PublicPreviewModal`): **Public preview** button in the top sticky bar opens a full public-layout preview modal with `Toc` without affecting public view counts.
 
@@ -66,7 +66,7 @@ npx tsc --noEmit     # run TypeScript type-checking
 │   │   ├── layout/             # Navbar & Footer
 │   │   ├── sections/           # Home page sections
 │   │   └── Prose.tsx           # Markdown pipeline + KaTeX / Mermaid / Metrics renderers
-│   ├── lib/                    # apiClient, serverApi, draftStorage, editorPreferences, useEditorHeadingSpy, markdown
+│   ├── lib/                    # apiClient, serverApi, draftStorage, editorPreferences, useEditorHeadingSpy, useFollowCursorPreview, markdown
 │   ├── services/               # React Query hooks & API calls
 │   ├── types/                  # TypeScript models
 │   └── middleware.ts           # Admin route protection

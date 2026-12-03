@@ -114,6 +114,7 @@ export function PostPublicContent({
   tags,
   showToc = false,
   compact = false,
+  trackSourceLines = false,
 }: {
   title: string;
   publishedAt?: string;
@@ -123,6 +124,7 @@ export function PostPublicContent({
   tags: Tag[];
   showToc?: boolean;
   compact?: boolean;
+  trackSourceLines?: boolean;
 }) {
   const deferredContent = useDeferredValue(content);
   const hasHeadings = useMemo(
@@ -202,7 +204,7 @@ export function PostPublicContent({
 
         {deferredContent.trim() ? (
           <div className="mb-[56px]">
-            <Prose>{deferredContent}</Prose>
+            <Prose trackSourceLines={trackSourceLines}>{deferredContent}</Prose>
           </div>
         ) : (
           <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">
@@ -271,6 +273,7 @@ export function ProjectPublicContent({
   gallery,
   showToc = false,
   compact = false,
+  trackSourceLines = false,
 }: {
   title: string;
   year?: string;
@@ -283,6 +286,7 @@ export function ProjectPublicContent({
   gallery: string[];
   showToc?: boolean;
   compact?: boolean;
+  trackSourceLines?: boolean;
 }) {
   const deferredContent = useDeferredValue(content);
   const hasHeadings = useMemo(
@@ -409,7 +413,7 @@ export function ProjectPublicContent({
 
         {deferredContent.trim() ? (
           <div className="mb-[56px]">
-            <Prose>{deferredContent}</Prose>
+            <Prose trackSourceLines={trackSourceLines}>{deferredContent}</Prose>
           </div>
         ) : (
           <p className="mb-[56px] font-mono text-[13px] text-[#6E6E78]">

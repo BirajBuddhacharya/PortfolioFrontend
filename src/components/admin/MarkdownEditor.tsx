@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
-export type { MarkdownEditorHandle } from './MarkdownEditorClient';
+export type { EditorCursorPosition, MarkdownEditorHandle } from './MarkdownEditorClient';
 
 /**
  * Markdown body editor with vim keybindings (CodeMirror 6 + `@replit/codemirror-vim`).

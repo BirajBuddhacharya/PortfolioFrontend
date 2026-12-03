@@ -12,11 +12,13 @@ import {
 export function useEditorHeadingSpy({
   headings,
   livePreview = false,
+  followCursor = false,
   previewRef,
   editorRef,
 }: {
   headings: Heading[];
   livePreview?: boolean;
+  followCursor?: boolean;
   previewRef: RefObject<HTMLDivElement | null>;
   editorRef: RefObject<MarkdownEditorHandle | null>;
 }) {
@@ -70,7 +72,7 @@ export function useEditorHeadingSpy({
       setActiveSlug(h.slug);
       editorRef.current?.select(h.offset, h.offset + h.text.length + h.level + 1);
 
-      if (livePreview && previewRef.current) {
+      if (livePreview && !followCursor && previewRef.current) {
         const container = previewRef.current;
         const target = container.querySelector<HTMLElement>(`#${CSS.escape(h.slug)}`);
         if (target) {
@@ -81,7 +83,7 @@ export function useEditorHeadingSpy({
         }
       }
     },
-    [livePreview, previewRef, editorRef],
+    [livePreview, followCursor, previewRef, editorRef],
   );
 
   return { activeSlug, goToHeading, notifyEditorReady };

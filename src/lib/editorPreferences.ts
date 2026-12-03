@@ -5,11 +5,14 @@ export interface EditorPreferences {
   navigatorOpen: boolean;
   /** Whether the top "Live preview" split-screen public view is enabled (`true`) or editor-only (`false`). */
   livePreview: boolean;
+  /** Whether the split-screen preview follows the editor cursor line (`true`) or scrolls independently (`false`). */
+  followCursor: boolean;
 }
 
 export const DEFAULT_EDITOR_PREFERENCES: EditorPreferences = {
   navigatorOpen: true,
   livePreview: false,
+  followCursor: true,
 };
 
 export function readEditorPreferences(): EditorPreferences {
@@ -33,6 +36,10 @@ export function readEditorPreferences(): EditorPreferences {
           ? parsed.navigatorOpen
           : DEFAULT_EDITOR_PREFERENCES.navigatorOpen,
       livePreview: live,
+      followCursor:
+        typeof parsed.followCursor === 'boolean'
+          ? parsed.followCursor
+          : DEFAULT_EDITOR_PREFERENCES.followCursor,
     };
   } catch {
     return DEFAULT_EDITOR_PREFERENCES;
