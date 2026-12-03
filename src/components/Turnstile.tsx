@@ -11,13 +11,18 @@ interface TurnstileProps {
 export const Turnstile = forwardRef<TurnstileInstance, TurnstileProps>(
   function Turnstile({ onSuccess, onExpire }, ref) {
     return (
-      <MarsiTurnstile
-        ref={ref}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-        onSuccess={onSuccess}
-        onExpire={onExpire}
-        options={{ theme: "dark" }}
-      />
+      <div
+        className="flex min-h-[68px] w-full max-w-[310px] items-center overflow-hidden rounded-[11px] border border-white/[0.08] bg-[#09090B] px-1.5 py-1"
+        style={{ colorScheme: "dark" }}
+      >
+        <MarsiTurnstile
+          ref={ref}
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+          onSuccess={onSuccess}
+          onExpire={onExpire}
+          options={{ theme: "dark", size: "flexible" }}
+        />
+      </div>
     );
   }
 );

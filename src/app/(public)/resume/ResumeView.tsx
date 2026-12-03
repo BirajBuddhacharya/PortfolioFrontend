@@ -83,7 +83,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
             key={i}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: true, amount: 0.15 }}
             transition={{
               duration: 0.6,
               delay: i * 0.08,
@@ -104,7 +104,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               <div className="flex flex-col gap-5">
                 {rb.rows.map((r, j) => (
                   <div key={j}>
-                    <div className="flex justify-between gap-4 flex-wrap">
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-baseline">
                       <div
                         className="text-[18px] font-semibold"
                         style={{
@@ -117,10 +117,10 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                       </div>
                       {r.meta && (
                         <div
-                          className="text-[11.5px]"
+                          className="text-[11.5px] leading-relaxed tabular-nums sm:text-right"
                           style={{
                             fontFamily: "var(--font-jetbrains-mono), monospace",
-                            color: "#6E6E78",
+                            color: "#8A8A93",
                           }}
                         >
                           {r.meta}
