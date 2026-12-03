@@ -33,7 +33,7 @@ export function CTASection() {
           className="mx-auto mb-[30px] text-[16px] leading-[1.65] max-w-[46ch]"
           style={{ color: '#8A8A93' }}
         >
-          Freelance work, full-time roles, or just a good ML problem to chew on — my inbox is open.
+          Freelance work, full-time roles, or just a good ML problem to chew on,  my inbox is open.
         </p>
         <Link
           href="/contact"

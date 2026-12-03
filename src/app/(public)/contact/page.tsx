@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata = pageMetadata({
   title: "Contact | Biraj Buddhacharya",
   description:
-    "Freelance work, full-time roles, or just a good ML problem to chew on — my inbox is open.",
+    "Freelance work, full-time roles, or just a good ML problem to chew on, my inbox is open.",
   path: "/contact",
 });
 
