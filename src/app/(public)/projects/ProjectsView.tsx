@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Project } from "../../../types/project";
 import { ProjectCard } from "../../../components/projects/ProjectCard";
@@ -11,31 +11,6 @@ import { TagsOrderByEnum } from "src/services/common/enum/TagsOrderByEnum";
 
 const MAX_TAGS_LENGTH = 8;
 
-function useColumnCount() {
-  const [count, setCount] = useState(3);
-  useEffect(() => {
-    const update = () =>
-      setCount(window.innerWidth < 640 ? 1 : window.innerWidth < 1024 ? 2 : 3);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-  return count;
-}
-
-function useColumns(items: Project[], count: number): Project[][] {
-  return useMemo(() => {
-    const cols: Project[][] = Array.from({ length: count }, () => []);
-    const heights = new Array<number>(count).fill(0);
-    items.forEach((item) => {
-      const shortest = heights.indexOf(Math.min(...heights));
-      cols[shortest].push(item);
-      heights[shortest] += (item.coverHeight ?? 180) + 140;
-    });
-    return cols;
-  }, [items, count]);
-}
-
 function ProjectCardItem({ p, index }: { p: Project; index: number }) {
   return (
     <motion.div
@@ -45,9 +20,10 @@ function ProjectCardItem({ p, index }: { p: Project; index: number }) {
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{
         duration: 0.45,
-        delay: index * 0.06,
+        delay: index * 0.05,
         ease: [0.2, 0.8, 0.2, 1],
       }}
+      className="h-full"
     >
       <ProjectCard p={p} />
     </motion.div>
@@ -60,7 +36,6 @@ export function ProjectsView({
   projects: Project[];
 }) {
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
-  const columnCount = useColumnCount();
 
   const { data: tags = [], isLoading } = useTags({
     orderBy: TagsOrderByEnum.PROJECT,
@@ -71,7 +46,6 @@ export function ProjectsView({
   const visible: Project[] = activeTagId
     ? (filteredProjects ?? [])
     : initialProjects;
-  const columns = useColumns(visible, columnCount);
 
   return (
     <div
@@ -231,18 +205,14 @@ export function ProjectsView({
           )
         )}
 
-        {/* Masonry grid */}
+        {/* Aligned CSS Grid */}
         {initialProjects.length > 0 && (
-          <div className="flex gap-5 items-start pb-10">
-            {columns.map((col, ci) => (
-              <div key={ci} className="flex-1 flex flex-col gap-5 min-w-0">
-                <AnimatePresence mode="popLayout">
-                  {col.map((p, i) => (
-                    <ProjectCardItem key={p.id} p={p} index={ci * 2 + i} />
-                  ))}
-                </AnimatePresence>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 gap-5 pb-10 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {visible.map((p, i) => (
+                <ProjectCardItem key={p.id} p={p} index={i} />
+              ))}
+            </AnimatePresence>
           </div>
         )}
 

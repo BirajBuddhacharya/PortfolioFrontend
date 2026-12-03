@@ -70,7 +70,7 @@ export function FeaturedProjectsSection({
                 ease: [0.2, 0.8, 0.2, 1],
               }}
             >
-              <ProjectCard p={p} coverHeight={172} />
+              <ProjectCard p={p} />
             </motion.div>
           ))}
         </div>

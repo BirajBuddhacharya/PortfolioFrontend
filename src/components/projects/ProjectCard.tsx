@@ -5,19 +5,16 @@ import type { Project } from "../../types/project";
 
 export function ProjectCard({
   p,
-  coverHeight,
 }: {
   p: Project;
   coverHeight?: number;
 }) {
   const accent = p.coverAccent ?? p.coverColor ?? "#FF6B6B";
-  const coverH = coverHeight ?? p.coverHeight ?? 172;
-  const firstTag = p.tags?.[0];
 
   return (
     <Link
       href={`/projects/${p.slug}`}
-      className="block rounded-[18px] overflow-hidden border border-white/[0.08] transition-all duration-[0.35s]"
+      className="flex h-full flex-col rounded-[18px] overflow-hidden border border-white/[0.08] transition-all duration-[0.35s]"
       style={{ background: "#0C0C0F", color: "inherit" }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLElement;
@@ -30,36 +27,55 @@ export function ProjectCard({
         el.style.boxShadow = "none";
       }}
     >
-      {/* Cover */}
+      {/* Uniform 16:10 cover */}
       <div
-        className="relative flex items-center justify-center overflow-hidden border-b border-white/[0.07]"
+        className="relative aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-white/[0.07]"
         style={{
-          height: coverH,
           background: `linear-gradient(140deg, ${accent}18 0%, #0E0E11 70%)`,
         }}
       >
         {p.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={p.coverImage}
             alt={p.title}
-            className="absolute inset-0 w-full h-full object-cover"
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
           <div
-            className="absolute rounded-full blur-3xl opacity-30"
+            className="absolute inset-0 flex flex-col justify-between p-5"
             style={{
-              width: coverH * 1.2,
-              height: coverH * 1.2,
-              background: accent,
-              top: "-30%",
-              left: "20%",
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px)",
+              backgroundSize: "18px 18px",
             }}
-          />
+          >
+            <div
+              className="pointer-events-none absolute -top-10 left-[18%] h-44 w-44 rounded-full blur-3xl opacity-30"
+              style={{ background: accent }}
+            />
+            <span
+              className="relative z-10 w-fit rounded-md border border-white/[0.08] bg-[#09090B]/70 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em]"
+              style={{
+                fontFamily: "var(--font-jetbrains-mono), monospace",
+                color: "#8A8A93",
+              }}
+            >
+              {p.year || "project"}
+            </span>
+            <span
+              className="relative z-10 truncate text-[22px] font-semibold tracking-[-0.03em] text-white/[0.16]"
+              style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+            >
+              {p.title}
+            </span>
+          </div>
         )}
       </div>
 
       {/* Body */}
-      <div className="p-[22px] pb-[24px]">
+      <div className="flex flex-1 flex-col p-[22px] pb-[24px]">
         <div className="flex items-center justify-between gap-3">
           <h3
             className="m-0 text-[21px] font-semibold leading-tight"
@@ -71,20 +87,20 @@ export function ProjectCard({
           >
             {p.title}
           </h3>
-          <span className="text-[16px]" style={{ color: accent }}>
+          <span className="shrink-0 text-[16px]" style={{ color: accent }}>
             ↗
           </span>
         </div>
         {p.blurb && (
           <p
-            className="my-[10px] mb-4 text-[14.5px] leading-[1.6]"
+            className="my-[10px] mb-4 line-clamp-3 text-[14.5px] leading-[1.6]"
             style={{ color: "#8A8A93" }}
           >
             {p.blurb}
           </p>
         )}
         {p.tags?.length > 0 && (
-          <div className="flex flex-wrap gap-[6px]">
+          <div className="mt-auto flex flex-wrap gap-[6px] pt-1">
             {p.tags.map((t) => (
               <span
                 key={t.id}
