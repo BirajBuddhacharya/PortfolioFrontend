@@ -28,6 +28,7 @@ export enum ApiUrls {
   PUBLIC_PROJECT_DETAIL = '/public/projects/:id',
   PUBLIC_BLOG_POSTS = "/public/blog",
   PUBLIC_BLOG_POST_DETAIL = "/public/blog/:slug",
+  PUBLIC_BLOG_POST_SHARE = "/public/blog/share/:token",
   PUBLIC_BLOG_POST_VIEW = "/public/blog/:slug/view",
   PUBLIC_TAGS = "/public/tags",
   PROJECT_DETAIL = "/projects/:id",

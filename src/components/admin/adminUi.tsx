@@ -165,6 +165,7 @@ export function ConfirmDelete({
 export function StatusBadge({ status }: { status: string }) {
   const isLive =
     status === "live" || status === "published" || status === "ACTIVE";
+  const isPrivate = status === "PRIVATE_SHARED";
   return (
     <Badge
       variant="outline"
@@ -172,7 +173,9 @@ export function StatusBadge({ status }: { status: string }) {
         "px-[9px] py-[3px] font-mono text-[10.5px] font-normal",
         isLive
           ? "border-[#10B981]/25 bg-[#10B981]/10 text-[#10B981]"
-          : "border-border bg-white/[0.04] text-[#6E6E78]",
+          : isPrivate
+            ? "border-[#A78BFA]/25 bg-[#A78BFA]/10 text-[#C4B5FD]"
+            : "border-border bg-white/[0.04] text-[#6E6E78]",
       )}
     >
       {status}
@@ -194,6 +197,7 @@ export function StatusSelect({
 }) {
   const isLive =
     status === "live" || status === "published" || status === "ACTIVE";
+  const isPrivate = status === "PRIVATE_SHARED";
   return (
     <Select value={status} onValueChange={onValueChange} disabled={disabled}>
       <SelectTrigger
@@ -201,7 +205,9 @@ export function StatusSelect({
           "h-auto px-[9px] py-[3px] font-mono text-[10.5px] font-normal border rounded-full gap-[5px] w-auto shadow-none ring-0 focus:ring-0 focus:ring-offset-0 cursor-pointer",
           isLive
             ? "border-[#10B981]/25 bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/[0.15]"
-            : "border-border bg-white/[0.04] text-[#6E6E78] hover:bg-white/[0.07]",
+            : isPrivate
+              ? "border-[#A78BFA]/25 bg-[#A78BFA]/10 text-[#C4B5FD] hover:bg-[#A78BFA]/[0.15]"
+              : "border-border bg-white/[0.04] text-[#6E6E78] hover:bg-white/[0.07]",
         )}
       >
         <SelectValue />

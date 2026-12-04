@@ -68,6 +68,13 @@ const nextConfig: NextConfig = {
         source: "/studio-7f3c9a/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      {
+        // Private share links must never be indexed or archived.
+        source: "/share/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
     ];
   },
   webpack(config, options) {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, Lock, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
@@ -25,15 +25,25 @@ export interface PostViewModel {
 
 const mono = 'var(--font-jetbrains-mono), monospace';
 
-export function PostView({ post, editHref }: { post: PostViewModel; editHref?: string }) {
+export function PostView({
+  post,
+  editHref,
+  privateShare = false,
+  trackView = true,
+}: {
+  post: PostViewModel;
+  editHref?: string;
+  privateShare?: boolean;
+  trackView?: boolean;
+}) {
   const hasHeadings = useMemo(() => parseHeadings(post.content ?? '').length > 0, [post.content]);
   const recordedRef = useRef(false);
 
   useEffect(() => {
-    if (!post.slug || recordedRef.current) return;
+    if (!trackView || !post.slug || recordedRef.current) return;
     recordedRef.current = true;
     api.post(ApiUrls.PUBLIC_BLOG_POST_VIEW.replace(':slug', post.slug)).catch(() => {});
-  }, [post.slug]);
+  }, [post.slug, trackView]);
   return (
     <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh', overflowX: 'clip' }}>
       <main className="relative z-10 max-w-[1060px] mx-auto px-7 pt-[150px]">
@@ -67,6 +77,25 @@ export function PostView({ post, editHref }: { post: PostViewModel; editHref?: s
               </Link>
             )}
           </div>
+
+          {privateShare && (
+            <div
+              className="mt-[26px] mb-[4px] flex items-start gap-2.5 rounded-[12px] border px-4 py-3 text-[12.5px] leading-relaxed"
+              style={{
+                borderColor: 'rgba(245,158,11,0.25)',
+                background: 'rgba(245,158,11,0.08)',
+                color: '#F5C56B',
+                fontFamily: mono,
+              }}
+              role="note"
+            >
+              <Lock className="mt-[1px] h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Private share — this post is not listed publicly and is only
+                visible to people who have this link.
+              </span>
+            </div>
+          )}
 
           <div
             className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"

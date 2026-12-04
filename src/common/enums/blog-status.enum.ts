@@ -2,4 +2,5 @@ export enum BlogStatus {
   DRAFT = 'DRAFT',
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
+  PRIVATE_SHARED = 'PRIVATE_SHARED',
 }

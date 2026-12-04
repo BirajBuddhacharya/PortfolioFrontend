@@ -17,6 +17,7 @@ import { cn } from '@/components/lib/utils';
 import { BlogStatus } from '../../../../common/enums/blog-status.enum';
 import type { BlogPost } from '../../../../types/blog';
 import { clearNewBlogDraft } from '../../../../lib/draftStorage';
+import { ShareLinkButton } from '../../../../components/admin/ShareLinkButton';
 
 const BLOG_STATUSES = Object.values(BlogStatus);
 const SIZE = 10;
@@ -150,15 +151,20 @@ export default function AdminPostsPage() {
                     <span>{p.viewCount ?? 0}</span>
                   </button>
                 </TableCell>
-                <TableCell className="px-5 py-[14px]">
-                  <StatusSelect
-                    status={p.status}
-                    options={BLOG_STATUSES}
-                    disabled={updatePost.isPending}
-                    onValueChange={(val) =>
-                      updatePost.mutate({ id: p.id, status: val as BlogStatus, ...(val === BlogStatus.ACTIVE ? { publishedAt: new Date().toISOString() } : {}) })
-                    }
-                  />
+                <TableCell className="px-5 py-[14px]" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-2">
+                    <StatusSelect
+                      status={p.status}
+                      options={BLOG_STATUSES}
+                      disabled={updatePost.isPending}
+                      onValueChange={(val) =>
+                        updatePost.mutate({ id: p.id, status: val as BlogStatus, ...(val === BlogStatus.ACTIVE ? { publishedAt: new Date().toISOString() } : {}) })
+                      }
+                    />
+                    {p.status === BlogStatus.PRIVATE_SHARED && (
+                      <ShareLinkButton token={p.shareToken} compact />
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="px-5 py-[14px]" onClick={(e) => e.stopPropagation()}>
                   <div className="flex gap-2">
@@ -268,17 +274,49 @@ export default function AdminPostsPage() {
                     className="text-[10px] px-[8px] py-[2px] rounded-full border"
                     style={{
                       fontFamily: mono,
-                      background: preview.status === BlogStatus.ACTIVE ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.04)',
-                      borderColor: preview.status === BlogStatus.ACTIVE ? 'rgba(16,185,129,0.25)' : BORDER,
-                      color: preview.status === BlogStatus.ACTIVE ? '#10B981' : MUTED,
+                      background:
+                        preview.status === BlogStatus.ACTIVE
+                          ? 'rgba(16,185,129,0.1)'
+                          : preview.status === BlogStatus.PRIVATE_SHARED
+                            ? 'rgba(167,139,250,0.1)'
+                            : 'rgba(255,255,255,0.04)',
+                      borderColor:
+                        preview.status === BlogStatus.ACTIVE
+                          ? 'rgba(16,185,129,0.25)'
+                          : preview.status === BlogStatus.PRIVATE_SHARED
+                            ? 'rgba(167,139,250,0.25)'
+                            : BORDER,
+                      color:
+                        preview.status === BlogStatus.ACTIVE
+                          ? '#10B981'
+                          : preview.status === BlogStatus.PRIVATE_SHARED
+                            ? '#C4B5FD'
+                            : MUTED,
                     }}
                   >
                     {preview.status}
                   </span>
                 </div>
-                <Button asChild variant="outline" size="sm" className={cn(rowButton, 'gap-1.5')}>
-                  <Link href={`/blog/${preview.slug}`} target="_blank"><ExternalLink size={12} /> Open public page</Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                  {preview.status === BlogStatus.PRIVATE_SHARED && (
+                    <ShareLinkButton token={preview.shareToken} />
+                  )}
+                  <Button asChild variant="outline" size="sm" className={cn(rowButton, 'gap-1.5')}>
+                    <Link
+                      href={
+                        preview.status === BlogStatus.PRIVATE_SHARED && preview.shareToken
+                          ? `/share/${preview.shareToken}`
+                          : `/blog/${preview.slug}`
+                      }
+                      target="_blank"
+                    >
+                      <ExternalLink size={12} />{' '}
+                      {preview.status === BlogStatus.PRIVATE_SHARED
+                        ? 'Open share page'
+                        : 'Open public page'}
+                    </Link>
+                  </Button>
+                </div>
               </div>
 
               {/* Scrollable content */}

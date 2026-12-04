@@ -12,6 +12,7 @@ export interface BlogPost {
   content: string | null;
   tags: Tag[];
   status: BlogStatus;
+  shareToken: string | null;
   coverImage: string | null;
   publishedAt: string | null;
   createdAt: string;

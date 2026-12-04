@@ -27,7 +27,7 @@ export function StatusPill({
   tone,
 }: {
   label: string;
-  tone: 'active' | 'inactive' | 'muted';
+  tone: 'active' | 'inactive' | 'private' | 'muted';
 }) {
   const badgeStyle =
     tone === 'active'
@@ -36,17 +36,23 @@ export function StatusPill({
           borderColor: 'rgba(16,185,129,0.25)',
           color: '#10B981',
         }
-      : tone === 'inactive'
+      : tone === 'private'
         ? {
-            background: 'rgba(245,158,11,0.1)',
-            borderColor: 'rgba(245,158,11,0.25)',
-            color: '#F59E0B',
+            background: 'rgba(167,139,250,0.1)',
+            borderColor: 'rgba(167,139,250,0.25)',
+            color: '#C4B5FD',
           }
-        : {
-            background: 'rgba(255,255,255,0.04)',
-            borderColor: 'rgba(255,255,255,0.08)',
-            color: '#8A8A93',
-          };
+        : tone === 'inactive'
+          ? {
+              background: 'rgba(245,158,11,0.1)',
+              borderColor: 'rgba(245,158,11,0.25)',
+              color: '#F59E0B',
+            }
+          : {
+              background: 'rgba(255,255,255,0.04)',
+              borderColor: 'rgba(255,255,255,0.08)',
+              color: '#8A8A93',
+            };
 
   return (
     <span
@@ -64,7 +70,7 @@ function ModalHeader({
   publicHref,
 }: {
   statusLabel: string;
-  statusTone: 'active' | 'inactive' | 'muted';
+  statusTone: 'active' | 'inactive' | 'private' | 'muted';
   publicHref?: string;
 }) {
   return (
@@ -522,9 +528,11 @@ export function PostPublicPreviewDialog({
   const statusTone =
     status === BlogStatus.ACTIVE
       ? 'active'
-      : status === BlogStatus.INACTIVE
-        ? 'inactive'
-        : 'muted';
+      : status === BlogStatus.PRIVATE_SHARED
+        ? 'private'
+        : status === BlogStatus.INACTIVE
+          ? 'inactive'
+          : 'muted';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

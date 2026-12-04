@@ -31,12 +31,18 @@ export const REVALIDATE = 60;
 type Envelope<T> = { data: T; message?: string };
 type Paginated<T> = { result: T[]; total: number };
 
-async function get<T>(path: string): Promise<T | null> {
+async function get<T>(
+  path: string,
+  options?: { noStore?: boolean },
+): Promise<T | null> {
   if (!BASE) return null;
   try {
-    const res = await fetch(`${BASE}${path}`, {
-      next: { revalidate: REVALIDATE },
-    });
+    const res = await fetch(
+      `${BASE}${path}`,
+      options?.noStore
+        ? { cache: "no-store" }
+        : { next: { revalidate: REVALIDATE } },
+    );
     if (!res.ok) return null;
     const json = (await res.json()) as Envelope<T>;
     return json.data ?? null;
@@ -86,6 +92,11 @@ export const getProject = (id: string) =>
 export const getBlogs = () => list<BlogPost>(ApiUrls.PUBLIC_BLOG_POSTS);
 export const getBlog = (slug: string) =>
   get<BlogPost>(ApiUrls.PUBLIC_BLOG_POST_DETAIL.replace(":slug", slug));
+export const getSharedBlog = (token: string) =>
+  get<BlogPost>(
+    ApiUrls.PUBLIC_BLOG_POST_SHARE.replace(":token", encodeURIComponent(token)),
+    { noStore: true },
+  );
 export const getBlogTags = async () =>
   (await get<Tag[]>(ApiUrls.PUBLIC_TAGS)) ?? [];
 

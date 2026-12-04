@@ -23,6 +23,7 @@ import { BlogStatus } from '../../common/enums/blog-status.enum';
 import type { BlogPost, CreateBlogPostPayload } from '../../types/blog';
 import type { Tag } from '../../types/tag';
 import { ImagePickerButton } from './ImagePickerButton';
+import { ShareLinkButton } from './ShareLinkButton';
 import { getBlogDraftKey, readLocalDraft, removeLocalDraft, writeLocalDraft } from '../../lib/draftStorage';
 import { readEditorPreferences, writeEditorPreferences } from '../../lib/editorPreferences';
 import { useEditorHeadingSpy } from '../../lib/useEditorHeadingSpy';
@@ -261,7 +262,9 @@ export function PostForm({
 
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
 
-    const payload = buildPayload(BlogStatus.DRAFT);
+    // Autosave should never change the post's publication state — keep whatever
+    // is already on the server (new posts autosave as drafts).
+    const payload = buildPayload(post?.status ?? BlogStatus.DRAFT);
     const snapshotAtSchedule = draftSnapshot;
 
     autoSaveTimerRef.current = setTimeout(async () => {
@@ -301,9 +304,11 @@ export function PostForm({
   const statusTone =
     status === BlogStatus.ACTIVE
       ? 'active'
-      : status === BlogStatus.INACTIVE
-        ? 'inactive'
-        : 'muted';
+      : status === BlogStatus.PRIVATE_SHARED
+        ? 'private'
+        : status === BlogStatus.INACTIVE
+          ? 'inactive'
+          : 'muted';
 
   return (
     <main
@@ -412,10 +417,17 @@ export function PostForm({
               {/* Properties */}
               <div className="-ml-2 flex flex-col gap-0.5">
                 <Row icon={CircleDot} label="Status">
-                  <div className="flex gap-1.5 px-2 py-1">
+                  <div className="flex flex-wrap items-center gap-1.5 px-2 py-1">
                     {Object.values(BlogStatus).map((s) => {
                       const on = status === s;
-                      const color = s === BlogStatus.ACTIVE ? '#10B981' : s === BlogStatus.INACTIVE ? '#F59E0B' : '#6E6E78';
+                      const color =
+                        s === BlogStatus.ACTIVE
+                          ? '#10B981'
+                          : s === BlogStatus.PRIVATE_SHARED
+                            ? '#A78BFA'
+                            : s === BlogStatus.INACTIVE
+                              ? '#F59E0B'
+                              : '#6E6E78';
                       return (
                         <Button
                           key={s}
@@ -434,6 +446,9 @@ export function PostForm({
                         </Button>
                       );
                     })}
+                    {status === BlogStatus.PRIVATE_SHARED && post?.shareToken && (
+                      <ShareLinkButton token={post.shareToken} label="Copy link" />
+                    )}
                   </div>
                 </Row>
 
@@ -611,7 +626,13 @@ export function PostForm({
         coverImage={coverImage}
         content={content}
         tags={tags}
-        publicHref={isEdit && post?.slug ? `/blog/${post.slug}` : undefined}
+        publicHref={
+          status === BlogStatus.PRIVATE_SHARED && post?.shareToken
+            ? `/share/${post.shareToken}`
+            : isEdit && post?.slug
+              ? `/blog/${post.slug}`
+              : undefined
+        }
       />
     </main>
   );
