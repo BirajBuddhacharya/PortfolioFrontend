@@ -91,7 +91,7 @@ export function PostView({
             >
               <Lock className="mt-[1px] h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Private share — this post is not listed publicly and is only
+                Private share:  This post is not listed publicly and is only
                 visible to people who have this link.
               </span>
             </div>

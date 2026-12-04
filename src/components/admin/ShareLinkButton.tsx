@@ -9,7 +9,6 @@ import { mono } from "./adminUi";
 /** Copies the private share URL (`/share/<uuid>`) for a blog post. */
 export function ShareLinkButton({
   token,
-  label = "Copy share link",
   compact = false,
   className,
 }: {
@@ -62,7 +61,6 @@ export function ShareLinkButton({
       style={{ fontFamily: mono }}
     >
       <Icon size={12} aria-hidden="true" />
-      {!compact && <span>{copied ? "Copied" : label}</span>}
     </button>
   );
 }
