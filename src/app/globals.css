@@ -664,6 +664,145 @@ body {
   }
 }
 
+/* ── White-paper PDF export overrides ────────────────────────────────────── */
+
+.pdf-light-document,
+.pdf-light-document [data-pdf-meta] {
+  color: #4b5563 !important;
+}
+
+.pdf-light-document h1 {
+  color: #09090b !important;
+}
+
+.pdf-light-document [data-pdf-cover] {
+  background: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+}
+
+.pdf-light-document [data-pdf-tag] {
+  color: #111827 !important;
+  background: #f3f4f6 !important;
+  border-color: #d1d5db !important;
+}
+
+.pdf-light-document .prose-spew {
+  color: #111827 !important;
+}
+
+.pdf-light-document .prose-spew h1,
+.pdf-light-document .prose-spew h2,
+.pdf-light-document .prose-spew h3,
+.pdf-light-document .prose-spew h4,
+.pdf-light-document .prose-spew h5,
+.pdf-light-document .prose-spew strong {
+  color: #09090b !important;
+}
+
+.pdf-light-document .prose-spew h6 {
+  color: #4b5563 !important;
+}
+
+.pdf-light-document .prose-spew a {
+  color: #b91c1c !important;
+}
+
+.pdf-light-document .prose-spew blockquote {
+  color: #374151 !important;
+  border-left-color: #dc2626 !important;
+}
+
+.pdf-light-document .prose-spew code {
+  background: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+  color: #111827 !important;
+}
+
+.pdf-light-document .prose-spew pre,
+.pdf-light-document .prose-spew .prose-code-block {
+  background: #f8fafc !important;
+  border-color: #e5e7eb !important;
+  color: #111827 !important;
+}
+
+.pdf-light-document .prose-spew .prose-code-block > div:first-child {
+  background: #f1f5f9 !important;
+  border-bottom-color: #e5e7eb !important;
+}
+
+.pdf-light-document .prose-spew .prose-code-block > div:first-child span {
+  color: #475569 !important;
+}
+
+.pdf-light-document .prose-spew pre code {
+  background: none !important;
+  border: none !important;
+  color: #111827 !important;
+}
+
+.pdf-light-document .prose-spew img {
+  border-color: #e5e7eb !important;
+}
+
+.pdf-light-document .prose-spew hr {
+  border-top-color: #e5e7eb !important;
+}
+
+.pdf-light-document .prose-spew th,
+.pdf-light-document .prose-spew td {
+  border-color: #d1d5db !important;
+  color: #111827 !important;
+}
+
+.pdf-light-document .prose-spew th {
+  background: #f3f4f6 !important;
+  color: #09090b !important;
+}
+
+.pdf-light-document .prose-spew .hljs-keyword,
+.pdf-light-document .prose-spew .hljs-selector-tag,
+.pdf-light-document .prose-spew .hljs-literal {
+  color: #7c3aed !important;
+}
+
+.pdf-light-document .prose-spew .hljs-string,
+.pdf-light-document .prose-spew .hljs-attr {
+  color: #b91c1c !important;
+}
+
+.pdf-light-document .prose-spew .hljs-number,
+.pdf-light-document .prose-spew .hljs-built_in {
+  color: #1d4ed8 !important;
+}
+
+.pdf-light-document .prose-spew .hljs-title,
+.pdf-light-document .prose-spew .hljs-title.function_ {
+  color: #0f766e !important;
+}
+
+.pdf-light-document .prose-spew .hljs-comment {
+  color: #6b7280 !important;
+}
+
+.pdf-light-document .prose-spew .hljs-operator,
+.pdf-light-document .prose-spew .hljs-punctuation {
+  color: #0f766e !important;
+}
+
+.pdf-light-document .prose-spew .katex {
+  color: #09090b !important;
+}
+
+.pdf-light-document .prose-spew .katex-block-surface {
+  background-color: #f8fafc !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px) !important;
+}
+
+.pdf-light-document .prose-spew .mermaid-diagram {
+  background: #f8fafc !important;
+  border-color: #e5e7eb !important;
+}
+
 @media print {
   * {
     opacity: 1 !important;
