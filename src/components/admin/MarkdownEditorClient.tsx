@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/components/lib/utils';
 import { QueryKeys } from '../../lib/queryKeys';
 import { useUploadImage } from '../../services/uploadService';
+import { vimSurround } from './vimSurround';
 
 export interface EditorCursorPosition {
   /** 1-indexed markdown source line number. */
@@ -421,6 +422,8 @@ export function MarkdownEditorClient({
       ),
       // Keep cursor clear of the sticky top bar (~57px) + Write/Preview bar (~48px).
       EditorView.scrollMargins.of(() => ({ top: 112 })),
+      // Sits in front of vim's keydown handler; must be before vim().
+      vimSurround(),
       // vim() must come before default keymaps so its keymap wins.
       vim({ status: true }),
       markdown(),
