@@ -126,7 +126,7 @@ const theme = EditorView.theme(
     '&': { background: 'transparent', color: '#C7C7CE', fontSize: '13.5px' },
     '&.cm-focused': { outline: 'none' },
     '.cm-content': {
-      padding: 0,
+      padding: '0 0 180px 0',
       minHeight: '420px',
       fontFamily: 'var(--font-jetbrains-mono), ui-monospace, monospace',
       lineHeight: '1.85',
@@ -482,10 +482,74 @@ export function MarkdownEditorClient({
   const handleImageFilesRef = useRef(handleImageFiles);
   handleImageFilesRef.current = handleImageFiles;
 
+  const pasteFromClipboard = (view: EditorView): boolean => {
+    const run = async () => {
+      try {
+        if (navigator.clipboard?.read) {
+          try {
+            const items = await navigator.clipboard.read();
+            const images: File[] = [];
+            for (const item of items) {
+              const imageType = item.types.find((type) => type.startsWith('image/'));
+              if (imageType) {
+                const blob = await item.getType(imageType);
+                const ext = imageType.split('/')[1]?.split('+')[0] || 'png';
+                images.push(new File([blob], `image.${ext}`, { type: imageType }));
+              }
+            }
+            if (images.length > 0) {
+              const { from, to } = view.state.selection.main;
+              handleImageFilesRef.current(images, view, from, to);
+              return;
+            }
+          } catch {
+            // Fall through to readText when rich clipboard read is unavailable.
+          }
+        }
+
+        if (!navigator.clipboard?.readText) {
+          toast.error('Clipboard paste is unavailable in this browser');
+          return;
+        }
+
+        const text = await navigator.clipboard.readText();
+        if (!text) return;
+        const { from, to } = view.state.selection.main;
+        view.dispatch({
+          changes: { from, to, insert: text },
+          selection: { anchor: from + text.length },
+          scrollIntoView: true,
+        });
+      } catch {
+        toast.error('Clipboard access denied. Allow clipboard permission and retry.');
+      }
+    };
+
+    void run();
+    return true;
+  };
+
+  const pasteFromClipboardRef = useRef(pasteFromClipboard);
+  pasteFromClipboardRef.current = pasteFromClipboard;
+
   const extensions = useMemo(
     () => [
-      // ...except Ctrl-S, which has to beat vim's key handler and the browser's.
-      Prec.highest(keymap.of([{ key: 'Mod-s', run: submitForm, preventDefault: true }])),
+      // Beat vim's key handler and browser defaults for save and Ctrl+Shift+V paste.
+      Prec.highest(
+        keymap.of([
+          { key: 'Mod-s', run: submitForm, preventDefault: true },
+          {
+            key: 'Mod-Shift-v',
+            run: (view) => pasteFromClipboardRef.current(view),
+            preventDefault: true,
+          },
+          {
+            key: 'Ctrl-Shift-v',
+            run: (view) => pasteFromClipboardRef.current(view),
+            preventDefault: true,
+          },
+        ]),
+      ),
       Prec.high(
         EditorView.domEventHandlers({
           paste(event, view) {
@@ -513,8 +577,9 @@ export function MarkdownEditorClient({
           },
         }),
       ),
-      // Keep cursor clear of the sticky top bar (~57px) + Write/Preview bar (~48px).
-      EditorView.scrollMargins.of(() => ({ top: 112 })),
+      // Keep cursor clear of the sticky top bar (~57px) + Write/Preview bar (~48px),
+      // and maintain ~6 lines of bottom scrolloff above the fixed vim status bar.
+      EditorView.scrollMargins.of(() => ({ top: 112, bottom: 175 })),
       // Scope vim search to a visual selection and preview `:s` commands live.
       vimSearchExtras(),
       // Sits in front of vim's keydown handler; must be before vim().
