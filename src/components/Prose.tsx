@@ -46,6 +46,81 @@ function annotateSourceLines() {
   return (tree: HastNode) => walk(tree);
 }
 
+interface MdNode {
+  type: string;
+  depth?: number;
+  children?: MdNode[];
+  position?: {
+    start: { line: number; column: number; offset: number };
+    end: { line: number; column: number; offset: number };
+  };
+}
+
+/**
+ * CommonMark parses a `---` line that directly follows a paragraph as a setext
+ * H2, so the paragraph above it renders as a heading. Authors use `---` as a
+ * divider, so turn those headings back into a paragraph plus a thematic break.
+ * The `===` (setext H1) form is left alone.
+ */
+function splitSetextRules() {
+  return (tree: MdNode, file: { value?: unknown }) => {
+    const source = String(file.value ?? '');
+
+    const walk = (node: MdNode) => {
+      const children = node.children;
+      if (!Array.isArray(children)) return;
+
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        const start = child.position?.start;
+        const end = child.position?.end;
+        const isSetext =
+          child.type === 'heading' &&
+          start &&
+          end &&
+          start.line !== end.line &&
+          typeof start.offset === 'number' &&
+          typeof end.offset === 'number';
+
+        if (isSetext) {
+          const raw = source.slice(start.offset, end.offset);
+          const lines = raw.split('\n');
+          const underline = lines[lines.length - 1] ?? '';
+
+          if (lines.length > 1 && /^[ \t]{0,3}-+[ \t]*$/.test(underline)) {
+            const textLines = lines.slice(0, -1);
+            const text = textLines.join('\n');
+
+            child.type = 'paragraph';
+            delete child.depth;
+            child.position = {
+              start,
+              end: {
+                line: start.line + textLines.length - 1,
+                column: (textLines[textLines.length - 1]?.length ?? 0) + 1,
+                offset: start.offset + text.length,
+              },
+            };
+            children.splice(i + 1, 0, {
+              type: 'thematicBreak',
+              position: {
+                start: { line: end.line, column: 1, offset: end.offset - underline.length },
+                end,
+              },
+            });
+            i++;
+            continue;
+          }
+        }
+
+        walk(child);
+      }
+    };
+
+    walk(tree);
+  };
+}
+
 /**
  * Re-tags fenced ```math code blocks before rehype-katex runs so they render
  * inside <KatexBlock> consistently with ```katex, while $$...$$ and $...$
@@ -230,7 +305,7 @@ export function Prose({
   return (
     <div className="prose-spew">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkMath, splitSetextRules]}
         rehypePlugins={rehypePlugins}
         components={{ pre: CodeBlock }}
       >

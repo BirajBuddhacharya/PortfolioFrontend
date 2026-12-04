@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/components/lib/utils';
 import { QueryKeys } from '../../lib/queryKeys';
 import { useUploadImage } from '../../services/uploadService';
+import { vimSearchExtras } from './vimSearchExtras';
 import { vimSurround } from './vimSurround';
 
 export interface EditorCursorPosition {
@@ -145,6 +146,29 @@ const theme = EditorView.theme(
     '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
       background: 'rgba(255,107,107,0.22) !important',
     },
+    // Matches found inside a visual-mode search scope.
+    '.cm-vim-scoped-search': {
+      background: 'rgba(255,107,107,0.3)',
+      borderRadius: '2px',
+    },
+    // In-place preview of `:s/old/new/`; the document is not modified yet.
+    '.cm-vim-substitute-preview': {
+      background: 'rgba(255,107,107,0.85)',
+      color: '#09090B',
+      borderRadius: '2px',
+      boxShadow: '0 0 0 1px rgba(255,107,107,0.45)',
+    },
+    // A `---` line is an author's divider, not a setext H2 underline. Keep the
+    // text above it body-coloured and mute the underline (the preview does the
+    // same transformation; see `splitSetextRules` in Prose.tsx).
+    '.cm-setext-as-body, .cm-setext-as-body *': {
+      color: '#C7C7CE !important',
+      fontWeight: '400 !important',
+    },
+    '.cm-setext-as-rule, .cm-setext-as-rule *': {
+      color: '#52525B !important',
+      fontWeight: '400 !important',
+    },
     '.cm-panels': {
       background: 'transparent',
       borderTop: '1px solid rgba(255,255,255,0.07)',
@@ -152,8 +176,23 @@ const theme = EditorView.theme(
       fontFamily: 'var(--font-jetbrains-mono), ui-monospace, monospace',
       fontSize: '11.5px',
     },
+    // The vim mode line and `:`/`/` prompt belong to the page, not the editor:
+    // pin them to the bottom of the viewport like a real status line.
+    '.cm-panels.cm-panels-bottom': {
+      position: 'fixed',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      zIndex: 40,
+      background: '#0C0C0F',
+      borderTop: '1px solid rgba(255,255,255,0.07)',
+      padding: '1px 14px',
+    },
     '.cm-vim-panel input': { color: '#EDEDEF', outline: 'none' },
     '.cm-vim-panel .cm-vim-message': { color: '#EDEDEF !important' },
+    // While a `:`/`/` prompt is open the package appends the accumulated key
+    // string (just the prompt char) after the dialog; hide that duplicate.
+    '.cm-vim-panel:has(input) > span:last-child': { display: 'none' },
   },
   { dark: true },
 );
@@ -274,6 +313,60 @@ const inlineMathHighlighter = ViewPlugin.fromClass(
     update(update: ViewUpdate) {
       if (update.docChanged || update.viewportChanged) {
         this.decorations = buildInlineMathDecorations(update.view);
+      }
+    }
+  },
+  { decorations: (v) => v.decorations },
+);
+
+const setextBodyMark = Decoration.mark({ class: 'cm-setext-as-body' });
+const setextRuleMark = Decoration.mark({ class: 'cm-setext-as-rule' });
+
+/**
+ * Stops a `---` divider from being painted as the underline of a setext H2.
+ * The markdown parser cannot be told to drop setext headings, so restyle the
+ * heading text as body copy and mute the rule instead. Matches the preview,
+ * which splits the same construct into a paragraph plus a horizontal rule.
+ */
+function buildSetextDecorations(view: EditorView): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+
+  syntaxTree(view.state).iterate({
+    enter(node) {
+      if (node.name !== 'SetextHeading1' && node.name !== 'SetextHeading2') return;
+
+      let markFrom = node.to;
+      let markTo = node.to;
+      for (let child = node.node.firstChild; child; child = child.nextSibling) {
+        if (child.name === 'HeaderMark') {
+          markFrom = child.from;
+          markTo = child.to;
+        }
+      }
+
+      if (markFrom <= node.from || markFrom >= markTo) return false;
+      // Leave `===` (setext H1) alone; only `---` collides with a divider.
+      if (!/^-+$/.test(view.state.sliceDoc(markFrom, markTo).trim())) return false;
+
+      const textTo = Math.max(node.from, markFrom - 1); // exclude the newline
+      if (textTo > node.from) builder.add(node.from, textTo, setextBodyMark);
+      builder.add(markFrom, markTo, setextRuleMark);
+      return false;
+    },
+  });
+
+  return builder.finish();
+}
+
+const setextHeadingHighlighter = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = buildSetextDecorations(view);
+    }
+    update(update: ViewUpdate) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildSetextDecorations(update.view);
       }
     }
   },
@@ -422,6 +515,8 @@ export function MarkdownEditorClient({
       ),
       // Keep cursor clear of the sticky top bar (~57px) + Write/Preview bar (~48px).
       EditorView.scrollMargins.of(() => ({ top: 112 })),
+      // Scope vim search to a visual selection and preview `:s` commands live.
+      vimSearchExtras(),
       // Sits in front of vim's keydown handler; must be before vim().
       vimSurround(),
       // vim() must come before default keymaps so its keymap wins.
@@ -429,6 +524,7 @@ export function MarkdownEditorClient({
       markdown(),
       syntaxHighlighting(highlight),
       inlineMathHighlighter,
+      setextHeadingHighlighter,
       theme,
       EditorView.lineWrapping,
       EditorView.updateListener.of((update) => {
