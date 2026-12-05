@@ -108,13 +108,13 @@ export function MetricsGrid({ code }: { code: string }) {
   return (
     <div className="my-6 overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0C0C0F]">
       <div
-        className="-ml-[1px] -mt-[1px] grid"
+        className="-mb-[1px] -mr-[1px] grid"
         style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}
       >
         {items.map((m, i) => (
           <div
             key={`${m.value}-${m.label}-${i}`}
-            className="border-l border-t border-white/[0.08] bg-[#0C0C0F] p-[26px]"
+            className="border-b border-r border-white/[0.08] bg-[#0C0C0F] p-[26px]"
           >
             <div
               className="text-[32px] font-semibold leading-tight"

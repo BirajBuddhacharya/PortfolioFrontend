@@ -49,6 +49,8 @@ function readCursorPosition(view: EditorView): EditorCursorPosition {
 export type MarkdownEditorHandle = {
   /** Focus the editor and select `[from, to)`, scrolling it into view. */
   select: (from: number, to: number) => void;
+  /** Focus the editor at a 1-indexed source line, optionally aligning it to `targetClientY`. */
+  focusLine: (line: number, targetClientY?: number) => void;
   /** Return viewport `top` coordinates for each character offset in the document. */
   getOffsetTops: (offsets: number[]) => number[] | null;
   /** Return the current cursor line and viewport Y coordinate. */
@@ -619,6 +621,43 @@ export function MarkdownEditorClient({
         selection: { anchor, head },
         effects: EditorView.scrollIntoView(anchor, { y: 'start' }),
       });
+    },
+    focusLine(line, targetClientY) {
+      const view = cmRef.current?.view;
+      if (!view || !view.dom.isConnected) return;
+      const clampedLine = Math.min(Math.max(1, Math.round(line)), view.state.doc.lines);
+      const pos = view.state.doc.line(clampedLine).from;
+
+      view.contentDOM.focus({ preventScroll: true });
+      view.dispatch({
+        selection: { anchor: pos, head: pos },
+      });
+
+      if (typeof targetClientY === 'number') {
+        const alignToViewportY = () => {
+          const coords = view.coordsAtPos(pos);
+          const lineTop = coords
+            ? coords.top
+            : view.documentTop + view.lineBlockAt(pos).top;
+          const desiredTop = Math.min(
+            Math.max(targetClientY, 110),
+            window.innerHeight - 40,
+          );
+          const delta = lineTop - desiredTop;
+          if (Math.abs(delta) > 2) {
+            window.scrollBy({ top: delta, behavior: 'auto' });
+          }
+        };
+        alignToViewportY();
+        requestAnimationFrame(() => {
+          if (!view.dom.isConnected) return;
+          alignToViewportY();
+        });
+      } else {
+        view.dispatch({
+          effects: EditorView.scrollIntoView(pos, { y: 'center' }),
+        });
+      }
     },
     getOffsetTops(offsets) {
       const view = cmRef.current?.view;

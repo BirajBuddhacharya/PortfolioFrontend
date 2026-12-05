@@ -208,6 +208,7 @@ export function PostForm({
 
   const { handleCursorChange, syncToCurrentCursor } = useFollowCursorPreview({
     enabled: livePreview && followCursor && !publicPreviewOpen,
+    previewActive: livePreview && !publicPreviewOpen,
     previewRef,
     editorRef: bodyRef,
   });
