@@ -44,7 +44,7 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
   const fallbackInitial = profile?.name?.trim()?.[0]?.toUpperCase() || "B";
 
   return (
-    <div className="fixed top-[22px] left-0 right-0 z-[60] flex justify-center px-4 pointer-events-none">
+    <div data-pdf-hide="true" className="fixed top-[22px] left-0 right-0 z-[60] flex justify-center px-4 pointer-events-none">
       <motion.nav
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: hidden ? -96 : 0 }}

@@ -25,6 +25,7 @@ export function Footer({
 
   return (
     <footer
+      data-pdf-hide="true"
       className="relative z-10 mt-[110px] border-t border-white/[0.08]"
       style={{ background: '#0B0B0E' }}
     >

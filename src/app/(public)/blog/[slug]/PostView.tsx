@@ -89,7 +89,6 @@ export function PostView({
     try {
       const filename = buildPdfFilename(post.slug, post.title);
       await exportElementToPdf(articleRef.current, filename);
-      toast.success('PDF downloaded');
     } catch {
       toast.error('Failed to export PDF');
     } finally {
@@ -97,17 +96,22 @@ export function PostView({
     }
   };
   return (
-    <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh', overflowX: 'clip' }}>
-      <main className="relative z-10 max-w-[1060px] mx-auto px-7 pt-[150px]">
+    <div data-pdf-page-shell style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh', overflowX: 'clip' }}>
+      <main data-pdf-main className="relative z-10 max-w-[1060px] mx-auto px-7 pt-[150px]">
         <motion.div
+          data-pdf-grid
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className={hasHeadings ? "grid gap-12 lg:grid-cols-[200px_minmax(0,720px)] lg:justify-center" : "max-w-[720px] mx-auto"}
         >
-          {hasHeadings && <Toc content={post.content ?? ''} className="order-1 hidden lg:block" />}
+          {hasHeadings && (
+            <div data-pdf-hide="true" className="order-1 hidden lg:block">
+              <Toc content={post.content ?? ''} />
+            </div>
+          )}
           <div className={hasHeadings ? "order-2 min-w-0" : "min-w-0"}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div data-pdf-hide="true" className="flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/blog"
               className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
@@ -177,6 +181,7 @@ export function PostView({
 
           {privateShare && (
             <div
+              data-pdf-hide="true"
               className="mt-[26px] mb-[4px] flex items-start gap-2.5 rounded-[12px] border px-4 py-3 text-[12.5px] leading-relaxed"
               style={{
                 borderColor: 'rgba(245,158,11,0.25)',

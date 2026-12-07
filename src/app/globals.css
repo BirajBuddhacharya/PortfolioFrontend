@@ -805,14 +805,121 @@ body {
   background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px) !important;
 }
 
+.pdf-light-document .prose-spew ul > li::before {
+  content: "→";
+  position: absolute;
+  left: -1.35rem;
+  top: 0;
+  width: auto;
+  height: auto;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  color: #dc2626;
+  font-weight: 500;
+}
+
 .pdf-light-document .prose-spew .mermaid-diagram {
   background: #f8fafc !important;
   border-color: #e5e7eb !important;
+}
+
+@page {
+  size: A4;
+  margin: 16mm 14mm;
 }
 
 @media print {
   * {
     opacity: 1 !important;
     transform: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  [data-pdf-hide="true"],
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+
+  [data-pdf-page-shell] {
+    background: #ffffff !important;
+    color: #111827 !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  [data-pdf-main] {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  [data-pdf-grid] {
+    display: block !important;
+    max-width: none !important;
+  }
+
+  [data-pdf-meta] {
+    margin-top: 0 !important;
+  }
+
+  .prose-spew ul > li::before {
+    content: "→";
+    position: absolute;
+    left: -1.35rem;
+    top: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    color: #dc2626;
+    font-weight: 500;
+  }
+
+  .prose-spew h1,
+  .prose-spew h2,
+  .prose-spew h3,
+  .prose-spew h4,
+  .prose-spew h5,
+  .prose-spew h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .prose-spew li,
+  .prose-spew tr,
+  .prose-spew blockquote,
+  .prose-spew pre,
+  .prose-spew .prose-code-block,
+  .prose-spew img,
+  .prose-spew .mermaid-diagram,
+  .prose-spew .katex-block-surface {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .prose-spew p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .prose-spew table {
+    border-collapse: collapse;
+  }
+
+  .prose-spew thead {
+    display: table-header-group;
   }
 }

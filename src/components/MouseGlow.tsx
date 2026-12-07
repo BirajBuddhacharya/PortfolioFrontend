@@ -18,6 +18,7 @@ export function MouseGlow() {
   return (
     <div
       ref={glowRef}
+      data-pdf-hide="true"
       className="pointer-events-none fixed z-[1]"
       style={{
         width: 520,
