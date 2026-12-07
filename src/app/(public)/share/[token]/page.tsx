@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProfile, getSharedBlog } from "../../../../lib/serverApi";
-import { SITE_NAME } from "../../../../lib/seo";
+import { OG_SIZE } from "../../../../lib/og";
+import { SITE_NAME, SITE_URL, toDescription } from "../../../../lib/seo";
 import { PostView } from "../../blog/[slug]/PostView";
 
 export const dynamic = "force-dynamic";
@@ -30,9 +31,40 @@ export async function generateMetadata({
     };
   }
 
+  const title = `${post.title} | ${SITE_NAME}`;
+  const description =
+    toDescription(post.excerpt || post.content) ||
+    "Private shared post — accessible only by direct link.";
+  const url = `${SITE_URL}/share/${token}`;
+  const ogImage = post.coverImage
+    ? { url: post.coverImage, alt: title }
+    : {
+        url: `${SITE_URL}/share/${token}/opengraph-image`,
+        width: OG_SIZE.width,
+        height: OG_SIZE.height,
+        alt: title,
+      };
+  const tags = post.tags.map((tag) => tag.name);
+
   return {
-    title: `${post.title} | Private share`,
-    description: "Private shared post — accessible only by direct link.",
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url,
+      images: [ogImage],
+      siteName: SITE_NAME,
+      type: "article",
+      ...(post.publishedAt ? { publishedTime: post.publishedAt } : {}),
+      ...(tags.length ? { tags } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage.url],
+    },
     robots: {
       index: false,
       follow: false,
