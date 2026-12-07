@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { handleNotionCopy } from '../../../../lib/notionCopy';
 import type { Project } from '../../../../types/project';
 
 const mono = 'var(--font-jetbrains-mono), monospace';
@@ -58,6 +59,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
             )}
           </div>
 
+          <div onCopy={handleNotionCopy}>
           <h1
             className="mt-[26px] mb-[18px]"
             style={{
@@ -143,6 +145,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
               <Prose>{project.content}</Prose>
             </div>
           )}
+          </div>
 
           {project.tags?.length > 0 && (
             <div className="mb-[56px]">

@@ -11,6 +11,7 @@ import { parseHeadings } from '../../../../lib/markdown';
 import { api } from '../../../../lib/apiClient';
 import { ApiUrls } from '../../../../lib/apiUrls';
 import { buildPdfFilename, exportElementToPdf } from '../../../../lib/exportPostPdf';
+import { copyRichMarkdown, handleNotionCopy } from '../../../../lib/notionCopy';
 import { Tag } from 'src/types/tag';
 
 export interface PostViewModel {
@@ -62,22 +63,11 @@ export function PostView({
     const markdownWithTitle = body ? `# ${post.title}\n\n${body}` : `# ${post.title}`;
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(markdownWithTitle);
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = markdownWithTitle;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
+      await copyRichMarkdown(markdownWithTitle, articleRef.current);
       setCopiedMd(true);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedMd(false), 2000);
-      toast.success('Markdown copied');
+      toast.success('Copied (Markdown & rich text)');
     } catch {
       toast.error('Could not copy markdown');
     }
@@ -199,7 +189,7 @@ export function PostView({
             </div>
           )}
 
-          <div ref={articleRef}>
+          <div ref={articleRef} onCopy={handleNotionCopy}>
             <div
               data-pdf-meta
               className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"
