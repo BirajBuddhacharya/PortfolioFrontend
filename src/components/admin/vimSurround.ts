@@ -436,6 +436,11 @@ function resetPending(view: EditorView) {
   if (state) state.pending = null;
 }
 
+/** True when vim-surround is holding a prefix or visual-surround key for this view. */
+export function isVimSurroundPending(view: EditorView): boolean {
+  return Boolean(surroundStates.get(view)?.pending);
+}
+
 /** CodeMirror extension: vim-surround keys in front of the vim keymap. */
 export function vimSurround() {
   return Prec.highest(

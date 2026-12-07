@@ -24,6 +24,7 @@ import { cn } from '@/components/lib/utils';
 import { QueryKeys } from '../../lib/queryKeys';
 import { useUploadImage } from '../../services/uploadService';
 import { vimSearchExtras } from './vimSearchExtras';
+import { vimSpacePaste } from './vimSpacePaste';
 import { vimSurround } from './vimSurround';
 
 export interface EditorCursorPosition {
@@ -484,7 +485,11 @@ export function MarkdownEditorClient({
   const handleImageFilesRef = useRef(handleImageFiles);
   handleImageFilesRef.current = handleImageFiles;
 
-  const pasteFromClipboard = (view: EditorView): boolean => {
+  const pasteFromClipboard = (
+    view: EditorView,
+    range?: { from: number; to: number },
+  ): boolean => {
+    const initialRange = range ?? view.state.selection.main;
     const run = async () => {
       try {
         if (navigator.clipboard?.read) {
@@ -500,7 +505,9 @@ export function MarkdownEditorClient({
               }
             }
             if (images.length > 0) {
-              const { from, to } = view.state.selection.main;
+              const docLen = view.state.doc.length;
+              const from = Math.min(initialRange.from, docLen);
+              const to = Math.min(initialRange.to, docLen);
               handleImageFilesRef.current(images, view, from, to);
               return;
             }
@@ -516,7 +523,9 @@ export function MarkdownEditorClient({
 
         const text = await navigator.clipboard.readText();
         if (!text) return;
-        const { from, to } = view.state.selection.main;
+        const docLen = view.state.doc.length;
+        const from = Math.min(initialRange.from, docLen);
+        const to = Math.min(initialRange.to, docLen);
         view.dispatch({
           changes: { from, to, insert: text },
           selection: { anchor: from + text.length },
@@ -584,6 +593,8 @@ export function MarkdownEditorClient({
       EditorView.scrollMargins.of(() => ({ top: 112, bottom: 175 })),
       // Scope vim search to a visual selection and preview `:s` commands live.
       vimSearchExtras(),
+      // Sits in front of vimSurround and vim's keydown handler; must be before both.
+      vimSpacePaste((view, range) => pasteFromClipboardRef.current(view, range)),
       // Sits in front of vim's keydown handler; must be before vim().
       vimSurround(),
       // vim() must come before default keymaps so its keymap wins.
