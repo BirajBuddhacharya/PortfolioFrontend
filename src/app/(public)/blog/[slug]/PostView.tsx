@@ -58,7 +58,7 @@ export function PostView({
     api.post(ApiUrls.PUBLIC_BLOG_POST_VIEW.replace(':slug', post.slug)).catch(() => {});
   }, [post.slug, trackView]);
 
-  const handleCopyMarkdown = async () => {
+  const handleCopy = async () => {
     const body = post.content?.trim();
     const markdownWithTitle = body ? `# ${post.title}\n\n${body}` : `# ${post.title}`;
 
@@ -67,9 +67,9 @@ export function PostView({
       setCopiedMd(true);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedMd(false), 2000);
-      toast.success('Copied (Markdown & rich text)');
+      toast.success('Copied');
     } catch {
-      toast.error('Could not copy markdown');
+      toast.error('Could not copy');
     }
   };
 
@@ -116,20 +116,15 @@ export function PostView({
                 <>
                   <button
                     type="button"
-                    onClick={handleCopyMarkdown}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[12px] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200 cursor-pointer"
-                    style={{ fontFamily: mono }}
+                    onClick={handleCopy}
+                    aria-label={copiedMd ? 'Copied' : 'Copy'}
+                    title={copiedMd ? 'Copied' : 'Copy'}
+                    className="inline-flex items-center justify-center p-2 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200 cursor-pointer"
                   >
                     {copiedMd ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
+                      <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
                     ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy MD</span>
-                      </>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                   </button>
 
