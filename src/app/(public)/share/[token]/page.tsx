@@ -109,5 +109,5 @@ export default async function SharedPostPage({
       : { name: SITE_NAME, bio: null, avatarImage: null },
   };
 
-  return <PostView post={view} privateShare trackView={false} />;
+  return <PostView post={view} privateShare />;
 }
