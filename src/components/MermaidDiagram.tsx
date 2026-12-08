@@ -495,8 +495,8 @@ export function MermaidDiagram({ code }: { code: string }) {
 
   return (
     <div className="prose-code-block">
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2">
-        <span className="font-mono text-[11px] tracking-[0.06em] text-[#6E6E78]">
+      <div className="flex items-center justify-between border-b border-border bg-[var(--hover-bg-subtle)] px-4 py-2">
+        <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--subtle)]">
           mermaid
         </span>
         <div className="flex items-center gap-1">
@@ -505,7 +505,7 @@ export function MermaidDiagram({ code }: { code: string }) {
               type="button"
               onClick={() => setShowCode((s) => !s)}
               aria-label={showCode ? "Show diagram" : "Show source"}
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
             >
               {showCode ? (
                 <>
@@ -524,7 +524,7 @@ export function MermaidDiagram({ code }: { code: string }) {
             type="button"
             onClick={handleCopy}
             aria-label="Copy Mermaid source"
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
           >
             {copied ? (
               <>
@@ -543,7 +543,7 @@ export function MermaidDiagram({ code }: { code: string }) {
 
       {error ? (
         <div className="space-y-2 p-4">
-          <div className="rounded-md border border-[#FF6B6B]/30 bg-[#FF6B6B]/10 px-3 py-2 font-mono text-[11.5px] text-[#FF9E9E]">
+          <div className="rounded-md border border-[var(--accent-coral)]/30 bg-[var(--accent-coral)]/10 px-3 py-2 font-mono text-[11.5px] text-[var(--accent-coral)]">
             Mermaid error: {error}
           </div>
           <pre className="!p-0">
@@ -575,42 +575,42 @@ export function MermaidDiagram({ code }: { code: string }) {
                   flipBelow ? "16px" : "calc(-100% - 14px)"
                 })`,
               }}
-              className="pointer-events-none fixed z-50 min-w-[152px] max-w-[260px] rounded-lg border border-white/[0.12] bg-[#131317]/95 px-3 py-2 font-mono text-[11.5px] shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur-md"
+              className="pointer-events-none fixed z-50 min-w-[152px] max-w-[260px] rounded-lg border border-[var(--border-strong)] bg-[var(--surface-glass-strong)] px-3 py-2 font-mono text-[11.5px] shadow-[0_10px_28px_rgba(0,0,0,0.25)] backdrop-blur-md"
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="truncate font-medium text-[#EDEDEF]">
+                <span className="truncate font-medium text-[var(--text)]">
                   {hover.title}
                 </span>
                 {hover.badge && (
-                  <span className="shrink-0 rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.05em] text-[#FF9E9E]">
+                  <span className="shrink-0 rounded bg-[var(--hover-bg)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.05em] text-[var(--accent-coral)]">
                     {hover.badge}
                   </span>
                 )}
               </div>
               {hover.subtitle && (
-                <div className="mt-0.5 truncate text-[10.5px] text-[#8A8A93]">
+                <div className="mt-0.5 truncate text-[10.5px] text-[var(--dim)]">
                   {hover.subtitle}
                 </div>
               )}
               {hover.rows.length > 0 && (
-                <div className="mt-1.5 space-y-1 border-t border-white/[0.08] pt-1.5">
+                <div className="mt-1.5 space-y-1 border-t border-border pt-1.5">
                   {hover.rows.map((row, idx) => (
                     <div
                       key={`${row.label}-${idx}`}
                       className="flex items-center justify-between gap-3"
                     >
-                      <span className="flex items-center gap-1.5 truncate text-[#A1A1AA]">
+                      <span className="flex items-center gap-1.5 truncate text-[var(--text-muted)]">
                         {row.color && (
                           <span
                             className="inline-block h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: row.color }}
                           />
                         )}
-                        <span className={row.active ? "text-[#EDEDEF]" : ""}>
+                        <span className={row.active ? "text-[var(--text)]" : ""}>
                           {row.label}
                         </span>
                       </span>
-                      <span className="shrink-0 font-semibold tabular-nums text-[#EDEDEF]">
+                      <span className="shrink-0 font-semibold tabular-nums text-[var(--text)]">
                         {row.value}
                       </span>
                     </div>
@@ -621,7 +621,7 @@ export function MermaidDiagram({ code }: { code: string }) {
           )}
         </div>
       ) : (
-        <div className="flex items-center justify-center p-8 font-mono text-[12px] text-[#6E6E78]">
+        <div className="flex items-center justify-center p-8 font-mono text-[12px] text-[var(--subtle)]">
           Rendering diagram…
         </div>
       )}

@@ -7,8 +7,8 @@ export function TickerSection({ items }: { items: string[] }) {
 
   return (
     <div
-      className="overflow-hidden border-t border-b border-white/[0.07] py-[18px]"
-      style={{ background: '#0C0C0F' }}
+      className="overflow-hidden border-t border-b border-border py-[18px]"
+      style={{ background: 'var(--surface)' }}
     >
       <div className="marquee-track flex w-max">
         {[...doubled, ...doubled].map((t, i) => (
@@ -17,7 +17,7 @@ export function TickerSection({ items }: { items: string[] }) {
             className="text-[13px] tracking-[0.04em] whitespace-nowrap"
             style={{
               fontFamily: 'var(--font-jetbrains-mono), monospace',
-              color: '#6E6E78',
+              color: 'var(--subtle)',
               paddingRight: '44px',
             }}
           >

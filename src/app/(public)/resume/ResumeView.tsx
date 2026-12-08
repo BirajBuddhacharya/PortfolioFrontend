@@ -19,8 +19,8 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
   return (
     <div
       style={{
-        background: "#09090B",
-        color: "#EDEDEF",
+        background: "var(--bg)",
+        color: "var(--text)",
         minHeight: "100vh",
         overflowX: "hidden",
       }}
@@ -37,7 +37,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               className="text-[12px] uppercase tracking-[0.14em] mb-4"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "#FF6B6B",
+                color: "var(--accent-coral)",
               }}
             >
               résumé
@@ -50,30 +50,30 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                 lineHeight: 1,
                 letterSpacing: "-0.04em",
                 fontWeight: 600,
-                color: "#EDEDEF",
+                color: "var(--text)",
               }}
             >
-              The short version<span style={{ color: "#FF6B6B" }}>.</span>
+              The short version<span style={{ color: "var(--accent-coral)" }}>.</span>
             </h1>
           </div>
           <a
             href="/cv/download"
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-[22px] py-[13px] rounded-[11px] border border-white/[0.14] text-[12.5px] transition-colors duration-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-[22px] py-[13px] rounded-[11px] border border-[var(--border-strong)] text-[12.5px] transition-colors duration-200 cursor-pointer"
             style={{
               fontFamily: "var(--font-jetbrains-mono), monospace",
-              color: "#EDEDEF",
+              color: "var(--text)",
               background: "transparent",
             }}
             onMouseEnter={(e) => {
               const el = e.currentTarget;
-              el.style.borderColor = "#FF6B6B";
-              el.style.color = "#FF6B6B";
+              el.style.borderColor = "var(--accent-coral)";
+              el.style.color = "var(--accent-coral)";
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget;
-              el.style.borderColor = "rgba(255,255,255,0.14)";
-              el.style.color = "#EDEDEF";
+              el.style.borderColor = "var(--border-strong)";
+              el.style.color = "var(--text)";
             }}
           >
             <span>Download PDF</span>
@@ -92,14 +92,14 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               delay: i * 0.08,
               ease: [0.2, 0.8, 0.2, 1],
             }}
-            className="border-t border-white/[0.08] py-[34px]"
+            className="border-t border-border py-[34px]"
           >
             <div className="grid gap-4 sm:gap-[30px] items-start grid-cols-1 sm:grid-cols-[minmax(130px,190px)_1fr]">
               <div
                 className="text-[12px] uppercase tracking-[0.1em] pt-1"
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "#FF6B6B",
+                  color: "var(--accent-coral)",
                 }}
               >
                 {rb.label}
@@ -113,7 +113,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                         style={{
                           fontFamily: "var(--font-space-grotesk), sans-serif",
                           letterSpacing: "-0.02em",
-                          color: "#EDEDEF",
+                          color: "var(--text)",
                         }}
                       >
                         {r.title}
@@ -123,7 +123,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                           className="text-[11.5px] leading-relaxed tabular-nums sm:text-right"
                           style={{
                             fontFamily: "var(--font-jetbrains-mono), monospace",
-                            color: "#8A8A93",
+                            color: "var(--dim)",
                           }}
                         >
                           {r.meta}
@@ -135,7 +135,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                         className="text-[14.5px] leading-[1.7] mt-[7px]"
                         style={
                           {
-                            color: "#8A8A93",
+                            color: "var(--dim)",
                             textWrap: "pretty",
                           } as React.CSSProperties
                         }
@@ -145,10 +145,10 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                     )}
                     {r.points && r.points.length > 0 && (
                       <ul
-                        className="mt-[10px] list-disc pl-[18px] text-[14.5px] leading-[1.7] space-y-1.5 marker:text-[#6E6E78]"
+                        className="mt-[10px] list-disc pl-[18px] text-[14.5px] leading-[1.7] space-y-1.5 marker:text-[var(--subtle)]"
                         style={
                           {
-                            color: "#8A8A93",
+                            color: "var(--dim)",
                             textWrap: "pretty",
                           } as React.CSSProperties
                         }

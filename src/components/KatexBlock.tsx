@@ -61,8 +61,8 @@ export function KatexBlock({
 
   return (
     <div className="prose-code-block">
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2">
-        <span className="font-mono text-[11px] tracking-[0.06em] text-[#6E6E78]">
+      <div className="flex items-center justify-between border-b border-border bg-[var(--hover-bg-subtle)] px-4 py-2">
+        <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--subtle)]">
           {language}
         </span>
         <div className="flex items-center gap-1">
@@ -71,7 +71,7 @@ export function KatexBlock({
               type="button"
               onClick={() => setShowCode((s) => !s)}
               aria-label={showCode ? 'Show equation' : 'Show source'}
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
             >
               {showCode ? (
                 <>
@@ -90,7 +90,7 @@ export function KatexBlock({
             type="button"
             onClick={handleCopy}
             aria-label="Copy KaTeX source"
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
           >
             {copied ? (
               <>
@@ -108,12 +108,12 @@ export function KatexBlock({
       </div>
 
       {rendered.empty ? (
-        <div className="p-6 text-center font-mono text-[12px] text-[#6E6E78]">
+        <div className="p-6 text-center font-mono text-[12px] text-[var(--subtle)]">
           Empty KaTeX block
         </div>
       ) : rendered.error ? (
         <div className="space-y-2 p-4">
-          <div className="rounded-md border border-[#FF6B6B]/30 bg-[#FF6B6B]/10 px-3 py-2 font-mono text-[11.5px] text-[#FF9E9E]">
+          <div className="rounded-md border border-[var(--accent-coral)]/30 bg-[var(--accent-coral)]/10 px-3 py-2 font-mono text-[11.5px] text-[var(--accent-coral)]">
             KaTeX error: {rendered.error}
           </div>
           <pre className="!p-0">

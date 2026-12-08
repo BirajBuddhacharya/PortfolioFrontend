@@ -27,7 +27,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
       ref={sectionRef}
       className="relative overflow-hidden"
       style={{
-        background: "#09090B",
+        background: "var(--bg)",
         minHeight: "92vh",
         display: "flex",
         alignItems: "flex-end",
@@ -46,11 +46,10 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
           playsInline
           preload="metadata"
           poster="/hero-poster.webp"
-          className="h-full w-full object-cover object-[56%_22%] md:object-[68%_18%]"
+          className="hero-video-el h-full w-full object-cover object-[56%_22%] md:object-[68%_18%]"
           style={{
             transform: "translate(4%, -6%) scale(1.1)",
             transformOrigin: "top right",
-            filter: "saturate(1.15) contrast(1.05) brightness(1.08)",
           }}
         >
           <source src="/hero.mp4" type="video/mp4" />
@@ -64,7 +63,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
         className="absolute inset-y-0 left-0 hidden md:block md:w-[64%] lg:w-[56%]"
         style={{
           background:
-            "linear-gradient(to right, #09090B 0%, rgba(9,9,11,0.82) 38%, rgba(9,9,11,0.34) 72%, transparent 100%)",
+            "linear-gradient(to right, var(--hero-scrim-solid) 0%, var(--hero-scrim-82) 38%, var(--hero-scrim-34) 72%, transparent 100%)",
         }}
       />
       {/* Bottom scrim behind text/buttons — keeps upper flower bright on mobile */}
@@ -73,7 +72,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
         className="absolute inset-x-0 bottom-0 h-[46%] md:h-[44%] lg:h-[38%]"
         style={{
           background:
-            "linear-gradient(to top, #09090B 0%, rgba(9,9,11,0.86) 44%, rgba(9,9,11,0.28) 76%, transparent 100%)",
+            "linear-gradient(to top, var(--hero-scrim-solid) 0%, var(--hero-scrim-86) 44%, var(--hero-scrim-28) 76%, transparent 100%)",
         }}
       />
       <div
@@ -81,7 +80,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
         className="absolute inset-x-0 top-0 h-[110px] md:h-[140px]"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(9,9,11,0.6), transparent)",
+            "linear-gradient(to bottom, var(--hero-scrim-60), transparent)",
         }}
       />
 
@@ -97,20 +96,20 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             lineHeight: 0.94,
             letterSpacing: "-0.045em",
             fontWeight: 600,
-            color: "#EDEDEF",
+            color: "var(--text)",
             margin: "0 0 28px",
           }}
         >
           Biraj{" "}
           <br />
-          Buddhacharya<span style={{ color: "#FF6B6B" }}>.</span>
+          Buddhacharya<span style={{ color: "var(--accent-coral)" }}>.</span>
         </motion.h1>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-          className="grid gap-[44px] items-end border-t border-white/[0.08] pt-[30px]"
+          className="grid gap-[44px] items-end border-t border-border pt-[30px]"
           style={{
             gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
           }}
@@ -118,7 +117,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
           <p
             className="m-0 text-[17px] leading-[1.65] max-w-[48ch]"
             style={
-              { color: "#B4B4BC", textWrap: "pretty" } as React.CSSProperties
+              { color: "var(--text-muted)", textWrap: "pretty" } as React.CSSProperties
             }
           >
             {heroDescription ||
@@ -128,7 +127,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
           <div className="flex gap-3 flex-wrap">
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 px-6 py-[14px] rounded-[12px] text-[13px] font-semibold bg-[#FF6B6B] hover:bg-[#FF867F] text-[#12080A] transition-colors duration-200"
+              className="inline-flex items-center gap-1.5 px-6 py-[14px] rounded-[12px] text-[13px] font-semibold bg-[var(--accent-coral)] hover:bg-[var(--accent-coral-hover)] text-[var(--accent-coral-fg)] transition-colors duration-200"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
               }}
@@ -138,7 +137,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             </Link>
             <Link
               href="/resume"
-              className="px-6 py-[14px] rounded-[12px] text-[13px] font-medium border border-white/[0.14] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+              className="px-6 py-[14px] rounded-[12px] text-[13px] font-medium border border-[var(--border-strong)] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-colors duration-200"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
               }}

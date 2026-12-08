@@ -49,7 +49,7 @@ export function ProjectsView({
 
   return (
     <div
-      style={{ background: "#09090B", color: "#EDEDEF", minHeight: "100vh" }}
+      style={{ background: "var(--bg)", color: "var(--text)", minHeight: "100vh" }}
     >
       <main className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-7 pt-[120px] sm:pt-[160px]">
         {/* Header */}
@@ -62,7 +62,7 @@ export function ProjectsView({
             className="text-[12px] uppercase tracking-[0.14em] mb-4"
             style={{
               fontFamily: "var(--font-jetbrains-mono), monospace",
-              color: "#FF6B6B",
+              color: "var(--accent-coral)",
             }}
           >
             projects
@@ -75,11 +75,11 @@ export function ProjectsView({
               lineHeight: 1,
               letterSpacing: "-0.04em",
               fontWeight: 600,
-              color: "#EDEDEF",
+              color: "var(--text)",
               margin: "0 0 20px",
             }}
           >
-            Work, in detail<span style={{ color: "#FF6B6B" }}>.</span>
+            Work, in detail<span style={{ color: "var(--accent-coral)" }}>.</span>
           </h1>
         </motion.div>
 
@@ -97,7 +97,7 @@ export function ProjectsView({
                 width="24"
                 height="24"
                 rx="4"
-                stroke="rgba(255,255,255,0.08)"
+                stroke="var(--border-color)"
                 strokeWidth="1.5"
               />
               <rect
@@ -106,7 +106,7 @@ export function ProjectsView({
                 width="20"
                 height="36"
                 rx="4"
-                stroke="rgba(255,255,255,0.08)"
+                stroke="var(--border-color)"
                 strokeWidth="1.5"
               />
               <rect
@@ -115,20 +115,20 @@ export function ProjectsView({
                 width="16"
                 height="16"
                 rx="3"
-                stroke="rgba(255,255,255,0.06)"
+                stroke="var(--border-color)"
                 strokeWidth="1.5"
               />
               <circle
                 cx="44"
                 cy="44"
                 r="10"
-                fill="#0C0C0F"
+                fill="var(--surface)"
                 stroke="rgba(255,107,107,0.3)"
                 strokeWidth="1.5"
               />
               <path
                 d="M41 44h6M44 41v6"
-                stroke="#FF6B6B"
+                stroke="var(--accent-coral)"
                 strokeWidth="1.5"
                 strokeLinecap="round"
               />
@@ -138,7 +138,7 @@ export function ProjectsView({
                 className="text-[15px] font-medium mb-2"
                 style={{
                   fontFamily: "var(--font-space-grotesk), sans-serif",
-                  color: "#EDEDEF",
+                  color: "var(--text)",
                 }}
               >
                 No projects yet
@@ -147,7 +147,7 @@ export function ProjectsView({
                 className="text-[13px]"
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "#6E6E78",
+                  color: "var(--subtle)",
                 }}
               >
                 New projects will appear here.
@@ -191,8 +191,8 @@ export function ProjectsView({
                         : "transparent",
                       borderColor: isActive
                         ? "rgba(255,107,107,0.5)"
-                        : "rgba(255,255,255,0.10)",
-                      color: isActive ? "#FF6B6B" : "#6E6E78",
+                        : "var(--border-color)",
+                      color: isActive ? "var(--accent-coral)" : "var(--subtle)",
                       transform: isActive ? "scale(1.02)" : "scale(1)",
                       opacity: isFetching && f.id === activeTagId ? 0.6 : 1,
                     }}
@@ -226,7 +226,7 @@ export function ProjectsView({
               className="text-[13px]"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "#6E6E78",
+                color: "var(--subtle)",
               }}
             >
               no projects with this tag yet

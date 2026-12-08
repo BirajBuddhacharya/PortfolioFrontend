@@ -63,56 +63,56 @@ export interface InboxMsg {
 }
 
 // ─── design tokens ────────────────────────────────────────────────────────────
-export const BG = "#09090B";
-export const SURFACE = "#0C0C0F";
-export const BORDER = "rgba(255,255,255,0.07)";
-export const ACCENT = "#FF6B6B";
-export const MUTED = "#6E6E78";
-export const TEXT = "#EDEDEF";
-export const TEXT2 = "#A1A1AA";
+export const BG = "var(--bg)";
+export const SURFACE = "var(--surface)";
+export const BORDER = "var(--border-color)";
+export const ACCENT = "var(--accent-coral)";
+export const MUTED = "var(--subtle)";
+export const TEXT = "var(--text)";
+export const TEXT2 = "var(--text-muted)";
 
 export const mono = "var(--font-jetbrains-mono), monospace";
 export const heading = "var(--font-space-grotesk), sans-serif";
 export const body = "var(--font-sora), system-ui, sans-serif";
 
-/** Bordered dark form field — the default look for the admin edit forms. */
+/** Bordered form field — the default look for the admin edit forms. */
 export const formField =
-  "rounded-[10px] border-border bg-[#131317] text-[13.5px] shadow-none " +
-  "placeholder:text-[#3F3F46] focus-visible:border-[#FF6B6B]/55 focus-visible:ring-0";
+  "rounded-[10px] border-border bg-[var(--surface2)] text-[13.5px] shadow-none " +
+  "placeholder:text-[var(--faint)] focus-visible:border-[var(--accent-coral)]/55 focus-visible:ring-0";
 
 /** Small accent-outlined "+ add" action used across the resume/about editors. */
 export const addButton =
-  "h-auto rounded-[8px] border-[#FF6B6B]/[0.27] bg-[#FF6B6B]/10 px-3 py-[5px] " +
-  "font-mono text-[11px] font-normal text-[#FF6B6B] hover:bg-[#FF6B6B]/20 hover:text-[#FF6B6B]";
+  "h-auto rounded-[8px] border-[var(--accent-coral)]/[0.27] bg-[var(--accent-coral)]/10 px-3 py-[5px] " +
+  "font-mono text-[11px] font-normal text-[var(--accent-coral)] hover:bg-[var(--accent-coral)]/20 hover:text-[var(--accent-coral)]";
 
 /** Primary accent save button shared by the About / resume / settings tabs. */
 export const saveButton =
-  "h-auto self-start rounded-[12px] px-6 py-[10px] font-mono text-[13px] font-medium text-[#111]";
+  "h-auto self-start rounded-[12px] px-6 py-[10px] font-mono text-[13px] font-medium text-[var(--accent-coral-fg)]";
 
 /** Dashboard panel: Card stripped of its default airy padding to keep density. */
 export const dashCard =
-  "flex h-full flex-col gap-0 rounded-[16px] border-border bg-[#111115] p-5 shadow-none";
+  "flex h-full flex-col gap-0 rounded-[16px] border-border bg-[var(--card-surface)] p-5 shadow-none";
 
 /** Editor/resume sub-panel card. */
 export const panelCard =
-  "flex flex-col gap-3 rounded-[14px] border-border bg-[#111115] p-4 shadow-none";
+  "flex flex-col gap-3 rounded-[14px] border-border bg-[var(--card-surface)] p-4 shadow-none";
 
 /** Accent-outlined "+ New …" button above the project/post tables. */
 export const newButton =
-  "h-auto rounded-[10px] border-[#FF6B6B]/[0.27] bg-[#FF6B6B]/10 px-4 py-2 " +
-  "font-mono text-[12px] font-normal text-[#FF6B6B] hover:bg-[#FF6B6B]/20 hover:text-[#FF6B6B]";
+  "h-auto rounded-[10px] border-[var(--accent-coral)]/[0.27] bg-[var(--accent-coral)]/10 px-4 py-2 " +
+  "font-mono text-[12px] font-normal text-[var(--accent-coral)] hover:bg-[var(--accent-coral)]/20 hover:text-[var(--accent-coral)]";
 
 /** Table header cell. */
 export const tableHead =
-  "h-auto px-5 py-3 font-mono text-[10.5px] font-normal uppercase tracking-[0.12em] text-[#6E6E78]";
+  "h-auto px-5 py-3 font-mono text-[10.5px] font-normal uppercase tracking-[0.12em] text-[var(--subtle)]";
 
 /** Small in-row action button. */
 export const rowButton =
-  "h-auto rounded-[8px] border-border bg-transparent px-3 py-1 font-mono text-[11px] font-normal text-[#A1A1AA] hover:text-[#EDEDEF]";
+  "h-auto rounded-[8px] border-border bg-transparent px-3 py-1 font-mono text-[11px] font-normal text-[var(--text-muted)] hover:text-[var(--text)]";
 
 /** Field label inside the resume/skills entry cards. */
 export const resumeLabel =
-  "mb-1 block font-mono text-[10.5px] font-normal text-[#6E6E78]";
+  "mb-1 block font-mono text-[10.5px] font-normal text-[var(--subtle)]";
 
 /** Destructive twin of {@link rowButton}. */
 export const rowDangerButton =

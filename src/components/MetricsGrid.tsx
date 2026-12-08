@@ -99,14 +99,14 @@ export function MetricsGrid({ code }: { code: string }) {
 
   if (items.length === 0) {
     return (
-      <div className="my-6 rounded-[18px] border border-white/[0.08] bg-[#0C0C0F] px-6 py-5 font-mono text-[12px] text-[#8A8A93]">
-        Metrics block: add one card per line as <span className="text-[#EDEDEF]">Value | Label</span>
+      <div className="my-6 rounded-[18px] border border-border bg-[var(--surface)] px-6 py-5 font-mono text-[12px] text-[var(--dim)]">
+        Metrics block: add one card per line as <span className="text-[var(--text)]">Value | Label</span>
       </div>
     );
   }
 
   return (
-    <div className="my-6 overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0C0C0F]">
+    <div className="my-6 overflow-hidden rounded-[18px] border border-border bg-[var(--surface)]">
       <div
         className="-mb-[1px] -mr-[1px] grid"
         style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}
@@ -114,14 +114,14 @@ export function MetricsGrid({ code }: { code: string }) {
         {items.map((m, i) => (
           <div
             key={`${m.value}-${m.label}-${i}`}
-            className="border-b border-r border-white/[0.08] bg-[#0C0C0F] p-[26px]"
+            className="border-b border-r border-border bg-[var(--surface)] p-[26px]"
           >
             <div
               className="text-[32px] font-semibold leading-tight"
               style={{
                 fontFamily: 'var(--font-space-grotesk), sans-serif',
                 letterSpacing: '-0.03em',
-                color: '#FF6B6B',
+                color: 'var(--accent-coral)',
               }}
             >
               {m.value}
@@ -131,7 +131,7 @@ export function MetricsGrid({ code }: { code: string }) {
                 className="mt-2 text-[11px] uppercase tracking-[0.06em]"
                 style={{
                   fontFamily: 'var(--font-jetbrains-mono), monospace',
-                  color: '#8A8A93',
+                  color: 'var(--dim)',
                 }}
               >
                 {m.label}

@@ -8,12 +8,12 @@ import { ArrowLeft, Lock } from "lucide-react";
 import { useAdminLogin } from "../../../services/authService";
 import { setTokens } from "../../../lib/authToken";
 
-const BG = "#09090B";
-const CARD = "#111115";
-const BORDER = "rgba(255,255,255,0.07)";
-const ACCENT = "#FF6B6B";
-const MUTED = "#6E6E78";
-const TEXT = "#EDEDEF";
+const BG = "var(--bg)";
+const CARD = "var(--card-surface)";
+const BORDER = "var(--border-color)";
+const ACCENT = "var(--accent-coral)";
+const MUTED = "var(--subtle)";
+const TEXT = "var(--text)";
 
 const mono = "var(--font-jetbrains-mono), monospace";
 const heading = "var(--font-space-grotesk), sans-serif";
@@ -53,7 +53,7 @@ export default function AdminLoginPage() {
   };
 
   const inputStyle: React.CSSProperties = {
-    background: "#131317",
+    background: "var(--surface2)",
     border: `1px solid ${BORDER}`,
     borderRadius: 10,
     padding: "12px 15px",

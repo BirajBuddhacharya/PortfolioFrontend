@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/components/ui/button";
 import { Badge } from "@/components/components/ui/badge";
 import { cn } from "@/components/lib/utils";
+import { ThemeToggle } from "../../../components/ThemeToggle";
 import { useAdminInbox, useAdminAbout } from "../../../services/adminService";
 import { useAdminLogout } from "../../../services/authService";
 import {
@@ -122,11 +123,12 @@ export default function AdminLayout({
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <ThemeToggle variant="admin" />
             <Button
               asChild
               variant="outline"
               size="sm"
-              className="h-auto rounded-[10px] border-border bg-transparent px-4 py-[7px] font-mono text-[12px] font-normal text-[#A1A1AA] hover:text-[#EDEDEF]"
+              className="h-auto rounded-[10px] border-border bg-transparent px-4 py-[7px] font-mono text-[12px] font-normal text-[var(--text-muted)] hover:text-[var(--text)]"
             >
               <Link href="/" className="inline-flex items-center gap-1.5">
                 <span>View site</span>

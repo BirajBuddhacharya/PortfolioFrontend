@@ -77,12 +77,12 @@ export function Toc({ content, className = '' }: { content: string; className?: 
       <div className={inContainer ? 'sticky top-12' : 'sticky top-[120px]'}>
         <p
           className="mb-4 text-[11px] font-bold uppercase tracking-[0.12em]"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
+          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
         >
           On this page
         </p>
         <nav>
-          <ol className="flex flex-col border-l" style={{ borderColor: 'rgba(255,255,255,0.09)' }}>
+          <ol className="flex flex-col border-l" style={{ borderColor: 'var(--border-color)' }}>
             {headings.map((h) => {
               const active = h.slug === activeSlug;
               return (
@@ -103,18 +103,18 @@ export function Toc({ content, className = '' }: { content: string; className?: 
                     style={{
                       fontFamily: 'var(--font-jetbrains-mono), monospace',
                       paddingLeft: 12 + (h.level - minLevel) * 12,
-                      borderColor: active ? '#FF6B6B' : 'transparent',
-                      color: active ? '#EDEDEF' : '#8A8A93',
+                      borderColor: active ? 'var(--accent-coral)' : 'transparent',
+                      color: active ? 'var(--text)' : 'var(--dim)',
                     }}
                     onMouseEnter={(e) => {
                       const el = e.currentTarget;
-                      el.style.color = '#EDEDEF';
-                      el.style.borderColor = '#FF6B6B';
+                      el.style.color = 'var(--text)';
+                      el.style.borderColor = 'var(--accent-coral)';
                     }}
                     onMouseLeave={(e) => {
                       const el = e.currentTarget;
-                      el.style.color = active ? '#EDEDEF' : '#8A8A93';
-                      el.style.borderColor = active ? '#FF6B6B' : 'transparent';
+                      el.style.color = active ? 'var(--text)' : 'var(--dim)';
+                      el.style.borderColor = active ? 'var(--accent-coral)' : 'transparent';
                     }}
                   >
                     {h.text}

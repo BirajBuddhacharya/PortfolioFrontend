@@ -13,7 +13,7 @@ const heading = 'var(--font-space-grotesk), sans-serif';
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[12px] uppercase tracking-[0.1em] mb-4" style={{ fontFamily: mono, color: '#FF6B6B' }}>
+    <div className="text-[12px] uppercase tracking-[0.1em] mb-4" style={{ fontFamily: mono, color: 'var(--accent-coral)' }}>
       {children}
     </div>
   );
@@ -26,7 +26,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
     .filter((m): m is string => !!m);
 
   return (
-    <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh', overflowX: 'clip' }}>
+    <div style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh', overflowX: 'clip' }}>
       <main className="relative z-10 max-w-[1220px] mx-auto px-7 pt-[150px]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -39,7 +39,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
           <div className="flex items-center justify-between gap-4">
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--dim)] hover:text-[var(--accent-coral)] transition-colors duration-200"
               style={{ fontFamily: mono }}
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -50,7 +50,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
               <Link
                 href={editHref}
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[12px] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--hover-bg-subtle)] text-[12px] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-colors duration-200"
                 style={{ fontFamily: mono }}
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
               lineHeight: 1.02,
               letterSpacing: '-0.04em',
               fontWeight: 600,
-              color: '#EDEDEF',
+              color: 'var(--text)',
             }}
           >
             {project.title}
@@ -80,7 +80,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
                 <span
                   key={m}
                   className="text-[11px] uppercase tracking-[0.1em] px-[10px] py-[5px] rounded-[8px] border"
-                  style={{ fontFamily: mono, color: '#8A8A93', borderColor: 'rgba(255,255,255,0.09)' }}
+                  style={{ fontFamily: mono, color: 'var(--dim)', borderColor: 'var(--border-color)' }}
                 >
                   {m}
                 </span>
@@ -91,7 +91,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
           {project.summary && (
             <p
               className="text-[18px] leading-[1.7] mb-[26px] max-w-[60ch]"
-              style={{ color: '#A1A1AA', textWrap: 'pretty' } as React.CSSProperties}
+              style={{ color: 'var(--text-muted)', textWrap: 'pretty' } as React.CSSProperties}
             >
               {project.summary}
             </p>
@@ -104,7 +104,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold bg-[#FF6B6B] hover:bg-[#FF867F] text-[#12080A] transition-colors duration-200"
+                  className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold bg-[var(--accent-coral)] hover:bg-[var(--accent-coral-hover)] text-[var(--accent-coral-fg)] transition-colors duration-200"
                   style={{ fontFamily: mono }}
                 >
                   <span>Live site</span>
@@ -116,7 +116,7 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
                   href={project.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] border border-white/[0.14] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+                  className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] border border-[var(--border-strong)] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-colors duration-200"
                   style={{ fontFamily: mono }}
                 >
                   <span>GitHub</span>
@@ -128,8 +128,8 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
 
           {project.coverImage && (
             <div
-              className="overflow-hidden rounded-[18px] border border-white/[0.08] mb-[48px]"
-              style={{ background: '#0C0C0F' }}
+              className="overflow-hidden rounded-[18px] border border-border mb-[48px]"
+              style={{ background: 'var(--surface)' }}
             >
               <img
                 src={project.coverImage}
@@ -154,8 +154,8 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
                 {project.tags.map((t) => (
                   <span
                     key={t.id}
-                    className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-white/[0.08]"
-                    style={{ fontFamily: mono, color: '#C7C7CE', background: 'rgba(255,255,255,0.05)' }}
+                    className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-border"
+                    style={{ fontFamily: mono, color: 'var(--text-secondary)', background: 'var(--hover-bg-subtle)' }}
                   >
                     {t.name}
                   </span>
@@ -171,10 +171,10 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
                 {project.gallery.map((g, i) => (
                   <div
                     key={i}
-                    className="overflow-hidden rounded-[14px] border border-white/[0.08] transition-colors duration-200"
-                    style={{ aspectRatio: '16/10', background: 'linear-gradient(135deg,#141418,#0C0C0F)' }}
+                    className="overflow-hidden rounded-[14px] border border-border transition-colors duration-200"
+                    style={{ aspectRatio: '16/10', background: 'linear-gradient(135deg, var(--surface2), var(--surface))' }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,107,107,0.4)'; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-color)'; }}
                   >
                     <img src={g} alt={`${project.title} screenshot ${i + 1}`} className="w-full h-full object-cover" />
                   </div>

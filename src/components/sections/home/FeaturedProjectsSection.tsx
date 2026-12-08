@@ -28,7 +28,7 @@ export function FeaturedProjectsSection({
               className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "#FF6B6B",
+                color: "var(--accent-coral)",
               }}
             >
               01 / selected work
@@ -40,7 +40,7 @@ export function FeaturedProjectsSection({
                 fontSize: "clamp(30px, 4.4vw, 46px)",
                 letterSpacing: "-0.035em",
                 fontWeight: 600,
-                color: "#EDEDEF",
+                color: "var(--text)",
               }}
             >
               Things I&apos;ve shipped
@@ -51,7 +51,7 @@ export function FeaturedProjectsSection({
             className="inline-flex items-center gap-1.5 text-[13px] border-b border-[rgba(255,107,107,0.4)] pb-[3px] transition-colors duration-200"
             style={{
               fontFamily: "var(--font-jetbrains-mono), monospace",
-              color: "#FF6B6B",
+              color: "var(--accent-coral)",
             }}
           >
             <span>all {total} projects</span>

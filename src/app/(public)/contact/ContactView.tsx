@@ -22,7 +22,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
       id={id}
       role="alert"
       className="text-[11.5px] leading-[1.5]"
-      style={{ color: "#FF867F", margin: "2px 0 0" }}
+      style={{ color: "var(--accent-coral)", margin: "2px 0 0" }}
     >
       {message}
     </p>
@@ -137,11 +137,11 @@ export function ContactView({ links }: { links: ContactLink[] }) {
   };
 
   const inputStyle: React.CSSProperties = {
-    background: "#131317",
-    border: "1px solid rgba(255,255,255,0.1)",
+    background: "var(--surface2)",
+    border: "1px solid var(--border-color)",
     borderRadius: 10,
     padding: "13px 15px",
-    color: "#EDEDEF",
+    color: "var(--text)",
     fontFamily: "var(--font-sora), system-ui, sans-serif",
     fontSize: 15,
     outline: "none",
@@ -154,7 +154,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
   };
 
   const focus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    e.target.style.borderColor = "#FF6B6B";
+    e.target.style.borderColor = "var(--accent-coral)";
   };
 
   const blur = (
@@ -163,14 +163,14 @@ export function ContactView({ links }: { links: ContactLink[] }) {
   ) => {
     e.target.style.borderColor = invalid
       ? "rgba(255,107,107,0.65)"
-      : "rgba(255,255,255,0.1)";
+      : "var(--border-color)";
   };
 
   return (
     <div
       style={{
-        background: "#09090B",
-        color: "#EDEDEF",
+        background: "var(--bg)",
+        color: "var(--text)",
         minHeight: "100vh",
         overflowX: "hidden",
       }}
@@ -185,7 +185,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
             className="text-[12px] uppercase tracking-[0.14em] mb-4"
             style={{
               fontFamily: "var(--font-jetbrains-mono), monospace",
-              color: "#FF6B6B",
+              color: "var(--accent-coral)",
             }}
           >
             contact
@@ -198,11 +198,11 @@ export function ContactView({ links }: { links: ContactLink[] }) {
               lineHeight: 1,
               letterSpacing: "-0.04em",
               fontWeight: 600,
-              color: "#EDEDEF",
+              color: "var(--text)",
               margin: "0 0 44px",
             }}
           >
-            Let&apos;s connect<span style={{ color: "#FF6B6B" }}>.</span>
+            Let&apos;s connect<span style={{ color: "var(--accent-coral)" }}>.</span>
           </h1>
         </motion.div>
 
@@ -224,17 +224,17 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                 href={c.href}
                 target={c.href.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-4 p-[20px] px-[22px] border border-white/[0.09] rounded-[14px] transition-all duration-200"
-                style={{ background: "#0C0C0F", color: "inherit" }}
+                className="flex items-center justify-between gap-4 p-[20px] px-[22px] border border-border rounded-[14px] transition-all duration-200"
+                style={{ background: "var(--surface)", color: "inherit" }}
                 onMouseEnter={(e) => {
                   const el = e.currentTarget as HTMLElement;
                   el.style.borderColor = "rgba(255,107,107,0.45)";
-                  el.style.background = "#111116";
+                  el.style.background = "var(--surface2)";
                 }}
                 onMouseLeave={(e) => {
                   const el = e.currentTarget as HTMLElement;
-                  el.style.borderColor = "rgba(255,255,255,0.09)";
-                  el.style.background = "#0C0C0F";
+                  el.style.borderColor = "var(--border-color)";
+                  el.style.background = "var(--surface)";
                 }}
               >
                 <div>
@@ -242,16 +242,16 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                     className="text-[11px] uppercase tracking-[0.1em] mb-[7px]"
                     style={{
                       fontFamily: "var(--font-jetbrains-mono), monospace",
-                      color: "#6E6E78",
+                      color: "var(--subtle)",
                     }}
                   >
                     {c.label}
                   </div>
-                  <div className="text-[15.5px]" style={{ color: "#EDEDEF" }}>
+                  <div className="text-[15.5px]" style={{ color: "var(--text)" }}>
                     {c.value}
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: "#FF6B6B" }} aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: "var(--accent-coral)" }} aria-hidden="true" />
               </a>
             ))}
           </motion.div>
@@ -263,8 +263,8 @@ export function ContactView({ links }: { links: ContactLink[] }) {
             onSubmit={handleSubmit}
             noValidate
             aria-busy={isPending}
-            className="flex flex-col gap-[18px] border border-white/[0.09] rounded-[18px] p-[30px]"
-            style={{ background: "#0C0C0F" }}
+            className="flex flex-col gap-[18px] border border-border rounded-[18px] p-[30px]"
+            style={{ background: "var(--surface)" }}
           >
             <div className="flex flex-col gap-2">
               <label
@@ -408,7 +408,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                 role={formError ? "alert" : "status"}
                 aria-live="polite"
                 className="text-[12.5px] leading-[1.55] m-0"
-                style={{ color: formError ? "#FF867F" : "#8FE3A8" }}
+                style={{ color: formError ? "var(--accent-coral)" : "#10B981" }}
               >
                 {formError || statusMessage}
               </p>
@@ -419,16 +419,16 @@ export function ContactView({ links }: { links: ContactLink[] }) {
               disabled={isPending}
               className="mt-1 py-[14px] border-none rounded-[11px] text-[13px] font-semibold cursor-pointer transition-colors duration-200 disabled:opacity-60"
               style={{
-                background: "#FF6B6B",
-                color: "#12080A",
+                background: "var(--accent-coral)",
+                color: "var(--accent-coral-fg)",
                 fontFamily: "var(--font-jetbrains-mono), monospace",
               }}
               onMouseEnter={(e) => {
                 if (!isPending)
-                  (e.target as HTMLElement).style.background = "#FF867F";
+                  (e.target as HTMLElement).style.background = "var(--accent-coral-hover)";
               }}
               onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.background = "#FF6B6B";
+                (e.target as HTMLElement).style.background = "var(--accent-coral)";
               }}
             >
               {isPending ? "Sending…" : "Send message"}

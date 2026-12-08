@@ -32,12 +32,12 @@ export function AboutView({
   facts: Fact[];
 }) {
   return (
-    <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh' }}>
       <main className="relative z-10 max-w-[1180px] mx-auto px-7 pt-[160px]">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div
             className="text-[12px] uppercase tracking-[0.14em] mb-4"
-            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
+            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
           >
             about
           </div>
@@ -49,11 +49,11 @@ export function AboutView({
               lineHeight: 1,
               letterSpacing: '-0.04em',
               fontWeight: 600,
-              color: '#EDEDEF',
+              color: 'var(--text)',
               margin: '0 0 46px',
             }}
           >
-            {headline}<span style={{ color: '#FF6B6B' }}>.</span>
+            {headline}<span style={{ color: 'var(--accent-coral)' }}>.</span>
           </h1>
         </motion.div>
 
@@ -63,7 +63,7 @@ export function AboutView({
               <p
                 key={i}
                 className="text-[17px] leading-[1.75] mb-5"
-                style={{ color: '#A1A1AA', textWrap: 'pretty' } as React.CSSProperties}
+                style={{ color: 'var(--text-muted)', textWrap: 'pretty' } as React.CSSProperties}
               >
                 {p}
               </p>
@@ -74,7 +74,7 @@ export function AboutView({
             {...reveal}
             transition={{ ...reveal.transition, delay: 0.15 }}
             className="relative"
-            style={{ aspectRatio: '4/5', borderRadius: 20, border: '1px solid rgba(255,255,255,0.1)', background: 'linear-gradient(135deg,#141418,#0C0C0F)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+            style={{ aspectRatio: '4/5', borderRadius: 20, border: '1px solid var(--border-color)', background: 'linear-gradient(135deg, var(--surface2), var(--surface))', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -94,7 +94,7 @@ export function AboutView({
                 fontSize: 30,
                 letterSpacing: '-0.03em',
                 fontWeight: 600,
-                color: '#EDEDEF',
+                color: 'var(--text)',
                 margin: '0 0 26px',
               }}
             >
@@ -104,22 +104,22 @@ export function AboutView({
               {education.map((e, i) => (
                 <div
                   key={i}
-                  className="p-6 rounded-[16px] border border-white/[0.08]"
-                  style={{ background: '#0C0C0F' }}
+                  className="p-6 rounded-[16px] border border-border"
+                  style={{ background: 'var(--surface)' }}
                 >
                   <div
                     className="text-[11.5px] mb-3"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
+                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
                   >
                     {e.period}
                   </div>
                   <div
                     className="text-[18px] font-semibold mb-[6px]"
-                    style={{ fontFamily: 'var(--font-space-grotesk), sans-serif', letterSpacing: '-0.02em', color: '#EDEDEF' }}
+                    style={{ fontFamily: 'var(--font-space-grotesk), sans-serif', letterSpacing: '-0.02em', color: 'var(--text)' }}
                   >
                     {e.title}
                   </div>
-                  <div className="text-[14px] leading-[1.6]" style={{ color: '#8A8A93' }}>
+                  <div className="text-[14px] leading-[1.6]" style={{ color: 'var(--dim)' }}>
                     {e.place}
                   </div>
                 </div>
@@ -137,28 +137,28 @@ export function AboutView({
                 fontSize: 30,
                 letterSpacing: '-0.03em',
                 fontWeight: 600,
-                color: '#EDEDEF',
+                color: 'var(--text)',
                 margin: '0 0 26px',
               }}
             >
               Beyond the keyboard
             </h2>
             <div
-              className="grid gap-[1px] border border-white/[0.08] rounded-[18px] overflow-hidden"
+              className="grid gap-[1px] border border-border rounded-[18px] overflow-hidden"
               style={{
                 gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                background: 'rgba(255,255,255,0.08)',
+                background: 'var(--border-color)',
               }}
             >
               {facts.map((f, i) => (
-                <div key={i} className="p-[26px]" style={{ background: '#0C0C0F' }}>
+                <div key={i} className="p-[26px]" style={{ background: 'var(--surface)' }}>
                   <div
                     className="text-[11px] uppercase tracking-[0.1em] mb-[10px]"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
+                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
                   >
                     {f.k}
                   </div>
-                  <div className="text-[15.5px] leading-[1.55]" style={{ color: '#C7C7CE' }}>
+                  <div className="text-[15.5px] leading-[1.55]" style={{ color: 'var(--text-secondary)' }}>
                     {f.v}
                   </div>
                 </div>

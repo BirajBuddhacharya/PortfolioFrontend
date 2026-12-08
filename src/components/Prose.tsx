@@ -250,15 +250,15 @@ function CodeBlock({
 
   return (
     <div className="prose-code-block" {...sourceAttrs}>
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2">
-        <span className="font-mono text-[11px] tracking-[0.06em] text-[#6E6E78]">
+      <div className="flex items-center justify-between border-b border-border bg-[var(--hover-bg-subtle)] px-4 py-2">
+        <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--subtle)]">
           {language ?? 'text'}
         </span>
         <button
           type="button"
           onClick={handleCopy}
           aria-label="Copy code"
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
         >
           {copied ? (
             <>

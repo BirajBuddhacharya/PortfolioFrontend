@@ -19,7 +19,7 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
       >
         <div
           className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
+          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
         >
           03 / capabilities
         </div>
@@ -30,7 +30,7 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
             fontSize: 'clamp(30px, 4.4vw, 46px)',
             letterSpacing: '-0.035em',
             fontWeight: 600,
-            color: '#EDEDEF',
+            color: 'var(--text)',
             margin: '0 0 38px',
           }}
         >
@@ -45,14 +45,14 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.5, delay: i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
-              className="p-6 rounded-[16px] border border-white/[0.08] transition-colors duration-300"
-              style={{ background: '#0C0C0F' }}
+              className="p-6 rounded-[16px] border transition-colors duration-300"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border-color)' }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,107,107,0.35)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-color)'; }}
             >
               <div
                 className="text-[11.5px] uppercase tracking-[0.1em] mb-4"
-                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
               >
                 {g.name}
               </div>
@@ -61,7 +61,7 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
                   <span
                     key={item}
                     className="text-[12.5px]"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#C7C7CE' }}
+                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--text-secondary)' }}
                   >
                     {item}
                   </span>

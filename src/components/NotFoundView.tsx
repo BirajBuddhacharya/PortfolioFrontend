@@ -7,8 +7,8 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
   return (
     <div
       style={{
-        background: "#09090B",
-        color: "#EDEDEF",
+        background: "var(--bg)",
+        color: "var(--text)",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
@@ -21,7 +21,7 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
             className="text-[15px] font-semibold"
             style={{ fontFamily: heading, letterSpacing: "-0.03em" }}
           >
-            Biraj Buddhacharya<span style={{ color: "#FF6B6B" }}>.</span>
+            Biraj Buddhacharya<span style={{ color: "var(--accent-coral)" }}>.</span>
           </Link>
         </header>
       )}
@@ -41,7 +41,7 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
         </h1>
         <p
           className="mt-[22px] mb-0 max-w-[52ch] text-[16px] leading-[1.7]"
-          style={{ color: "#8A8A93" }}
+          style={{ color: "var(--dim)" }}
         >
           This page doesn&apos;t exist or was moved.
         </p>
@@ -51,8 +51,8 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
             href="/"
             className="px-5 py-[12px] rounded-[10px] text-[12.5px] font-semibold"
             style={{
-              background: "#FF6B6B",
-              color: "#12080A",
+              background: "var(--accent-coral)",
+              color: "var(--accent-coral-fg)",
               fontFamily: mono,
             }}
           >
@@ -60,15 +60,15 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
           </Link>
           <Link
             href="/projects"
-            className="px-5 py-[12px] rounded-[10px] text-[12.5px] border border-white/[0.14]"
-            style={{ color: "#EDEDEF", fontFamily: mono }}
+            className="px-5 py-[12px] rounded-[10px] text-[12.5px] border border-[var(--border-strong)]"
+            style={{ color: "var(--text)", fontFamily: mono }}
           >
             Back to work
           </Link>
           <Link
             href="/contact"
-            className="px-5 py-[12px] rounded-[10px] text-[12.5px] border border-white/[0.14]"
-            style={{ color: "#EDEDEF", fontFamily: mono }}
+            className="px-5 py-[12px] rounded-[10px] text-[12.5px] border border-[var(--border-strong)]"
+            style={{ color: "var(--text)", fontFamily: mono }}
           >
             Contact
           </Link>

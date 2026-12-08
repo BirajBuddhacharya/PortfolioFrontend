@@ -86,7 +86,7 @@ export function PostView({
     }
   };
   return (
-    <div data-pdf-page-shell style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh', overflowX: 'clip' }}>
+    <div data-pdf-page-shell style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh', overflowX: 'clip' }}>
       <main data-pdf-main className="relative z-10 max-w-[1060px] mx-auto px-7 pt-[150px]">
         <motion.div
           data-pdf-grid
@@ -104,7 +104,7 @@ export function PostView({
           <div data-pdf-hide="true" className="flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8A8A93] hover:text-[#FF6B6B] transition-colors duration-200"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--dim)] hover:text-[var(--accent-coral)] transition-colors duration-200"
               style={{ fontFamily: mono }}
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function PostView({
                     onClick={handleCopy}
                     aria-label={copiedMd ? 'Copied' : 'Copy'}
                     title={copiedMd ? 'Copied' : 'Copy'}
-                    className="inline-flex items-center justify-center p-2 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200 cursor-pointer"
+                    className="inline-flex items-center justify-center p-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--hover-bg-subtle)] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-colors duration-200 cursor-pointer"
                   >
                     {copiedMd ? (
                       <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
@@ -132,7 +132,7 @@ export function PostView({
                     type="button"
                     onClick={handleExportPdf}
                     disabled={exportingPdf}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[12px] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--hover-bg-subtle)] text-[12px] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     style={{ fontFamily: mono }}
                   >
                     {exportingPdf ? (
@@ -154,7 +154,7 @@ export function PostView({
                 <Link
                   href={editHref}
                   prefetch={false}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-white/[0.12] bg-white/[0.03] text-[12px] text-[#EDEDEF] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors duration-200"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--hover-bg-subtle)] text-[12px] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-colors duration-200"
                   style={{ fontFamily: mono }}
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function PostView({
             <div
               data-pdf-meta
               className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"
-              style={{ fontFamily: mono, color: '#6E6E78' }}
+              style={{ fontFamily: mono, color: 'var(--subtle)' }}
             >
               <span>{post.date}</span>
               <span>·</span>
@@ -202,7 +202,7 @@ export function PostView({
               lineHeight: 1.08,
               letterSpacing: '-0.035em',
               fontWeight: 600,
-              color: '#EDEDEF',
+              color: 'var(--text)',
               margin: '0 0 28px',
             }}
           >
@@ -212,8 +212,8 @@ export function PostView({
           {post.coverImage && (
             <div
               data-pdf-cover
-              className="h-[300px] rounded-[18px] border border-white/[0.09] flex items-center justify-center mb-[44px] overflow-hidden"
-              style={{ background: 'linear-gradient(135deg,#141418,#0C0C0F)' }}
+              className="h-[300px] rounded-[18px] border border-border flex items-center justify-center mb-[44px] overflow-hidden"
+              style={{ background: 'linear-gradient(135deg, var(--surface2), var(--surface))' }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -234,7 +234,7 @@ export function PostView({
             <div className="mb-[56px]">
               <div
                 className="text-[12px] uppercase tracking-[0.1em] mb-4"
-                style={{ fontFamily: mono, color: '#FF6B6B' }}
+                style={{ fontFamily: mono, color: 'var(--accent-coral)' }}
               >
                 tags
               </div>
@@ -243,8 +243,8 @@ export function PostView({
                   <span
                     key={t.id}
                     data-pdf-tag
-                    className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-white/[0.08]"
-                    style={{ fontFamily: mono, color: '#C7C7CE', background: 'rgba(255,255,255,0.05)' }}
+                    className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-border"
+                    style={{ fontFamily: mono, color: 'var(--text-secondary)', background: 'var(--hover-bg-subtle)' }}
                   >
                     {t.name}
                   </span>
@@ -253,7 +253,7 @@ export function PostView({
             </div>
           )}
 
-          <div data-pdf-hide="true" className="border-t border-white/[0.08] mt-9 pt-8 pb-5 flex items-center gap-4">
+          <div data-pdf-hide="true" className="border-t border-border mt-9 pt-8 pb-5 flex items-center gap-4">
             <div className="w-[46px] h-[46px] rounded-full flex-shrink-0 overflow-hidden">
               {post.author?.avatarImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -265,14 +265,14 @@ export function PostView({
             <div>
               <div
                 className="text-[16px] font-semibold"
-                style={{ fontFamily: 'var(--font-space-grotesk), sans-serif', color: '#EDEDEF' }}
+                style={{ fontFamily: 'var(--font-space-grotesk), sans-serif', color: 'var(--text)' }}
               >
                 {post.author?.name ?? 'Biraj Buddhacharya'}
               </div>
               {(post.author?.bio) && (
                 <div
                   className="text-[12px] mt-1"
-                  style={{ fontFamily: mono, color: '#8A8A93' }}
+                  style={{ fontFamily: mono, color: 'var(--dim)' }}
                 >
                   {post.author.bio}
                 </div>

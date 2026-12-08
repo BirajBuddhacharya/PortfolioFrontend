@@ -49,13 +49,13 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: hidden ? -96 : 0 }}
         transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-        className="pointer-events-auto flex items-center gap-1 px-[7px] py-[4px] rounded-full border border-white/[0.11] max-w-full"
+        className="pointer-events-auto flex items-center gap-1 px-[7px] py-[4px] rounded-full border max-w-full"
         style={{
-          background: "rgba(12,12,15,0.92)",
+          background: "var(--surface-glass)",
+          borderColor: "var(--border-strong)",
           backdropFilter: "blur(20px)",
           WebkitBackdropFilter: "blur(20px)",
-          boxShadow:
-            "0 18px 50px -18px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.06)",
+          boxShadow: "var(--nav-shadow)",
         }}
       >
         <Link
@@ -80,19 +80,19 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
                 className="inline-flex min-h-[40px] items-center px-3 py-[8px] rounded-full text-[13px] transition-colors duration-200"
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: isActive ? "#EDEDEF" : "#8A8A93",
-                  background: isActive ? "rgba(255,255,255,0.06)" : "transparent",
+                  color: isActive ? "var(--text)" : "var(--dim)",
+                  background: isActive ? "var(--hover-bg)" : "transparent",
                   letterSpacing: "-0.01em",
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    (e.target as HTMLElement).style.color = "#EDEDEF";
-                    (e.target as HTMLElement).style.background = "rgba(255,255,255,0.06)";
+                    (e.target as HTMLElement).style.color = "var(--text)";
+                    (e.target as HTMLElement).style.background = "var(--hover-bg)";
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
-                    (e.target as HTMLElement).style.color = "#8A8A93";
+                    (e.target as HTMLElement).style.color = "var(--dim)";
                     (e.target as HTMLElement).style.background = "transparent";
                   }
                 }}
@@ -109,12 +109,12 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
           className="hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] font-semibold transition-colors duration-200 whitespace-nowrap"
           style={{
             fontFamily: "var(--font-jetbrains-mono), monospace",
-            background: "#FF6B6B",
-            color: "#12080A",
+            background: "var(--accent-coral)",
+            color: "var(--accent-coral-fg)",
             letterSpacing: "-0.1px",
           }}
-          onMouseEnter={(e) => { (e.target as HTMLElement).style.background = "#FF867F"; }}
-          onMouseLeave={(e) => { (e.target as HTMLElement).style.background = "#FF6B6B"; }}
+          onMouseEnter={(e) => { (e.target as HTMLElement).style.background = "var(--accent-coral-hover)"; }}
+          onMouseLeave={(e) => { (e.target as HTMLElement).style.background = "var(--accent-coral)"; }}
         >
           {ctaLabel}
         </Link>
@@ -123,7 +123,7 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
         <button
           type="button"
           className="sm:hidden ml-1 w-11 h-11 flex items-center justify-center rounded-full text-[16px] transition-colors duration-200"
-          style={{ color: "#8A8A93", background: "transparent" }}
+          style={{ color: "var(--dim)", background: "transparent" }}
           onClick={() => setMobileOpen((o) => !o)}
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
@@ -144,9 +144,10 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto absolute top-[68px] left-4 right-4 rounded-2xl border border-white/[0.11] p-3 flex flex-col gap-1"
+            className="pointer-events-auto absolute top-[68px] left-4 right-4 rounded-2xl border p-3 flex flex-col gap-1"
             style={{
-              background: "rgba(12,12,15,0.96)",
+              background: "var(--surface-glass-strong)",
+              borderColor: "var(--border-strong)",
               backdropFilter: "blur(20px)",
               WebkitBackdropFilter: "blur(20px)",
             }}
@@ -161,8 +162,8 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
                   className="px-4 py-3 rounded-xl text-[14px] transition-colors duration-200"
                   style={{
                     fontFamily: "var(--font-jetbrains-mono), monospace",
-                    color: isActive ? "#EDEDEF" : "#8A8A93",
-                    background: isActive ? "rgba(255,255,255,0.06)" : "transparent",
+                    color: isActive ? "var(--text)" : "var(--dim)",
+                    background: isActive ? "var(--hover-bg)" : "transparent",
                   }}
                 >
                   {item.label}
@@ -175,8 +176,8 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
               className="mt-1 px-4 py-3 rounded-xl text-[14px] font-semibold text-center"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                background: "#FF6B6B",
-                color: "#12080A",
+                background: "var(--accent-coral)",
+                color: "var(--accent-coral-fg)",
               }}
             >
               {ctaLabel}

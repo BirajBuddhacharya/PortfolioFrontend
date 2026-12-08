@@ -15,8 +15,8 @@ export function ProjectCard({
   return (
     <Link
       href={`/projects/${p.slug}`}
-      className="flex h-full flex-col rounded-[18px] overflow-hidden border border-white/[0.08] transition-all duration-[0.35s]"
-      style={{ background: "#0C0C0F", color: "inherit" }}
+      className="flex h-full flex-col rounded-[18px] overflow-hidden border border-border transition-all duration-[0.35s]"
+      style={{ background: "var(--surface)", color: "inherit" }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLElement;
         el.style.borderColor = `${accent}55`;
@@ -24,15 +24,15 @@ export function ProjectCard({
       }}
       onMouseLeave={(e) => {
         const el = e.currentTarget as HTMLElement;
-        el.style.borderColor = "rgba(255,255,255,0.08)";
+        el.style.borderColor = "var(--border-color)";
         el.style.boxShadow = "none";
       }}
     >
       {/* Uniform 16:10 cover */}
       <div
-        className="relative aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-white/[0.07]"
+        className="relative aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-border"
         style={{
-          background: `linear-gradient(140deg, ${accent}18 0%, #0E0E11 70%)`,
+          background: `linear-gradient(140deg, ${accent}18 0%, var(--surface2) 70%)`,
         }}
       >
         {p.coverImage ? (
@@ -48,7 +48,7 @@ export function ProjectCard({
             className="absolute inset-0 flex flex-col justify-between p-5"
             style={{
               backgroundImage:
-                "radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px)",
+                "radial-gradient(var(--dot-grid) 1px, transparent 1px)",
               backgroundSize: "18px 18px",
             }}
           >
@@ -57,16 +57,16 @@ export function ProjectCard({
               style={{ background: accent }}
             />
             <span
-              className="relative z-10 w-fit rounded-md border border-white/[0.08] bg-[#09090B]/70 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em]"
+              className="relative z-10 w-fit rounded-md border border-border bg-[var(--bg)]/80 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em]"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "#8A8A93",
+                color: "var(--dim)",
               }}
             >
               {p.year || "project"}
             </span>
             <span
-              className="relative z-10 truncate text-[22px] font-semibold tracking-[-0.03em] text-white/[0.16]"
+              className="relative z-10 truncate text-[22px] font-semibold tracking-[-0.03em] text-[var(--text)]/[0.16]"
               style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
             >
               {p.title}
@@ -83,7 +83,7 @@ export function ProjectCard({
             style={{
               fontFamily: "var(--font-space-grotesk), sans-serif",
               letterSpacing: "-0.02em",
-              color: "#EDEDEF",
+              color: "var(--text)",
             }}
           >
             {p.title}
@@ -93,7 +93,7 @@ export function ProjectCard({
         {p.blurb && (
           <p
             className="my-[10px] mb-4 line-clamp-3 text-[14.5px] leading-[1.6]"
-            style={{ color: "#8A8A93" }}
+            style={{ color: "var(--dim)" }}
           >
             {p.blurb}
           </p>
@@ -103,11 +103,11 @@ export function ProjectCard({
             {p.tags.map((t) => (
               <span
                 key={t.id}
-                className="text-[11px] px-[9px] py-1 rounded-[6px] border border-white/[0.07]"
+                className="text-[11px] px-[9px] py-1 rounded-[6px] border border-border"
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "#A1A1AA",
-                  background: "rgba(255,255,255,0.05)",
+                  color: "var(--text-muted)",
+                  background: "var(--hover-bg-subtle)",
                 }}
               >
                 {t.name}

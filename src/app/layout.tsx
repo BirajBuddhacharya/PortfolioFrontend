@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono, Sora } from "next/font/google";
 import { Toaster } from "../../components/components/ui/sonner";
 import { QueryProvider } from "../providers/QueryProvider";
+import { ThemeProvider } from "../providers/ThemeProvider";
 import { getProfile, getContactLinks } from "../lib/serverApi";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
 import "./globals.css";
@@ -78,7 +79,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -89,10 +90,12 @@ export default async function RootLayout({
         className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${sora.variable}`}
         style={{ fontFamily: "var(--font-sora), system-ui, sans-serif" }}
       >
-        <QueryProvider>
-          {children}
-          <Toaster />
-        </QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            {children}
+            <Toaster />
+          </QueryProvider>
+        </ThemeProvider>
         <GoogleTagManager gtmId={Env.GOOGLE_ANALYTICS_ID} />
       </body>
     </html>

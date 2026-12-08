@@ -22,7 +22,7 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
       >
         <div
           className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
+          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
         >
           02 / experience
         </div>
@@ -33,7 +33,7 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
             fontSize: 'clamp(30px, 4.4vw, 46px)',
             letterSpacing: '-0.035em',
             fontWeight: 600,
-            color: '#EDEDEF',
+            color: 'var(--text)',
             margin: '0 0 38px',
           }}
         >
@@ -48,20 +48,20 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.5, delay: i * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-              className="grid gap-4 sm:gap-8 py-[30px] border-t border-white/[0.08] transition-colors duration-200 grid-cols-1 sm:grid-cols-[minmax(140px,200px)_1fr]"
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.015)'; }}
+              className="grid gap-4 sm:gap-8 py-[30px] border-t border-border transition-colors duration-200 grid-cols-1 sm:grid-cols-[minmax(140px,200px)_1fr]"
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--hover-bg-subtle)'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
             >
               <div>
                 <div
                   className="text-[12px] tracking-[0.02em]"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#6E6E78' }}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
                 >
                   {e.period}
                 </div>
                 <div
                   className="text-[11px] mt-2"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: '#FF6B6B' }}
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
                 >
                   {e.location}
                 </div>
@@ -73,13 +73,13 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
                   style={{
                     fontFamily: 'var(--font-space-grotesk), sans-serif',
                     letterSpacing: '-0.02em',
-                    color: '#EDEDEF',
+                    color: 'var(--text)',
                   }}
                 >
                   {e.role}{' '}
-                  <span style={{ color: '#6E6E78', fontWeight: 400 }}>/ {e.company}</span>
+                  <span style={{ color: 'var(--subtle)', fontWeight: 400 }}>/ {e.company}</span>
                 </h3>
-                <ul className="mt-[14px] pl-[18px] text-[14.5px] leading-[1.75]" style={{ color: '#8A8A93' }}>
+                <ul className="mt-[14px] pl-[18px] text-[14.5px] leading-[1.75]" style={{ color: 'var(--dim)' }}>
                   {e.points.map((pt, j) => (
                     <li key={j} className="mb-[6px]">{pt}</li>
                   ))}

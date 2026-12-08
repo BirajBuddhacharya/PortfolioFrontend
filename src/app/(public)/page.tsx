@@ -70,8 +70,8 @@ export default async function HomePage() {
   return (
     <div
       style={{
-        background: "#09090B",
-        color: "#EDEDEF",
+        background: "var(--bg)",
+        color: "var(--text)",
         minHeight: "100vh",
         position: "relative",
       }}
