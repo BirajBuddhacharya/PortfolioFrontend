@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 const toSlug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { ArrowLeft, CalendarClock, CircleDot, Clock, Eye, Hash, Image as ImageIcon, Maximize2, Tags } from 'lucide-react';
 import { Input } from '@/components/components/ui/input';
@@ -108,6 +109,9 @@ export function PostForm({
   const previewRef = useRef<HTMLDivElement>(null);
   const lastSavedSnapshotRef = useRef<string | null>(null);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const exitAfterSaveRef = useRef(false);
   const isSubmittingRef = useRef(false);
 
   const initialBaselineJson = useMemo(
@@ -288,6 +292,8 @@ export function PostForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const shouldExit = exitAfterSaveRef.current;
+    exitAfterSaveRef.current = false;
     isSubmittingRef.current = true;
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     try {
@@ -295,11 +301,25 @@ export function PostForm({
       lastSavedSnapshotRef.current = draftSnapshot;
       setAutoSaveStatus('saved');
       removeLocalDraft(draftKey);
+      if (shouldExit) {
+        router.push('/studio-7f3c9a/blogs');
+      }
     } catch {
       // Error toast handled by apiClient interceptor
     } finally {
       isSubmittingRef.current = false;
     }
+  };
+
+  const handleSaveAndExit = () => {
+    const form = formRef.current;
+    if (!form) return;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    exitAfterSaveRef.current = true;
+    form.requestSubmit();
   };
 
   const statusTone =
@@ -318,7 +338,7 @@ export function PostForm({
         livePreview ? 'max-w-[1760px] pb-6' : 'max-w-[1080px] pb-12',
       )}
     >
-      <form onSubmit={handleSubmit}>
+      <form ref={formRef} onSubmit={handleSubmit}>
         {/* Sticky bar */}
         <div className={cn(
           "sticky top-0 z-20 -mx-7 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur",
@@ -558,6 +578,7 @@ export function PostForm({
                   handleRef={bodyRef}
                   onReady={notifyEditorReady}
                   onCursorChange={handleCursorChange}
+                  onSaveAndExit={handleSaveAndExit}
                   value={content}
                   onChange={setContent}
                 />

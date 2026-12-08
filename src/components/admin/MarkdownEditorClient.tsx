@@ -208,6 +208,8 @@ Vim.map('jk', '<Esc>', 'insert');
  * Save from inside the editor: the form's Save button is the only way out
  * otherwise, and `:w` / Ctrl-S are what anyone in vim mode reaches for.
  */
+const saveAndExitHandlers = new WeakMap<EditorView, () => boolean>();
+
 const submitForm = (view: EditorView) => {
   const form = view.dom.closest('form');
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -216,7 +218,17 @@ const submitForm = (view: EditorView) => {
   return true;
 };
 
+const submitAndExit = (view: EditorView) => {
+  const form = view.dom.closest('form');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (!form || submit?.disabled) return false;
+  const handled = saveAndExitHandlers.get(view)?.() ?? false;
+  return handled || submitForm(view);
+};
+
 Vim.defineEx('write', 'w', (cm) => submitForm(cm.cm6));
+Vim.defineEx('wq', 'wq', (cm) => submitAndExit(cm.cm6));
+Vim.defineEx('x', 'x', (cm) => submitAndExit(cm.cm6));
 
 /** Markdown tokens, tuned for the dark admin background. */
 const highlight = HighlightStyle.define([
@@ -383,6 +395,7 @@ export function MarkdownEditorClient({
   handleRef,
   onReady,
   onCursorChange,
+  onSaveAndExit,
   placeholder,
   className,
   minHeight = '460px',
@@ -395,6 +408,8 @@ export function MarkdownEditorClient({
   onReady?: () => void;
   /** Called when the cursor moves or the document changes. */
   onCursorChange?: (cursor: EditorCursorPosition) => void;
+  /** Called when the user runs `:wq` or `:x` in vim mode. */
+  onSaveAndExit?: () => void;
   placeholder?: string;
   className?: string;
   minHeight?: string;
@@ -414,6 +429,9 @@ export function MarkdownEditorClient({
 
   const onCursorChangeRef = useRef(onCursorChange);
   onCursorChangeRef.current = onCursorChange;
+
+  const onSaveAndExitRef = useRef(onSaveAndExit);
+  onSaveAndExitRef.current = onSaveAndExit;
 
   const cursorRafRef = useRef<number | null>(null);
   useEffect(() => {
@@ -795,7 +813,14 @@ export function MarkdownEditorClient({
         theme="none"
         value={value}
         onChange={onChange}
-        onCreateEditor={() => onReady?.()}
+        onCreateEditor={(view) => {
+          saveAndExitHandlers.set(view, () => {
+            if (!onSaveAndExitRef.current) return false;
+            onSaveAndExitRef.current();
+            return true;
+          });
+          onReady?.();
+        }}
         placeholder={placeholder}
         extensions={extensions}
         basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false }}

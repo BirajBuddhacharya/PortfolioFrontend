@@ -8,6 +8,7 @@ const toSlug = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
@@ -135,6 +136,9 @@ export function ProjectForm({
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const bodyRef = useRef<MarkdownEditorHandle>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const exitAfterSaveRef = useRef(false);
   const isSubmittingRef = useRef(false);
 
   const initialBaselineJson = useMemo(
@@ -266,6 +270,8 @@ export function ProjectForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const shouldExit = exitAfterSaveRef.current;
+    exitAfterSaveRef.current = false;
     isSubmittingRef.current = true;
     try {
       await onSave({
@@ -286,11 +292,25 @@ export function ProjectForm({
         coverHeight,
       });
       removeLocalDraft(draftKey);
+      if (shouldExit) {
+        router.push("/studio-7f3c9a/projects");
+      }
     } catch {
       // Error toast handled by apiClient interceptor
     } finally {
       isSubmittingRef.current = false;
     }
+  };
+
+  const handleSaveAndExit = () => {
+    const form = formRef.current;
+    if (!form) return;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    exitAfterSaveRef.current = true;
+    form.requestSubmit();
   };
 
   return (
@@ -300,7 +320,7 @@ export function ProjectForm({
         livePreview ? "max-w-[1760px] pb-6" : "max-w-[1080px] pb-12",
       )}
     >
-      <form onSubmit={handleSubmit}>
+      <form ref={formRef} onSubmit={handleSubmit}>
         {/* Sticky bar */}
         <div className={cn(
           "sticky top-0 z-20 -mx-7 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur",
@@ -611,6 +631,7 @@ export function ProjectForm({
                   handleRef={bodyRef}
                   onReady={notifyEditorReady}
                   onCursorChange={handleCursorChange}
+                  onSaveAndExit={handleSaveAndExit}
                   value={content}
                   onChange={setContent}
                 />
