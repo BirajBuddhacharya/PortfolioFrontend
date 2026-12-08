@@ -263,9 +263,9 @@ export function PostForm({
 
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
 
-    // Autosave should never change the post's publication state — keep whatever
-    // is already on the server (new posts autosave as drafts).
-    const payload = buildPayload(post?.status ?? BlogStatus.DRAFT);
+    // Autosave always saves as a draft regardless of the post's status;
+    // the original/selected status is only applied on manual save.
+    const payload = buildPayload(BlogStatus.DRAFT);
     const snapshotAtSchedule = draftSnapshot;
 
     autoSaveTimerRef.current = setTimeout(async () => {
