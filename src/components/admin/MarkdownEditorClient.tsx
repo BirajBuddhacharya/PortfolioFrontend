@@ -22,6 +22,7 @@ import { ImagePlus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/components/lib/utils';
 import { QueryKeys } from '../../lib/queryKeys';
+import { htmlToMarkdown, shouldConvertHtmlToMarkdown } from '../../lib/notionCopy';
 import { useUploadImage } from '../../services/uploadService';
 import { vimSearchExtras } from './vimSearchExtras';
 import { vimSpacePaste } from './vimSpacePaste';
@@ -511,6 +512,32 @@ export function MarkdownEditorClient({
               handleImageFilesRef.current(images, view, from, to);
               return;
             }
+            let html = '';
+            let plainText = '';
+            for (const item of items) {
+              if (!html && item.types.includes('text/html')) {
+                html = await (await item.getType('text/html')).text();
+              }
+              if (!plainText && item.types.includes('text/plain')) {
+                plainText = await (await item.getType('text/plain')).text();
+              }
+            }
+            const converted =
+              html && shouldConvertHtmlToMarkdown(html, plainText)
+                ? htmlToMarkdown(html)
+                : '';
+            const textToInsert = converted || plainText;
+            if (textToInsert) {
+              const docLen = view.state.doc.length;
+              const from = Math.min(initialRange.from, docLen);
+              const to = Math.min(initialRange.to, docLen);
+              view.dispatch({
+                changes: { from, to, insert: textToInsert },
+                selection: { anchor: from + textToInsert.length },
+                scrollIntoView: true,
+              });
+              return;
+            }
           } catch {
             // Fall through to readText when rich clipboard read is unavailable.
           }
@@ -565,11 +592,28 @@ export function MarkdownEditorClient({
         EditorView.domEventHandlers({
           paste(event, view) {
             const images = getImageFiles(event.clipboardData);
-            if (images.length === 0) return false;
-            event.preventDefault();
-            const { from, to } = view.state.selection.main;
-            handleImageFilesRef.current(images, view, from, to);
-            return true;
+            if (images.length > 0) {
+              event.preventDefault();
+              const { from, to } = view.state.selection.main;
+              handleImageFilesRef.current(images, view, from, to);
+              return true;
+            }
+            const html = event.clipboardData?.getData('text/html') ?? '';
+            const plainText = event.clipboardData?.getData('text/plain') ?? '';
+            if (html && shouldConvertHtmlToMarkdown(html, plainText)) {
+              const md = htmlToMarkdown(html);
+              if (md) {
+                event.preventDefault();
+                const { from, to } = view.state.selection.main;
+                view.dispatch({
+                  changes: { from, to, insert: md },
+                  selection: { anchor: from + md.length },
+                  scrollIntoView: true,
+                });
+                return true;
+              }
+            }
+            return false;
           },
           drop(event, view) {
             if (!hasTransferFiles(event.dataTransfer)) return false;

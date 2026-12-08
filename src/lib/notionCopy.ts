@@ -8,12 +8,71 @@ function escapeMarkdownText(text: string): string {
   return text.replace(/\u00a0/g, ' ');
 }
 
+function wrapInline(raw: string, open: string, close = open): string {
+  if (!raw) return '';
+  const lead = raw.match(/^\s*/)?.[0] ?? '';
+  const trail = raw.match(/\s*$/)?.[0] ?? '';
+  const core = raw.slice(lead.length, raw.length - trail.length);
+  if (!core) return raw;
+  return `${lead}${open}${core}${close}${trail}`;
+}
+
 function wrapInlineCode(text: string): string {
   const matches = text.match(/`+/g);
   const maxRun = matches ? Math.max(...matches.map((m) => m.length)) : 0;
   const fence = '`'.repeat(maxRun + 1);
   const needsPad = text.startsWith('`') || text.endsWith('`');
   return needsPad ? `${fence} ${text} ${fence}` : `${fence}${text}${fence}`;
+}
+
+function wrapInlineWithCode(raw: string): string {
+  const lead = raw.match(/^\s*/)?.[0] ?? '';
+  const trail = raw.match(/\s*$/)?.[0] ?? '';
+  const core = raw.slice(lead.length, raw.length - trail.length);
+  if (!core) return raw;
+  return `${lead}${wrapInlineCode(core)}${trail}`;
+}
+
+const MONOSPACE_FONT_RE =
+  /\b(monospace|courier(\s+new)?|consolas|monaco|menlo|roboto\s+mono|jetbrains\s+mono|fira\s+code|source\s+code\s+pro|sfmono-regular|sf\s+mono|ubuntu\s+mono|inconsolata|lucida\s+console)\b/i;
+
+function isExplicitNormalWeight(style: string): boolean {
+  return /font-weight\s*:\s*(?:normal|lighter|[1-5]\d\d)\b/i.test(style);
+}
+
+function isBoldStyle(style: string): boolean {
+  return /font-weight\s*:\s*(?:bold|bolder|[6-9]\d\d)\b/i.test(style);
+}
+
+function isItalicStyle(style: string): boolean {
+  return /font-style\s*:\s*(?:italic|oblique)\b/i.test(style);
+}
+
+function isStrikeStyle(style: string): boolean {
+  return /text-decoration(?:-line)?\s*:[^;]*line-through/i.test(style);
+}
+
+function isMonospaceStyle(style: string): boolean {
+  const match = style.match(/font-family\s*:\s*([^;]+)/i);
+  return match ? MONOSPACE_FONT_RE.test(match[1]) : false;
+}
+
+function cleanLinkHref(rawHref: string): string {
+  const href = rawHref.trim();
+  if (!href) return '';
+  try {
+    const url = new URL(href);
+    if (
+      (url.hostname === 'www.google.com' || url.hostname === 'google.com') &&
+      url.pathname === '/url'
+    ) {
+      const target = url.searchParams.get('q') || url.searchParams.get('url');
+      if (target) return target;
+    }
+  } catch {
+    // Relative URL or non-standard URI (e.g. mailto:, #anchor)
+  }
+  return href;
 }
 
 function extractCodeBlockLanguage(el: Element): string {
@@ -99,23 +158,27 @@ function serializeInlineNode(node: Node): string {
   }
 
   const tag = el.tagName.toLowerCase();
+  const style = el.getAttribute('style') ?? '';
+
   switch (tag) {
     case 'br':
       return '\n';
     case 'strong':
     case 'b': {
-      const inner = serializeInlineChildren(el).trim();
-      return inner ? `**${inner}**` : '';
+      const inner = serializeInlineChildren(el);
+      if (isExplicitNormalWeight(style)) return inner;
+      return wrapInline(inner, '**');
     }
     case 'em':
     case 'i': {
-      const inner = serializeInlineChildren(el).trim();
-      return inner ? `*${inner}*` : '';
+      const inner = serializeInlineChildren(el);
+      if (/font-style\s*:\s*normal\b/i.test(style)) return inner;
+      return wrapInline(inner, '*');
     }
     case 'del':
-    case 's': {
-      const inner = serializeInlineChildren(el).trim();
-      return inner ? `~~${inner}~~` : '';
+    case 's':
+    case 'strike': {
+      return wrapInline(serializeInlineChildren(el), '~~');
     }
     case 'code': {
       if (el.closest('pre')) return el.textContent ?? '';
@@ -123,7 +186,7 @@ function serializeInlineNode(node: Node): string {
       return text ? wrapInlineCode(text) : '';
     }
     case 'a': {
-      const href = el.getAttribute('href') ?? '';
+      const href = cleanLinkHref(el.getAttribute('href') ?? '');
       const text = serializeInlineChildren(el).trim() || href;
       return href ? `[${text}](${href})` : text;
     }
@@ -134,26 +197,50 @@ function serializeInlineNode(node: Node): string {
     }
     case 'input':
       return '';
+    case 'span':
+    case 'font': {
+      let out = serializeInlineChildren(el);
+      if (!out.trim() || !style) return out;
+      if (isMonospaceStyle(style) && !el.closest('pre, code')) {
+        out = wrapInlineWithCode(out);
+      }
+      if (isStrikeStyle(style)) out = wrapInline(out, '~~');
+      if (isItalicStyle(style)) out = wrapInline(out, '*');
+      if (isBoldStyle(style)) out = wrapInline(out, '**');
+      return out;
+    }
     default:
       return serializeInlineChildren(el);
   }
 }
 
 function serializeList(listEl: Element, ordered: boolean, depth: number): string {
-  const indent = '  '.repeat(depth);
   const startAttr = ordered ? Number(listEl.getAttribute('start') || '1') : 1;
   let index = Number.isFinite(startAttr) ? startAttr : 1;
   let out = '';
 
   for (const child of Array.from(listEl.children)) {
-    if (child.tagName.toLowerCase() !== 'li') continue;
+    const childTag = child.tagName.toLowerCase();
+    // Google Docs often places nested <ul>/<ol> as direct siblings of <li>.
+    if (childTag === 'ul' || childTag === 'ol') {
+      out += serializeList(child, childTag === 'ol', depth + 1);
+      continue;
+    }
+    if (childTag !== 'li') continue;
+
+    const ariaLevel = Number(child.getAttribute('aria-level') || '0');
+    const itemDepth = ariaLevel > 1 && depth === 0 ? ariaLevel - 1 : depth;
+    const indent = '  '.repeat(itemDepth);
 
     const checkbox = child.querySelector(':scope > input[type="checkbox"]') as HTMLInputElement | null;
+    const ariaChecked = child.getAttribute('aria-checked');
     const prefix = ordered
       ? `${index++}. `
       : checkbox
         ? `- [${checkbox.checked ? 'x' : ' '}] `
-        : '- ';
+        : ariaChecked === 'true' || ariaChecked === 'false'
+          ? `- [${ariaChecked === 'true' ? 'x' : ' '}] `
+          : '- ';
 
     let inlineParts = '';
     let nestedParts = '';
@@ -163,11 +250,11 @@ function serializeList(listEl: Element, ordered: boolean, depth: number): string
         const liEl = liChild as Element;
         const liTag = liEl.tagName.toLowerCase();
         if (liTag === 'ul') {
-          nestedParts += serializeList(liEl, false, depth + 1);
+          nestedParts += serializeList(liEl, false, itemDepth + 1);
           continue;
         }
         if (liTag === 'ol') {
-          nestedParts += serializeList(liEl, true, depth + 1);
+          nestedParts += serializeList(liEl, true, itemDepth + 1);
           continue;
         }
         if (liTag === 'p') {
@@ -225,10 +312,22 @@ function serializeBlockNode(node: Node, listDepth = 0): string {
     case 'h5':
     case 'h6': {
       const level = Number(tag[1]);
-      const text = serializeInlineChildren(el).replace(/\s+/g, ' ').trim();
+      let text = serializeInlineChildren(el).replace(/\s+/g, ' ').trim();
+      // Google Docs often wraps entire headings in bold spans; strip redundant outer **.
+      if (text.startsWith('**') && text.endsWith('**') && text.slice(2, -2).indexOf('**') === -1) {
+        text = text.slice(2, -2).trim();
+      }
       return text ? `${'#'.repeat(level)} ${text}\n\n` : '';
     }
     case 'p': {
+      if (el.getAttribute('role') === 'heading') {
+        const level = Math.min(6, Math.max(1, Number(el.getAttribute('aria-level') || '1')));
+        let text = serializeInlineChildren(el).replace(/\s+/g, ' ').trim();
+        if (text.startsWith('**') && text.endsWith('**') && text.slice(2, -2).indexOf('**') === -1) {
+          text = text.slice(2, -2).trim();
+        }
+        return text ? `${'#'.repeat(level)} ${text}\n\n` : '';
+      }
       const text = serializeInlineChildren(el).trim();
       return text ? `${text}\n\n` : '';
     }
@@ -286,6 +385,49 @@ export function domToMarkdown(root: Node): string {
   return serializeBlockChildren(root)
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+}
+
+const RICH_HTML_RE =
+  /<(h[1-6]|ul|ol|li|table|blockquote|strong|b|em|i|del|s|strike|a\b|img\b|pre|code|hr)\b|font-weight\s*:|font-style\s*:|line-through/i;
+
+/**
+ * Returns true when clipboard `text/html` represents rich formatted content
+ * (e.g. Google Docs, Notion, Word, web pages) rather than syntax-highlighted
+ * plain code from an editor like VS Code.
+ */
+export function shouldConvertHtmlToMarkdown(html: string, plainText = ''): boolean {
+  const trimmed = html.trim();
+  if (!trimmed) return false;
+  if (trimmed.includes('docs-internal-guid-')) return true;
+  if (trimmed.includes('monaco-editor') || trimmed.includes('vscode-')) return false;
+
+  if (typeof DOMParser !== 'undefined') {
+    const doc = new DOMParser().parseFromString(trimmed, 'text/html');
+    const body = doc.body;
+    const hasRichTag = Boolean(
+      body.querySelector('h1, h2, h3, h4, h5, h6, ul, ol, table, blockquote, strong, em, del, s, a, img, hr'),
+    );
+    const hasStyledSpan = Array.from(body.querySelectorAll('span, b, i')).some((el) => {
+      const tag = el.tagName.toLowerCase();
+      const style = el.getAttribute('style') ?? '';
+      if ((tag === 'b' || tag === 'i') && !isExplicitNormalWeight(style)) return true;
+      return isBoldStyle(style) || isItalicStyle(style) || isStrikeStyle(style) || isMonospaceStyle(style);
+    });
+    if (hasRichTag || hasStyledSpan) return true;
+    // Plain <pre> or monospace <div> from a code editor should stay plainText.
+    if (plainText && body.querySelector('pre, div[style*="monospace"]')) return false;
+  }
+
+  return RICH_HTML_RE.test(trimmed);
+}
+
+/**
+ * Converts rich HTML (such as Google Docs clipboard HTML) into clean Markdown.
+ */
+export function htmlToMarkdown(html: string): string {
+  if (!html.trim() || typeof DOMParser === 'undefined') return '';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return domToMarkdown(doc.body);
 }
 
 const CLEAN_STYLES: Record<string, string> = {
