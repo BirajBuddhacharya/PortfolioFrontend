@@ -15,6 +15,7 @@ import { BlogStatus } from '../../common/enums/blog-status.enum';
 import { ProjectStatus } from '../../types/project';
 import type { Tag } from '../../types/tag';
 import { parseHeadings } from '../../lib/markdown';
+import { handleNotionCopy } from '../../lib/notionCopy';
 import { useProfile } from '../../services/aboutService';
 import { Prose } from '../Prose';
 import { Toc } from '../Toc';
@@ -170,6 +171,7 @@ export function PostPublicContent({
           <span>all posts</span>
         </span>
 
+        <div onCopy={handleNotionCopy}>
         <div
           className="mb-[14px] mt-[22px] flex flex-wrap gap-[14px] text-[12px]"
           style={{ fontFamily: mono, color: '#6E6E78' }}
@@ -273,6 +275,7 @@ export function PostPublicContent({
             )}
           </div>
         </div>
+        </div>
       </div>
     </div>
   );
@@ -340,6 +343,7 @@ export function ProjectPublicContent({
           <span>all projects</span>
         </span>
 
+        <div onCopy={handleNotionCopy}>
         <h1
           className="mb-[18px] mt-[22px]"
           style={{
@@ -436,6 +440,7 @@ export function ProjectPublicContent({
             <Prose trackSourceLines={trackSourceLines}>{deferredContent}</Prose>
           </div>
         )}
+        </div>
 
         {tags.length > 0 && (
           <div className="mb-[56px]">
