@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProfile, getSharedBlog } from "../../../../lib/serverApi";
-import { OG_SIZE } from "../../../../lib/og";
 import { SITE_NAME, SITE_URL, toDescription } from "../../../../lib/seo";
 import { PostView } from "../../blog/[slug]/PostView";
 
@@ -36,14 +35,7 @@ export async function generateMetadata({
     toDescription(post.excerpt || post.content) ||
     "Private shared post — accessible only by direct link.";
   const url = `${SITE_URL}/share/${token}`;
-  const ogImage = post.coverImage
-    ? { url: post.coverImage, alt: title }
-    : {
-        url: `${SITE_URL}/share/${token}/opengraph-image`,
-        width: OG_SIZE.width,
-        height: OG_SIZE.height,
-        alt: title,
-      };
+  const coverImage = post.coverImage?.trim();
   const tags = post.tags.map((tag) => tag.name);
 
   return {
@@ -53,17 +45,17 @@ export async function generateMetadata({
       title,
       description,
       url,
-      images: [ogImage],
+      images: coverImage ? [{ url: coverImage, alt: title }] : [],
       siteName: SITE_NAME,
       type: "article",
       ...(post.publishedAt ? { publishedTime: post.publishedAt } : {}),
       ...(tags.length ? { tags } : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: coverImage ? "summary_large_image" : "summary",
       title,
       description,
-      images: [ogImage.url],
+      images: coverImage ? [coverImage] : [],
     },
     robots: {
       index: false,
