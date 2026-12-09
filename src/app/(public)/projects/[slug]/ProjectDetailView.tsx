@@ -1,10 +1,12 @@
 'use client';
 
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { parseHeadings } from '../../../../lib/markdown';
 import { handleNotionCopy } from '../../../../lib/notionCopy';
 import type { Project } from '../../../../types/project';
 
@@ -20,6 +22,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function ProjectDetailView({ project, editHref }: { project: Project; editHref?: string }) {
+  const hasHeadings = useMemo(() => parseHeadings(project.content ?? '').length > 0, [project.content]);
   // B5 — never render the internal DB enum (ACTIVE/ARCHIVED) to visitors.
   const meta = [project.year]
     .map((m) => (typeof m === 'string' ? m.trim() : m))
@@ -32,10 +35,12 @@ export function ProjectDetailView({ project, editHref }: { project: Project; edi
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="grid gap-12 lg:grid-cols-[200px_minmax(0,1000px)] lg:justify-center"
+          className={hasHeadings ? 'grid gap-12 lg:grid-cols-[200px_minmax(0,1000px)] lg:justify-center' : 'max-w-[1000px] mx-auto'}
         >
-          <Toc content={project.content ?? ''} className="order-1 hidden lg:block" />
-          <div className="order-2 min-w-0">
+          {hasHeadings && (
+            <Toc content={project.content ?? ''} className="order-1 hidden lg:block" />
+          )}
+          <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
           <div className="flex items-center justify-between gap-4">
             <Link
               href="/projects"
