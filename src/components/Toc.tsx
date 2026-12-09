@@ -13,7 +13,15 @@ import {
  * "On this page" navigator for a rendered markdown body.
  * Anchors match the ids rehype-slug puts on the headings inside <Prose>.
  */
-export function Toc({ content, className = '' }: { content: string; className?: string }) {
+export function Toc({
+  content,
+  className = '',
+  hideFromPdf = false,
+}: {
+  content: string;
+  className?: string;
+  hideFromPdf?: boolean;
+}) {
   const headings = useMemo(() => parseHeadings(content), [content]);
   const [activeSlug, setActiveSlug] = useState<string>();
   const [inContainer, setInContainer] = useState(false);
@@ -73,7 +81,11 @@ export function Toc({ content, className = '' }: { content: string; className?: 
   if (!headings.length) return null;
 
   return (
-    <aside ref={asideRef} className={className}>
+    <aside
+      ref={asideRef}
+      data-pdf-hide={hideFromPdf ? 'true' : undefined}
+      className={className ? `h-full ${className}` : 'h-full'}
+    >
       <div className={inContainer ? 'sticky top-12' : 'sticky top-[120px]'}>
         <p
           className="mb-4 text-[11px] font-bold uppercase tracking-[0.12em]"

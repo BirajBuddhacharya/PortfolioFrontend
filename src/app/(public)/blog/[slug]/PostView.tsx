@@ -96,9 +96,11 @@ export function PostView({
           className={hasHeadings ? "grid gap-12 lg:grid-cols-[200px_minmax(0,720px)] lg:justify-center" : "max-w-[720px] mx-auto"}
         >
           {hasHeadings && (
-            <div data-pdf-hide="true" className="order-1 hidden lg:block">
-              <Toc content={post.content ?? ''} />
-            </div>
+            <Toc
+              content={post.content ?? ''}
+              className="order-1 hidden lg:block"
+              hideFromPdf
+            />
           )}
           <div className={hasHeadings ? "order-2 min-w-0" : "min-w-0"}>
           <div data-pdf-hide="true" className="flex flex-wrap items-center justify-between gap-4">
