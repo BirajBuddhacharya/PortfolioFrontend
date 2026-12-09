@@ -174,7 +174,7 @@ export default function AdminLoginPage() {
             className="mt-1 py-[12px] rounded-[11px] text-[13px] font-semibold cursor-pointer transition-opacity duration-150 disabled:opacity-60"
             style={{
               fontFamily: mono,
-              color: "#12080A",
+              color: "var(--accent-coral-fg)",
               background: ACCENT,
               border: "none",
             }}
@@ -197,12 +197,12 @@ export default function AdminLoginPage() {
             style={{
               fontFamily: mono,
               color: TEXT,
-              background: "#1A1A1F",
+              background: "var(--surface2)",
               border: `1px solid ${BORDER}`,
               textDecoration: "none",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.18)";
+              e.currentTarget.style.borderColor = "var(--border-strong)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = BORDER;

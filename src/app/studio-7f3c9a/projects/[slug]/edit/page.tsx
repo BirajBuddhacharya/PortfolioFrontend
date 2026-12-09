@@ -25,7 +25,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ slug: st
   const notFound = !activeProject && (isError || !isLoading);
 
   return (
-    <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh' }}>
       {isLoading && !activeProject && (
         <main className="mx-auto max-w-[1080px] px-7 pb-12">
           <ProjectFormSkeleton />
@@ -35,7 +35,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ slug: st
       {notFound && (
         <main className="mx-auto max-w-[1080px] px-7 pb-12">
           <div className="pt-12 flex flex-col gap-3">
-            <p style={{ color: '#8A8A93' }}>Project not found.</p>
+            <p style={{ color: 'var(--dim)' }}>Project not found.</p>
             <Link
               href="/studio-7f3c9a/projects"
               className="inline-flex items-center gap-1.5"

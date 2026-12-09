@@ -127,14 +127,14 @@ function formatImageMarkdown(name: string, url: string, alt?: string | null): st
 /** Matches the plain-textarea look the forms used before. */
 const theme = EditorView.theme(
   {
-    '&': { background: 'transparent', color: '#C7C7CE', fontSize: '13.5px' },
+    '&': { background: 'transparent', color: 'var(--text-secondary)', fontSize: '13.5px' },
     '&.cm-focused': { outline: 'none' },
     '.cm-content': {
       padding: '0 0 180px 0',
       minHeight: '420px',
       fontFamily: 'var(--font-jetbrains-mono), ui-monospace, monospace',
       lineHeight: '1.85',
-      caretColor: '#FF6B6B',
+      caretColor: 'var(--accent-coral)',
     },
     // Base theme sets overflow-x:auto, which makes the browser compute
     // overflow-y:auto too, so a scrollbar flashes mid-remeasure on edits.
@@ -145,8 +145,8 @@ const theme = EditorView.theme(
     '.cm-line': { padding: 0 },
     '.cm-activeLine': { background: 'transparent' },
     // 1px is the default and is easy to lose on this background.
-    '.cm-cursor, .cm-cursor-primary': { borderLeftColor: '#FF6B6B', borderLeftWidth: '2px' },
-    '.cm-fat-cursor': { background: '#FF6B6B !important', color: '#09090B !important' },
+    '.cm-cursor, .cm-cursor-primary': { borderLeftColor: 'var(--accent-coral)', borderLeftWidth: '2px' },
+    '.cm-fat-cursor': { background: 'var(--accent-coral) !important', color: 'var(--accent-coral-fg) !important' },
     '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
       background: 'rgba(255,107,107,0.22) !important',
     },
@@ -158,7 +158,7 @@ const theme = EditorView.theme(
     // In-place preview of `:s/old/new/`; the document is not modified yet.
     '.cm-vim-substitute-preview': {
       background: 'rgba(255,107,107,0.85)',
-      color: '#09090B',
+      color: 'var(--accent-coral-fg)',
       borderRadius: '2px',
       boxShadow: '0 0 0 1px rgba(255,107,107,0.45)',
     },
@@ -166,17 +166,17 @@ const theme = EditorView.theme(
     // text above it body-coloured and mute the underline (the preview does the
     // same transformation; see `splitSetextRules` in Prose.tsx).
     '.cm-setext-as-body, .cm-setext-as-body *': {
-      color: '#C7C7CE !important',
+      color: 'var(--text-secondary) !important',
       fontWeight: '400 !important',
     },
     '.cm-setext-as-rule, .cm-setext-as-rule *': {
-      color: '#52525B !important',
+      color: 'var(--dim) !important',
       fontWeight: '400 !important',
     },
     '.cm-panels': {
       background: 'transparent',
-      borderTop: '1px solid rgba(255,255,255,0.07)',
-      color: '#8A8A93',
+      borderTop: '1px solid var(--border-color)',
+      color: 'var(--dim)',
       fontFamily: 'var(--font-jetbrains-mono), ui-monospace, monospace',
       fontSize: '11.5px',
     },
@@ -188,12 +188,12 @@ const theme = EditorView.theme(
       right: 0,
       bottom: 0,
       zIndex: 40,
-      background: '#0C0C0F',
-      borderTop: '1px solid rgba(255,255,255,0.07)',
+      background: 'var(--surface)',
+      borderTop: '1px solid var(--border-color)',
       padding: '1px 14px',
     },
-    '.cm-vim-panel input': { color: '#EDEDEF', outline: 'none' },
-    '.cm-vim-panel .cm-vim-message': { color: '#EDEDEF !important' },
+    '.cm-vim-panel input': { color: 'var(--text)', outline: 'none' },
+    '.cm-vim-panel .cm-vim-message': { color: 'var(--text) !important' },
     // While a `:`/`/` prompt is open the package appends the accumulated key
     // string (just the prompt char) after the dialog; hide that duplicate.
     '.cm-vim-panel:has(input) > span:last-child': { display: 'none' },
@@ -232,15 +232,15 @@ Vim.defineEx('x', 'x', (cm) => submitAndExit(cm.cm6));
 
 /** Markdown tokens, tuned for the dark admin background. */
 const highlight = HighlightStyle.define([
-  { tag: t.heading, color: '#FF6B6B', fontWeight: '600' },
-  { tag: t.strong, color: '#EDEDEF', fontWeight: '600' },
-  { tag: t.emphasis, color: '#EDEDEF', fontStyle: 'italic' },
-  { tag: t.link, color: '#7AA2F7' },
-  { tag: t.url, color: '#6E6E78' },
+  { tag: t.heading, color: 'var(--accent-coral)', fontWeight: '600' },
+  { tag: t.strong, color: 'var(--text)', fontWeight: '600' },
+  { tag: t.emphasis, color: 'var(--text)', fontStyle: 'italic' },
+  { tag: t.link, color: '#3B82F6' },
+  { tag: t.url, color: 'var(--subtle)' },
   { tag: t.monospace, color: '#10B981' },
-  { tag: t.quote, color: '#8A8A93', fontStyle: 'italic' },
-  { tag: t.processingInstruction, color: '#FF6B6B' },
-  { tag: t.strikethrough, color: '#6E6E78', textDecoration: 'line-through' },
+  { tag: t.quote, color: 'var(--dim)', fontStyle: 'italic' },
+  { tag: t.processingInstruction, color: 'var(--accent-coral)' },
+  { tag: t.strikethrough, color: 'var(--subtle)', textDecoration: 'line-through' },
 ]);
 
 const inlineMathDelimDeco = Decoration.mark({ class: 'cm-inline-math-delim' });
@@ -800,9 +800,9 @@ export function MarkdownEditorClient({
       )}
     >
       {isDragging && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[#09090B]/70 backdrop-blur-[1px]">
-          <div className="flex items-center gap-2 rounded-md border border-[#FF6B6B]/40 bg-[#131317] px-3.5 py-2 font-mono text-[12px] text-[#EDEDEF] shadow-lg">
-            <ImagePlus size={14} className="text-[#FF6B6B]" />
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[var(--bg)]/70 backdrop-blur-[1px]">
+          <div className="flex items-center gap-2 rounded-md border border-[var(--accent-coral)]/40 bg-[var(--surface2)] px-3.5 py-2 font-mono text-[12px] text-[var(--text)] shadow-lg">
+            <ImagePlus size={14} className="text-[var(--accent-coral)]" />
             Drop image to upload
           </div>
         </div>
@@ -828,10 +828,10 @@ export function MarkdownEditorClient({
         className={cn('font-mono text-[13.5px]', className)}
       />
 
-      <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2 font-mono text-[11px] text-[#52525B]">
+      <div className="mt-2 flex items-center justify-between border-t border-border pt-2 font-mono text-[11px] text-[var(--dim)]">
         {uploadingCount > 0 ? (
-          <span className="flex items-center gap-1.5 text-[#8A8A93]">
-            <Loader2 size={11} className="animate-spin text-[#FF6B6B]" />
+          <span className="flex items-center gap-1.5 text-[var(--dim)]">
+            <Loader2 size={11} className="animate-spin text-[var(--accent-coral)]" />
             Uploading {uploadingCount === 1 ? 'image' : `${uploadingCount} images`}…
           </span>
         ) : (

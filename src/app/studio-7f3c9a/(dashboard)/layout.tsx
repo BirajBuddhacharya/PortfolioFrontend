@@ -193,15 +193,15 @@ function Sidebar({
               className={cn(
                 "h-auto w-full justify-start gap-3 rounded-[10px] px-3 py-[9px] font-mono text-[13px] font-normal",
                 isActive
-                  ? "bg-[#FF6B6B]/[0.06] text-[#FF6B6B] hover:bg-[#FF6B6B]/[0.06] hover:text-[#FF6B6B]"
-                  : "text-[#6E6E78] hover:bg-white/[0.04] hover:text-[#A1A1AA]",
+                  ? "bg-[var(--accent-coral)]/[0.08] text-[var(--accent-coral)] hover:bg-[var(--accent-coral)]/[0.08] hover:text-[var(--accent-coral)]"
+                  : "text-[var(--subtle)] hover:bg-[var(--hover-bg)] hover:text-[var(--text)]",
               )}
             >
               <Link href={item.href}>
                 <item.icon size={15} strokeWidth={1.6} />
                 {item.label}
                 {item.href === "/studio-7f3c9a/inbox" && unread > 0 && (
-                  <Badge className="ml-auto px-[7px] py-[2px] text-[9.5px] font-normal text-[#111]">
+                  <Badge className="ml-auto px-[7px] py-[2px] text-[9.5px] font-normal text-[var(--accent-coral-fg)]">
                     {unread}
                   </Badge>
                 )}
@@ -216,7 +216,7 @@ function Sidebar({
         <div className="flex items-center gap-3 px-3 py-2 mb-3">
           <div className="w-8 h-8 rounded-full shrink-0 overflow-hidden">
             {profileLoading ? (
-              <div className="w-full h-full rounded-full animate-pulse" style={{ background: "rgba(255,255,255,0.08)" }} />
+              <div className="w-full h-full rounded-full animate-pulse" style={{ background: "var(--hover-bg)" }} />
             ) : profile?.avatarImage ? (
               <img
                 src={profile.avatarImage}
@@ -234,14 +234,14 @@ function Sidebar({
           </div>
           <div>
             {profileLoading ? (
-              <div className="h-3 w-20 rounded animate-pulse mb-1" style={{ background: "rgba(255,255,255,0.08)" }} />
+              <div className="h-3 w-20 rounded animate-pulse mb-1" style={{ background: "var(--hover-bg)" }} />
             ) : (
               <div className="text-[12.5px] font-medium" style={{ color: TEXT }}>
                 {profile?.name ?? "Biraj"}
               </div>
             )}
             {profileLoading ? (
-              <div className="h-2.5 w-10 rounded animate-pulse" style={{ background: "rgba(255,255,255,0.06)" }} />
+              <div className="h-2.5 w-10 rounded animate-pulse" style={{ background: "var(--hover-bg)" }} />
             ) : (
               <div className="text-[10.5px]" style={{ fontFamily: mono, color: MUTED }}>
                 admin
@@ -252,7 +252,7 @@ function Sidebar({
         <Button
           asChild
           variant="ghost"
-          className="h-auto w-full justify-start gap-2 rounded-[10px] px-3 py-[8px] font-mono text-[12px] font-normal text-[#6E6E78] hover:bg-transparent hover:text-[#A1A1AA]"
+          className="h-auto w-full justify-start gap-2 rounded-[10px] px-3 py-[8px] font-mono text-[12px] font-normal text-[var(--subtle)] hover:bg-transparent hover:text-[var(--text)]"
         >
           <Link href="/">
             <ArrowLeft size={13} strokeWidth={1.7} aria-hidden="true" />
@@ -267,7 +267,7 @@ function Sidebar({
             router.replace("/studio-7f3c9a/login");
             router.refresh();
           }}
-          className="h-auto w-full justify-start gap-2 rounded-[10px] px-3 py-[8px] font-mono text-[12px] font-normal text-[#6E6E78] hover:bg-transparent hover:text-destructive"
+          className="h-auto w-full justify-start gap-2 rounded-[10px] px-3 py-[8px] font-mono text-[12px] font-normal text-[var(--subtle)] hover:bg-transparent hover:text-destructive"
         >
           <LogOut size={13} strokeWidth={1.7} />
           sign out

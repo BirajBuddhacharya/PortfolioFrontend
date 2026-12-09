@@ -124,7 +124,7 @@ export default function AdminDashboardPage() {
           <Card
             className={cn(
               dashCard,
-              'h-full gap-3 border-[#FF6B6B]/[0.21] bg-[#FF6B6B]/[0.07] p-5',
+              'h-full gap-3 border-[var(--accent-coral)]/[0.21] bg-[var(--accent-coral)]/[0.07] p-5',
             )}
             style={{ boxShadow: `0 0 0 1px ${ACCENT}18 inset` }}
           >
@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
                   key={action.label}
                   asChild
                   variant="outline"
-                  className="h-auto w-full justify-start rounded-[10px] border-white/[0.08] bg-black/35 px-4 py-[10px] font-mono text-[13px] font-normal text-[#EDEDEF] hover:border-[#FF6B6B]/50 hover:bg-black/35 hover:text-[#FF6B6B]"
+                  className="h-auto w-full justify-start rounded-[10px] border-border bg-[var(--surface)] px-4 py-[10px] font-mono text-[13px] font-normal text-[var(--text)] hover:border-[var(--accent-coral)]/50 hover:bg-[var(--hover-bg-subtle)] hover:text-[var(--accent-coral)]"
                 >
                   <Link href={action.href} onClick={action.onClick}>{action.label}</Link>
                 </Button>
@@ -169,7 +169,7 @@ export default function AdminDashboardPage() {
                   </span>
                   <div
                     className="h-[4px] flex-1 rounded-full"
-                    style={{ background: 'rgba(255,255,255,0.06)' }}
+                    style={{ background: 'var(--hover-bg)' }}
                   >
                     <div
                       className="h-full rounded-full"
@@ -238,7 +238,7 @@ export default function AdminDashboardPage() {
                 {unread.slice(0, 3).map((msg) => (
                   <Card
                     key={msg.id}
-                    className="gap-0 rounded-[12px] border-border bg-white/[0.02] p-3 shadow-none"
+                    className="gap-0 rounded-[12px] border-border bg-[var(--hover-bg-subtle)] p-3 shadow-none"
                   >
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <span

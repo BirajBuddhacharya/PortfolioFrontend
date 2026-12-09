@@ -12,7 +12,7 @@ export default function NewProjectPage() {
   const [createdProject, setCreatedProject] = useState<Project | undefined>(undefined);
 
   return (
-    <div style={{ background: '#09090B', color: '#EDEDEF', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh' }}>
       <ProjectForm
         project={createdProject}
         saving={createProject.isPending || updateProject.isPending}

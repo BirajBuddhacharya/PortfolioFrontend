@@ -58,7 +58,7 @@ export const axisTick = {
   fontFamily: mono,
 };
 
-export const gridStroke = 'rgba(255,255,255,0.06)';
+export const gridStroke = 'var(--border-color)';
 
 export function formatAxisTick(value: string) {
   if (typeof value !== 'string') return value;
@@ -249,7 +249,7 @@ export function ChartTooltip({
   return (
     <div
       className="rounded-[10px] border px-3 py-2"
-      style={{ borderColor: BORDER, background: '#0C0C0F' }}
+      style={{ borderColor: BORDER, background: 'var(--surface)' }}
     >
       <div
         className="text-[10.5px] mb-1.5"
@@ -341,7 +341,7 @@ export function LineChartPanel({
             tickFormatter={(value) => formatCount(Number(value))}
           />
           <Tooltip
-            cursor={{ stroke: 'rgba(255,255,255,0.12)' }}
+            cursor={{ stroke: 'var(--border-strong)' }}
             content={<ChartTooltip valueFormatter={valueFormatter} />}
           />
           {lines.map((line) => (
@@ -397,7 +397,7 @@ export function RankedList({
           </span>
           <div
             className="flex-1 h-[5px] rounded-full overflow-hidden"
-            style={{ background: 'rgba(255,255,255,0.06)' }}
+            style={{ background: 'var(--hover-bg)' }}
           >
             <div
               className="h-full rounded-full"
@@ -460,7 +460,7 @@ export function DataTable({
             <tr
               key={`${String(row[columns[0].key])}-${index}`}
               className="border-t"
-              style={{ borderColor: 'rgba(255,255,255,0.05)' }}
+              style={{ borderColor: 'var(--border-color)' }}
             >
               {columns.map((column) => (
                 <td

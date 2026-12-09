@@ -50,9 +50,9 @@ export function StatusPill({
               color: '#F59E0B',
             }
           : {
-              background: 'rgba(255,255,255,0.04)',
-              borderColor: 'rgba(255,255,255,0.08)',
-              color: '#8A8A93',
+              background: 'var(--hover-bg-subtle)',
+              borderColor: 'var(--border-color)',
+              color: 'var(--dim)',
             };
 
   return (
@@ -75,11 +75,11 @@ function ModalHeader({
   publicHref?: string;
 }) {
   return (
-    <div className="flex shrink-0 items-center justify-between border-b border-border bg-[#0C0C0F] px-7 py-3">
+    <div className="flex shrink-0 items-center justify-between border-b border-border bg-[var(--surface)] px-7 py-3">
       <div className="flex items-center gap-3">
         <DialogTitle
           className="text-[13px] font-medium"
-          style={{ fontFamily: mono, color: '#8A8A93' }}
+          style={{ fontFamily: mono, color: 'var(--dim)' }}
         >
           public preview
         </DialogTitle>
@@ -92,7 +92,7 @@ function ModalHeader({
             asChild
             variant="outline"
             size="sm"
-            className="h-7 gap-1.5 border-white/[0.1] bg-transparent px-2.5 font-mono text-[11px] font-normal text-[#C7C7CE] hover:bg-white/[0.05] hover:text-[#EDEDEF]"
+            className="h-7 gap-1.5 border-border bg-transparent px-2.5 font-mono text-[11px] font-normal text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
           >
             <Link href={publicHref} target="_blank">
               <ExternalLink size={12} /> Open public page
@@ -103,7 +103,7 @@ function ModalHeader({
           <button
             type="button"
             aria-label="Close public preview"
-            className="inline-flex size-7 items-center justify-center rounded-md text-[#8A8A93] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+            className="inline-flex size-7 items-center justify-center rounded-md text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
           >
             <X size={15} />
           </button>
@@ -174,7 +174,7 @@ export function PostPublicContent({
         <div onCopy={handleNotionCopy}>
         <div
           className="mb-[14px] mt-[22px] flex flex-wrap gap-[14px] text-[12px]"
-          style={{ fontFamily: mono, color: '#6E6E78' }}
+          style={{ fontFamily: mono, color: 'var(--subtle)' }}
         >
           <span>{formattedDate}</span>
           <span>·</span>
@@ -190,7 +190,7 @@ export function PostPublicContent({
             lineHeight: 1.08,
             letterSpacing: '-0.035em',
             fontWeight: 600,
-            color: '#EDEDEF',
+            color: 'var(--text)',
             margin: '0 0 28px',
           }}
         >
@@ -201,11 +201,11 @@ export function PostPublicContent({
           <div
             className={
               compact
-                ? 'mb-[36px] flex h-[240px] items-center justify-center overflow-hidden rounded-[16px] border border-white/[0.09]'
-                : 'mb-[44px] flex h-[300px] items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.09]'
+                ? 'mb-[36px] flex h-[240px] items-center justify-center overflow-hidden rounded-[16px] border border-border'
+                : 'mb-[44px] flex h-[300px] items-center justify-center overflow-hidden rounded-[18px] border border-border'
             }
             style={{
-              background: 'linear-gradient(135deg,#141418,#0C0C0F)',
+              background: 'linear-gradient(135deg, var(--surface2), var(--surface))',
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -227,7 +227,7 @@ export function PostPublicContent({
           <div className="mb-[56px]">
             <div
               className="mb-4 text-[12px] uppercase tracking-[0.1em]"
-              style={{ fontFamily: mono, color: '#FF6B6B' }}
+              style={{ fontFamily: mono, color: 'var(--accent-coral)' }}
             >
               tags
             </div>
@@ -235,11 +235,11 @@ export function PostPublicContent({
               {tags.map((t) => (
                 <span
                   key={t.id}
-                  className="rounded-[8px] border border-white/[0.08] px-[14px] py-2 text-[12.5px]"
+                  className="rounded-[8px] border border-border px-[14px] py-2 text-[12.5px]"
                   style={{
                     fontFamily: mono,
-                    color: '#C7C7CE',
-                    background: 'rgba(255,255,255,0.05)',
+                    color: 'var(--text-secondary)',
+                    background: 'var(--hover-bg-subtle)',
                   }}
                 >
                   {t.name}
@@ -249,7 +249,7 @@ export function PostPublicContent({
           </div>
         )}
 
-        <div className="mt-9 flex items-center gap-4 border-t border-white/[0.08] pb-5 pt-8">
+        <div className="mt-9 flex items-center gap-4 border-t border-border pb-5 pt-8">
           <div className="h-[46px] w-[46px] flex-shrink-0 overflow-hidden rounded-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -261,7 +261,7 @@ export function PostPublicContent({
           <div>
             <div
               className="text-[16px] font-semibold"
-              style={{ fontFamily: heading, color: '#EDEDEF' }}
+              style={{ fontFamily: heading, color: 'var(--text)' }}
             >
               {authorName}
             </div>
@@ -354,7 +354,7 @@ export function ProjectPublicContent({
             lineHeight: 1.02,
             letterSpacing: '-0.04em',
             fontWeight: 600,
-            color: '#EDEDEF',
+            color: 'var(--text)',
           }}
         >
           {title.trim() || 'Untitled'}
@@ -368,8 +368,8 @@ export function ProjectPublicContent({
                 className="rounded-[8px] border px-[10px] py-[5px] text-[11px] uppercase tracking-[0.1em]"
                 style={{
                   fontFamily: mono,
-                  color: '#8A8A93',
-                  borderColor: 'rgba(255,255,255,0.09)',
+                  color: 'var(--dim)',
+                  borderColor: 'var(--border-color)',
                 }}
               >
                 {m}
@@ -381,7 +381,7 @@ export function ProjectPublicContent({
         {summary?.trim() && (
           <p
             className="mb-[26px] max-w-[60ch] text-[18px] leading-[1.7]"
-            style={{ color: '#A1A1AA', textWrap: 'pretty' }}
+            style={{ color: 'var(--text-muted)', textWrap: 'pretty' }}
           >
             {summary.trim()}
           </p>
@@ -396,8 +396,8 @@ export function ProjectPublicContent({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-[10px] px-5 py-[11px] text-[12.5px] font-semibold transition-colors duration-200 hover:opacity-90"
                 style={{
-                  background: '#FF6B6B',
-                  color: '#12080A',
+                  background: 'var(--accent-coral)',
+                  color: 'var(--accent-coral-fg)',
                   fontFamily: mono,
                 }}
               >
@@ -410,8 +410,8 @@ export function ProjectPublicContent({
                 href={repo.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.14] px-5 py-[11px] text-[12.5px] transition-colors duration-200 hover:border-[#FF6B6B] hover:text-[#FF6B6B]"
-                style={{ color: '#EDEDEF', fontFamily: mono }}
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-strong)] px-5 py-[11px] text-[12.5px] transition-colors duration-200 hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)]"
+                style={{ color: 'var(--text)', fontFamily: mono }}
               >
                 <span>GitHub</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -422,8 +422,8 @@ export function ProjectPublicContent({
 
         {coverImage?.trim() && (
           <div
-            className="mb-[48px] overflow-hidden rounded-[18px] border border-white/[0.08]"
-            style={{ background: '#0C0C0F' }}
+            className="mb-[48px] overflow-hidden rounded-[18px] border border-border"
+            style={{ background: 'var(--surface)' }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -446,7 +446,7 @@ export function ProjectPublicContent({
           <div className="mb-[56px]">
             <div
               className="mb-4 text-[12px] uppercase tracking-[0.1em]"
-              style={{ fontFamily: mono, color: '#FF6B6B' }}
+              style={{ fontFamily: mono, color: 'var(--accent-coral)' }}
             >
               tags
             </div>
@@ -454,11 +454,11 @@ export function ProjectPublicContent({
               {tags.map((t) => (
                 <span
                   key={t.id}
-                  className="rounded-[8px] border border-white/[0.08] px-[14px] py-2 text-[12.5px]"
+                  className="rounded-[8px] border border-border px-[14px] py-2 text-[12.5px]"
                   style={{
                     fontFamily: mono,
-                    color: '#C7C7CE',
-                    background: 'rgba(255,255,255,0.05)',
+                    color: 'var(--text-secondary)',
+                    background: 'var(--hover-bg-subtle)',
                   }}
                 >
                   {t.name}
@@ -472,7 +472,7 @@ export function ProjectPublicContent({
           <div className="pb-5">
             <div
               className="mb-4 text-[12px] uppercase tracking-[0.1em]"
-              style={{ fontFamily: mono, color: '#FF6B6B' }}
+              style={{ fontFamily: mono, color: 'var(--accent-coral)' }}
             >
               gallery
             </div>
@@ -485,10 +485,10 @@ export function ProjectPublicContent({
               {validGallery.map((g, i) => (
                 <div
                   key={i}
-                  className="overflow-hidden rounded-[14px] border border-white/[0.08] transition-colors duration-200 hover:border-[#FF6B6B]/40"
+                  className="overflow-hidden rounded-[14px] border border-border transition-colors duration-200 hover:border-[var(--accent-coral)]/40"
                   style={{
                     aspectRatio: '16/10',
-                    background: 'linear-gradient(135deg,#141418,#0C0C0F)',
+                    background: 'linear-gradient(135deg, var(--surface2), var(--surface))',
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -543,7 +543,7 @@ export function PostPublicPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[90vh] flex-col gap-0 overflow-hidden rounded-[20px] border-white/[0.08] bg-[#09090B] p-0"
+        className="flex h-[90vh] flex-col gap-0 overflow-hidden rounded-[20px] border-border bg-[var(--bg)] p-0"
         style={{ maxWidth: '1400px', width: '95vw' }}
       >
         <ModalHeader
@@ -552,7 +552,7 @@ export function PostPublicPreviewDialog({
           publicHref={publicHref}
         />
 
-        <div className="flex-1 overflow-y-auto px-7 pb-16 pt-12 text-[#EDEDEF]">
+        <div className="flex-1 overflow-y-auto px-7 pb-16 pt-12 text-[var(--text)]">
           <PostPublicContent
             title={title}
             publishedAt={publishedAt}

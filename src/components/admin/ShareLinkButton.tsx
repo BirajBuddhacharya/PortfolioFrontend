@@ -54,7 +54,7 @@ export function ShareLinkButton({
       aria-label={compact ? "Copy private share link" : undefined}
       className={cn(
         "inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[11px] transition-colors",
-        "border-[#A78BFA]/25 bg-[#A78BFA]/10 text-[#C4B5FD] hover:border-[#A78BFA]/45 hover:bg-[#A78BFA]/15",
+        "border-[#A78BFA]/30 bg-[#A78BFA]/10 text-[#6D28D9] dark:text-[#C4B5FD] hover:border-[#A78BFA]/50 hover:bg-[#A78BFA]/15",
         compact && "px-2",
         className,
       )}

@@ -86,7 +86,7 @@ export default function AdminPostsPage() {
         <div className="overflow-x-auto">
         <Table className="min-w-[640px]">
           <TableHeader>
-            <TableRow className="bg-white/[0.02] hover:bg-white/[0.02]">
+            <TableRow className="bg-[var(--hover-bg-subtle)] hover:bg-[var(--hover-bg-subtle)]">
               {['Title', 'Tags', 'Date', 'Views', 'Status', 'Actions'].map((h) => (
                 <TableHead key={h} className={tableHead}>{h}</TableHead>
               ))}
@@ -108,8 +108,8 @@ export default function AdminPostsPage() {
                 <TableCell colSpan={6} className="py-16">
                   <div className="flex flex-col items-center gap-3">
                     <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                      <rect x="3" y="3" width="30" height="30" rx="6" stroke="#26262B" strokeWidth="1.5"/>
-                      <path d="M10 13h16M10 18h16M10 23h10" stroke="#3F3F46" strokeWidth="1.5" strokeLinecap="round"/>
+                      <rect x="3" y="3" width="30" height="30" rx="6" stroke="currentColor" className="text-[var(--faint)]" strokeWidth="1.5"/>
+                      <path d="M10 13h16M10 18h16M10 23h10" stroke="currentColor" className="text-[var(--dim)]" strokeWidth="1.5" strokeLinecap="round"/>
                     </svg>
                     <span className="text-[12px]" style={{ fontFamily: mono, color: MUTED }}>
                       {search || statusFilter !== 'all' ? 'No matching posts' : 'No posts yet.'}
@@ -131,7 +131,7 @@ export default function AdminPostsPage() {
                       <Badge
                         key={t.id}
                         variant="outline"
-                        className="border-border bg-white/[0.04] px-[9px] py-[3px] font-mono text-[10.5px] font-normal text-[#A1A1AA]"
+                        className="border-border bg-[var(--hover-bg-subtle)] px-[9px] py-[3px] font-mono text-[10.5px] font-normal text-[var(--text-muted)]"
                       >
                         {t.name}
                       </Badge>
@@ -143,7 +143,7 @@ export default function AdminPostsPage() {
                   <button
                     type="button"
                     onClick={() => setViewsPost(p)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[12px] transition-colors hover:border-[rgba(255,107,107,0.4)] hover:text-[#FF6B6B] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[var(--hover-bg-subtle)] px-2.5 py-1 text-[12px] transition-colors hover:border-[var(--accent-coral)]/40 hover:text-[var(--accent-coral)] cursor-pointer"
                     style={{ fontFamily: mono, color: TEXT }}
                     title="View IP addresses"
                   >
@@ -190,10 +190,10 @@ export default function AdminPostsPage() {
 
       {/* Views & IP log modal */}
       <Dialog open={!!viewsPost} onOpenChange={(open) => !open && setViewsPost(null)}>
-        <DialogContent className="max-h-[82vh] bg-[#09090B] border-white/[0.08] p-0 overflow-hidden rounded-[20px] flex flex-col" style={{ maxWidth: '760px', width: '92vw' }}>
+        <DialogContent className="max-h-[82vh] bg-[var(--bg)] border-border p-0 overflow-hidden rounded-[20px] flex flex-col" style={{ maxWidth: '760px', width: '92vw' }}>
           {viewsPost && (
             <>
-              <div className="flex items-center justify-between px-6 py-4 border-b shrink-0" style={{ borderColor: BORDER, background: '#0C0C0F' }}>
+              <div className="flex items-center justify-between px-6 py-4 border-b shrink-0" style={{ borderColor: BORDER, background: 'var(--surface)' }}>
                 <div className="min-w-0 pr-4">
                   <DialogTitle className="text-[14px] font-medium truncate" style={{ color: TEXT }}>
                     {viewsPost.title}
@@ -221,7 +221,7 @@ export default function AdminPostsPage() {
                   <div className="rounded-[12px] border overflow-hidden" style={{ borderColor: BORDER }}>
                     <Table>
                       <TableHeader>
-                        <TableRow className="bg-white/[0.02] hover:bg-white/[0.02]">
+                        <TableRow className="bg-[var(--hover-bg-subtle)] hover:bg-[var(--hover-bg-subtle)]">
                           <TableHead className={tableHead}>IP Address</TableHead>
                           <TableHead className={tableHead}>Location</TableHead>
                           <TableHead className={tableHead}>Viewed At</TableHead>
@@ -263,11 +263,11 @@ export default function AdminPostsPage() {
 
       {/* Preview modal — full public view */}
       <Dialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)}>
-        <DialogContent className="h-[90vh] bg-[#09090B] border-white/[0.08] p-0 overflow-hidden rounded-[20px] flex flex-col" style={{ maxWidth: '1400px', width: '95vw' }}>
+        <DialogContent className="h-[90vh] bg-[var(--bg)] border-border p-0 overflow-hidden rounded-[20px] flex flex-col" style={{ maxWidth: '1400px', width: '95vw' }}>
           {preview && (
             <>
               {/* Top bar */}
-              <div className="flex items-center justify-between px-7 py-3 border-b shrink-0" style={{ borderColor: BORDER, background: '#0C0C0F' }}>
+              <div className="flex items-center justify-between px-7 py-3 border-b shrink-0" style={{ borderColor: BORDER, background: 'var(--surface)' }}>
                 <div className="flex items-center gap-3">
                   <DialogTitle className="text-[13px] font-medium" style={{ fontFamily: mono, color: MUTED }}>preview</DialogTitle>
                   <span
@@ -279,7 +279,7 @@ export default function AdminPostsPage() {
                           ? 'rgba(16,185,129,0.1)'
                           : preview.status === BlogStatus.PRIVATE_SHARED
                             ? 'rgba(167,139,250,0.1)'
-                            : 'rgba(255,255,255,0.04)',
+                            : 'var(--hover-bg-subtle)',
                       borderColor:
                         preview.status === BlogStatus.ACTIVE
                           ? 'rgba(16,185,129,0.25)'
@@ -320,7 +320,7 @@ export default function AdminPostsPage() {
               </div>
 
               {/* Scrollable content */}
-              <div className="flex-1 overflow-y-auto" style={{ color: '#EDEDEF' }}>
+              <div className="flex-1 overflow-y-auto" style={{ color: 'var(--text)' }}>
                 {preview.coverImage && (
                   <div className="h-[240px] w-full overflow-hidden">
                     <img src={preview.coverImage} alt={preview.title} className="w-full h-full object-cover" />
@@ -330,7 +330,7 @@ export default function AdminPostsPage() {
                   <div className="grid gap-12 lg:grid-cols-[200px_minmax(0,1fr)]">
                     <Toc content={preview.content ?? ''} className="hidden lg:block" />
                     <div className="min-w-0">
-                      <h1 className="mb-[14px]" style={{ fontFamily: heading, fontSize: 'clamp(28px, 4vw, 52px)', lineHeight: 1.08, letterSpacing: '-0.035em', fontWeight: 600, color: '#EDEDEF', margin: '0 0 14px' }}>
+                      <h1 className="mb-[14px]" style={{ fontFamily: heading, fontSize: 'clamp(28px, 4vw, 52px)', lineHeight: 1.08, letterSpacing: '-0.035em', fontWeight: 600, color: 'var(--text)', margin: '0 0 14px' }}>
                         {preview.title}
                       </h1>
 
@@ -348,7 +348,7 @@ export default function AdminPostsPage() {
                       )}
 
                       {preview.excerpt && (
-                        <p className="text-[17px] leading-[1.7] mb-[28px]" style={{ color: '#A1A1AA' }}>{preview.excerpt}</p>
+                        <p className="text-[17px] leading-[1.7] mb-[28px]" style={{ color: 'var(--text-muted)' }}>{preview.excerpt}</p>
                       )}
 
                       {preview.content && <Prose>{preview.content}</Prose>}

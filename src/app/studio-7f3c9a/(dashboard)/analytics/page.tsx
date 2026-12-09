@@ -38,8 +38,8 @@ import { BORDER, MUTED, mono } from '../../../../components/admin/adminUi';
 
 const tabTrigger =
   'h-auto flex-none rounded-none border-0 px-0 pb-3 pt-1 text-[13px] font-normal ' +
-  'text-[#6E6E78] data-[state=active]:text-[#EDEDEF] hover:text-[#EDEDEF] ' +
-  'data-[state=active]:after:bg-[#FF6B6B]';
+  'text-[var(--subtle)] data-[state=active]:text-[var(--text)] hover:text-[var(--text)] ' +
+  'data-[state=active]:after:bg-[var(--accent-coral)]';
 
 const ANALYTICS_TABS = ['requests', 'visitors', 'performance'] as const;
 type AnalyticsTab = (typeof ANALYTICS_TABS)[number];

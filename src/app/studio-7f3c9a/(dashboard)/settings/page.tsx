@@ -50,8 +50,8 @@ import {
 
 const triggerCls =
   "justify-start rounded-[8px] px-3 py-[9px] text-[13px] font-normal text-left h-auto " +
-  "data-[state=active]:bg-white/[0.06] data-[state=active]:text-[#EDEDEF] " +
-  "data-[state=inactive]:text-[#6E6E78] hover:text-[#EDEDEF] transition-colors max-w-[99%]";
+  "data-[state=active]:bg-[var(--hover-bg)] data-[state=active]:text-[var(--text)] " +
+  "data-[state=inactive]:text-[var(--subtle)] hover:text-[var(--text)] transition-colors max-w-[99%]";
 
 export default function AdminSettingsPage() {
   return (
@@ -126,7 +126,7 @@ function AccountTab() {
         <div>
           <Label
             htmlFor="settings-name"
-            className="mb-2 block font-mono text-[11px] font-normal text-[#6E6E78]"
+            className="mb-2 block font-mono text-[11px] font-normal text-[var(--subtle)]"
           >
             Display name
           </Label>
@@ -140,7 +140,7 @@ function AccountTab() {
         <div>
           <Label
             htmlFor="settings-email"
-            className="mb-2 block font-mono text-[11px] font-normal text-[#6E6E78]"
+            className="mb-2 block font-mono text-[11px] font-normal text-[var(--subtle)]"
           >
             Email
           </Label>
@@ -352,7 +352,7 @@ function NotificationsTab() {
   return (
     <div className="flex flex-col gap-6">
       <SectionLabel>notifications</SectionLabel>
-      <Card className="flex-row items-center justify-between gap-4 rounded-[12px] border-border bg-[#111115] px-4 py-4 shadow-none">
+      <Card className="flex-row items-center justify-between gap-4 rounded-[12px] border-border bg-[var(--card-surface)] px-4 py-4 shadow-none">
         <div>
           <Label
             htmlFor="pref-email-notif"

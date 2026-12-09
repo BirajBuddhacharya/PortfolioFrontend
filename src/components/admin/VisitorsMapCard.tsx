@@ -163,7 +163,7 @@ export function VisitorsMapCard({
   const maxTopUsers = Math.max(...topCountries.map((item) => item.users), 1);
 
   const fillFor = (users: number) => {
-    if (users === 0) return 'rgba(255,255,255,0.055)';
+    if (users === 0) return 'var(--hover-bg)';
     const ratio = Math.min(1, users / maxUsers);
     return `rgba(96,165,250,${0.42 + ratio * 0.5})`;
   };
@@ -210,7 +210,7 @@ export function VisitorsMapCard({
                   key={name}
                   d={d}
                   fill={isHovered ? '#93C5FD' : fillFor(users)}
-                  stroke={isHovered ? '#DBEAFE' : '#0C0C0F'}
+                  stroke={isHovered ? '#3B82F6' : 'var(--surface)'}
                   strokeWidth={isHovered ? 1.1 : 0.6}
                   strokeLinejoin="round"
                   className="cursor-pointer transition-[fill] duration-150"
@@ -238,7 +238,7 @@ export function VisitorsMapCard({
                 top: pointer.y - 12,
                 transform: 'translate(-50%, -100%)',
                 borderColor: BORDER,
-                background: '#0C0C0F',
+                background: 'var(--surface)',
               }}
             >
               <div
@@ -314,7 +314,7 @@ export function VisitorsMapCard({
               <div
                 key={country.country}
                 className="flex items-center justify-between gap-3 border-b py-[7px]"
-                style={{ borderColor: 'rgba(255,255,255,0.05)' }}
+                style={{ borderColor: 'var(--border-color)' }}
               >
                 <div className="min-w-0 flex-1">
                   <div
@@ -326,7 +326,7 @@ export function VisitorsMapCard({
                   </div>
                   <div
                     className="mt-1 h-[3px] w-full max-w-[120px] overflow-hidden rounded-full"
-                    style={{ background: 'rgba(255,255,255,0.06)' }}
+                    style={{ background: 'var(--hover-bg)' }}
                   >
                     <div
                       className="h-full rounded-full"

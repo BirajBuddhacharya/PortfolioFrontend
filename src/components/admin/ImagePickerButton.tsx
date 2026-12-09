@@ -46,7 +46,7 @@ export function ImagePickerButton({
           {buttonLabel}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl border-[#27272A] bg-[#0C0C0F] text-[#EDEDEF] sm:max-w-4xl">
+      <DialogContent className="max-w-3xl border-border bg-[var(--surface)] text-[var(--text)] sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle className="font-[family-name:var(--font-space-grotesk)] text-[16px]">
             Select image
@@ -144,7 +144,7 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search gallery…"
-          className="h-8 max-w-[220px] flex-1 border-[#27272A] bg-[#131317] font-mono text-[12px] shadow-none placeholder:text-[#3F3F46] focus-visible:ring-0"
+          className="h-8 max-w-[220px] flex-1 border-border bg-[var(--surface2)] font-mono text-[12px] shadow-none placeholder:text-[var(--faint)] focus-visible:ring-0"
         />
         <div className="ml-auto flex gap-2">
           <input
@@ -186,10 +186,10 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
       {/* Gallery grid */}
       <div
         className="min-h-[320px] h-130 max-h-[60vh] overflow-y-auto rounded-[12px] border p-3"
-        style={{ borderColor: BORDER, background: '#09090B' }}
+        style={{ borderColor: BORDER, background: 'var(--bg)' }}
       >
         {isLoading ? (
-          <div className="flex h-[220px] items-center justify-center gap-2 font-mono text-[12px] text-[#6E6E78]">
+          <div className="flex h-[220px] items-center justify-center gap-2 font-mono text-[12px] text-[var(--subtle)]">
             <Loader2 size={14} className="animate-spin" /> Loading gallery…
           </div>
         ) : filtered.length === 0 ? (
@@ -209,9 +209,9 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
                   title={item.publicId}
                   className={cn(
                     'group relative overflow-hidden rounded-[10px] border transition-all',
-                    active ? 'border-[#FF6B6B]' : 'border-[#27272A] hover:border-[#52525B]',
+                    active ? 'border-[var(--accent-coral)]' : 'border-border hover:border-[var(--border-strong)]',
                   )}
-                  style={{ aspectRatio: '4/3', background: '#111113' }}
+                  style={{ aspectRatio: '4/3', background: 'var(--surface2)' }}
                 >
                   <img
                     src={item.url}
@@ -220,7 +220,7 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   {active && (
-                    <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-[#FF6B6B] text-[#111]">
+                    <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-[var(--accent-coral)] text-[var(--accent-coral-fg)]">
                       <Check size={13} strokeWidth={3} />
                     </span>
                   )}
@@ -238,14 +238,14 @@ function PickerBody({ onPick }: { onPick: SelectHandler }) {
             <img
               src={selected.url}
               alt=""
-              className="h-10 w-16 rounded-md border border-[#27272A] object-cover"
+              className="h-10 w-16 rounded-md border border-border object-cover"
             />
-            <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#A1A1AA]">
+            <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[var(--text-muted)]">
               {selected.publicId}
             </span>
           </>
         ) : (
-          <span className="flex-1 font-mono text-[11px] text-[#45454E]">
+          <span className="flex-1 font-mono text-[11px] text-[var(--dim)]">
             {working ? 'uploading…' : 'click an image to select, double-click to insert'}
           </span>
         )}

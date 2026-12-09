@@ -35,7 +35,7 @@ export function GallerySkeleton({
             <div
               key={i}
               className="flex items-center gap-3 p-4 rounded-[12px] border"
-              style={{ borderColor: BORDER, background: '#0C0C0F' }}
+              style={{ borderColor: BORDER, background: 'var(--surface)' }}
             >
               <Skeleton className="h-[18px] w-[18px] shrink-0 rounded-[4px]" />
               <div className="flex-1 min-w-0">

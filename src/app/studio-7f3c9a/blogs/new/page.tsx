@@ -63,7 +63,7 @@ export default function NewPostPage() {
 
   return (
     <div
-      style={{ background: "#09090B", color: "#EDEDEF", minHeight: "100vh" }}
+      style={{ background: "var(--bg)", color: "var(--text)", minHeight: "100vh" }}
     >
       <PostForm
         post={savedPost}

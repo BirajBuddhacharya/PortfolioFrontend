@@ -12,8 +12,8 @@ import type { Tag } from '../../types/tag';
 /** Borderless Notion-style field: reveals a surface only on hover/focus. */
 export const field =
   'h-8 rounded-md border-transparent bg-transparent px-2 text-[14px] shadow-none ' +
-  'transition-colors hover:bg-white/[0.04] placeholder:text-[#45454E] ' +
-  'focus-visible:bg-[#131317] focus-visible:border-white/10 focus-visible:ring-0';
+  'transition-colors hover:bg-[var(--hover-bg)] placeholder:text-[var(--faint)] ' +
+  'focus-visible:bg-[var(--surface2)] focus-visible:border-[var(--border-strong)] focus-visible:ring-0';
 
 /** A Notion page-property row: icon + label on the left, editor on the right. */
 export function Row({
@@ -32,13 +32,13 @@ export function Row({
   return (
     <div
       className={cn(
-        'grid gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-white/[0.022]',
+        'grid gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-[var(--hover-bg-subtle)]',
         align === 'center' ? 'items-center' : 'items-start',
       )}
       style={{ gridTemplateColumns: `minmax(${Math.min(labelWidth, 140)}px, ${labelWidth}px) 1fr` }}
     >
       <div
-        className="flex select-none items-center gap-2 text-[12.5px] text-[#6E6E78]"
+        className="flex select-none items-center gap-2 text-[12.5px] text-[var(--subtle)]"
         style={{ paddingTop: align === 'start' ? 9 : 0 }}
       >
         <Icon size={14} />
@@ -120,7 +120,7 @@ export function TagAutocompleteInput({
         <Badge
           key={t.id}
           variant="secondary"
-          className="gap-1 rounded-md border-white/[0.08] bg-white/[0.05] py-0 pr-0.5 font-mono text-[11.5px] font-normal text-[#C7C7CE]"
+          className="gap-1 rounded-md border-border bg-[var(--hover-bg-subtle)] py-0 pr-0.5 font-mono text-[11.5px] font-normal text-[var(--text-secondary)]"
         >
           {t.name}
           <Button
@@ -129,7 +129,7 @@ export function TagAutocompleteInput({
             size="icon"
             onClick={() => onChange(values.filter((v) => v.id !== t.id))}
             aria-label={`Remove ${t.name}`}
-            className="size-4 rounded-sm text-[#6E6E78] hover:bg-transparent hover:text-[#FF6B6B]"
+            className="size-4 rounded-sm text-[var(--subtle)] hover:bg-transparent hover:text-[var(--accent-coral)]"
           >
             <X size={11} />
           </Button>
@@ -151,7 +151,7 @@ export function TagAutocompleteInput({
           readOnly={createTag.isPending}
         />
         {open && suggestions.length > 0 && (
-          <div className="absolute left-0 top-full z-50 mt-1 w-[200px] rounded-md border border-[#27272A] bg-[#111113] py-1 shadow-lg">
+          <div className="absolute left-0 top-full z-50 mt-1 w-[200px] rounded-md border border-border bg-[var(--popover)] py-1 shadow-lg">
             {suggestions.slice(0, 8).map((t) => (
               <button
                 key={t.id}
@@ -160,7 +160,7 @@ export function TagAutocompleteInput({
                   e.preventDefault();
                   addTag(t);
                 }}
-                className="w-full px-3 py-1.5 text-left font-mono text-[12.5px] text-[#C7C7CE] hover:bg-white/[0.06] hover:text-[#FF6B6B]"
+                className="w-full px-3 py-1.5 text-left font-mono text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--accent-coral)]"
               >
                 {t.name}
               </button>
@@ -205,7 +205,7 @@ export function ChipInput({
         <Badge
           key={v}
           variant="secondary"
-          className="gap-1 rounded-md border-white/[0.08] bg-white/[0.05] py-0 pr-0.5 font-mono text-[11.5px] font-normal text-[#C7C7CE]"
+          className="gap-1 rounded-md border-border bg-[var(--hover-bg-subtle)] py-0 pr-0.5 font-mono text-[11.5px] font-normal text-[var(--text-secondary)]"
         >
           {v}
           <Button
@@ -214,7 +214,7 @@ export function ChipInput({
             size="icon"
             onClick={() => onChange(values.filter((x) => x !== v))}
             aria-label={`Remove ${v}`}
-            className="size-4 rounded-sm text-[#6E6E78] hover:bg-transparent hover:text-[#FF6B6B]"
+            className="size-4 rounded-sm text-[var(--subtle)] hover:bg-transparent hover:text-[var(--accent-coral)]"
           >
             <X size={11} />
           </Button>

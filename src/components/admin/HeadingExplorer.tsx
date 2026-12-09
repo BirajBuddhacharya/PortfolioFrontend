@@ -41,7 +41,7 @@ export function HeadingExplorer({
             onClick={() => setCollapsed(false)}
             aria-label="Expand on this page outline"
             title="Expand outline"
-            className="inline-flex size-8 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.02] text-[#8A8A93] transition-colors hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+            className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-[var(--hover-bg-subtle)] text-[var(--dim)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
           >
             <PanelLeftOpen size={14} />
           </button>
@@ -54,7 +54,7 @@ export function HeadingExplorer({
     <aside className={cn('w-[200px] shrink-0', className)}>
       <div className="sticky top-[81px]">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6E6E78]">
+          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--subtle)]">
             On this page
           </p>
           <button
@@ -62,14 +62,14 @@ export function HeadingExplorer({
             onClick={() => setCollapsed(true)}
             aria-label="Collapse on this page outline"
             title="Collapse outline"
-            className="inline-flex size-6 items-center justify-center rounded-md text-[#6E6E78] transition-colors hover:bg-white/[0.06] hover:text-[#EDEDEF]"
+            className="inline-flex size-6 items-center justify-center rounded-md text-[var(--subtle)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
           >
             <PanelLeftClose size={13} />
           </button>
         </div>
 
         {headings.length === 0 ? (
-          <p className="font-mono text-[11.5px] leading-relaxed text-[#45454E]">
+          <p className="font-mono text-[11.5px] leading-relaxed text-[var(--dim)]">
             ...
           </p>
         ) : (
@@ -87,8 +87,8 @@ export function HeadingExplorer({
                       className={cn(
                         '-ml-px block w-full truncate border-l py-1 pr-2 text-left font-mono text-[12px] transition-colors',
                         active
-                          ? 'border-[#FF6B6B] text-[#EDEDEF]'
-                          : 'border-transparent text-[#8A8A93] hover:border-[#FF6B6B] hover:text-[#EDEDEF]',
+                          ? 'border-[var(--accent-coral)] text-[var(--text)]'
+                          : 'border-transparent text-[var(--dim)] hover:border-[var(--accent-coral)] hover:text-[var(--text)]',
                       )}
                     >
                       {h.text}

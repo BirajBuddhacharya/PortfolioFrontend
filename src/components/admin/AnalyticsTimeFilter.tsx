@@ -109,7 +109,7 @@ export function AnalyticsTimeFilter({
               formField,
               'h-auto rounded-[10px] px-3 py-[7px] text-[12px]',
             )}
-            style={{ fontFamily: mono, color: TEXT2, colorScheme: 'dark' }}
+            style={{ fontFamily: mono, color: TEXT2 }}
             aria-label="Start date"
           />
           <span className="text-[11px]" style={{ fontFamily: mono, color: MUTED }}>
@@ -124,7 +124,7 @@ export function AnalyticsTimeFilter({
               formField,
               'h-auto rounded-[10px] px-3 py-[7px] text-[12px]',
             )}
-            style={{ fontFamily: mono, color: TEXT2, colorScheme: 'dark' }}
+            style={{ fontFamily: mono, color: TEXT2 }}
             aria-label="End date"
           />
         </>
@@ -141,7 +141,7 @@ export function AnalyticsTimeFilter({
           )}
           style={{
             borderColor: BORDER,
-            background: '#111115',
+            background: 'var(--card-surface)',
             color: TEXT2,
           }}
         >

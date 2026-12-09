@@ -70,7 +70,7 @@ export function SettingsNotificationsSkeleton() {
       aria-live="polite"
     >
       <Skeleton className="mb-4 h-3 w-28" />
-      <div className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-[#111115] px-4 py-4">
+      <div className="flex items-center justify-between gap-4 rounded-[12px] border border-border bg-[var(--card-surface)] px-4 py-4">
         <div className="flex-1">
           <Skeleton className="h-3.5 w-36" />
           <Skeleton className="mt-2 h-2.5 w-full max-w-[320px]" />

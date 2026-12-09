@@ -80,7 +80,7 @@ export default function AdminInboxPage() {
 
       {/* List panel */}
       <Card className={cn(
-        'sm:w-[280px] sm:shrink-0 flex flex-col gap-0 overflow-hidden rounded-[16px] border-border bg-[#111115] p-0 shadow-none',
+        'sm:w-[280px] sm:shrink-0 flex flex-col gap-0 overflow-hidden rounded-[16px] border-border bg-[var(--card-surface)] p-0 shadow-none',
         selected ? 'hidden sm:flex' : 'flex',
       )}>
         {/* Header — swaps to action bar when rows are selected */}
@@ -91,7 +91,7 @@ export default function AdminInboxPage() {
                 <Checkbox
                   checked={allChecked}
                   onCheckedChange={toggleAll}
-                  className="border-[#3F3F46] data-[state=checked]:bg-[#FF6B6B] data-[state=checked]:border-[#FF6B6B]"
+                  className="border-[var(--border-strong)] data-[state=checked]:bg-[var(--accent-coral)] data-[state=checked]:border-[var(--accent-coral)]"
                 />
                 <span className="text-[12px] font-medium" style={{ color: TEXT }}>
                   {checkedIds.size} selected
@@ -104,7 +104,7 @@ export default function AdminInboxPage() {
                   size="icon"
                   disabled={isPending}
                   title="Mark as read"
-                  className="h-7 w-7 rounded-[8px] text-[#6E6E78] hover:text-[#A1A1AA] hover:bg-white/[0.04]"
+                  className="h-7 w-7 rounded-[8px] text-[var(--subtle)] hover:text-[var(--text)] hover:bg-[var(--hover-bg)]"
                   onClick={handleBulkMarkRead}
                 >
                   <CheckCheck size={14} strokeWidth={1.6} />
@@ -117,7 +117,7 @@ export default function AdminInboxPage() {
                       size="icon"
                       disabled={isPending}
                       title="Delete selected"
-                      className="h-7 w-7 rounded-[8px] text-[#6E6E78] hover:text-destructive hover:bg-destructive/[0.08]"
+                      className="h-7 w-7 rounded-[8px] text-[var(--subtle)] hover:text-destructive hover:bg-destructive/[0.08]"
                     >
                       <Trash2 size={14} strokeWidth={1.6} />
                     </Button>
@@ -141,7 +141,7 @@ export default function AdminInboxPage() {
             <>
               <span className="text-[12px] font-medium" style={{ color: TEXT }}>Inbox</span>
               {unreadCount > 0 && (
-                <Badge className="px-2 py-[2px] font-mono text-[10px] font-normal text-[#111]">
+                <Badge className="px-2 py-[2px] font-mono text-[10px] font-normal text-[var(--accent-coral-fg)]">
                   {unreadCount}
                 </Badge>
               )}
@@ -156,10 +156,10 @@ export default function AdminInboxPage() {
               <div key={i} className="flex items-start gap-2 border-b border-border px-3 py-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-[6px]">
-                    <div className="h-3 w-28 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.08)' }} />
-                    <div className="h-2.5 w-10 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.06)' }} />
+                    <div className="h-3 w-28 rounded animate-pulse" style={{ background: 'var(--hover-bg)' }} />
+                    <div className="h-2.5 w-10 rounded animate-pulse" style={{ background: 'var(--hover-bg)' }} />
                   </div>
-                  <div className="h-2.5 w-40 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.05)' }} />
+                  <div className="h-2.5 w-40 rounded animate-pulse" style={{ background: 'var(--hover-bg)' }} />
                 </div>
               </div>
             ))
@@ -176,8 +176,8 @@ export default function AdminInboxPage() {
                 key={m.id}
                 className={cn(
                   'group flex items-start gap-2 border-b border-border px-3 py-3 transition-colors duration-150',
-                  selected?.id === m.id ? 'bg-[#FF6B6B]/[0.06]' : 'hover:bg-white/[0.03]',
-                  checkedIds.has(m.id) && 'bg-white/[0.03]',
+                  selected?.id === m.id ? 'bg-[var(--accent-coral)]/[0.08]' : 'hover:bg-[var(--hover-bg-subtle)]',
+                  checkedIds.has(m.id) && 'bg-[var(--hover-bg-subtle)]',
                 )}
               >
                 {/* Checkbox — visible on hover or when checked */}
@@ -190,7 +190,7 @@ export default function AdminInboxPage() {
                 >
                   <Checkbox
                     checked={checkedIds.has(m.id)}
-                    className="border-[#3F3F46] data-[state=checked]:bg-[#FF6B6B] data-[state=checked]:border-[#FF6B6B]"
+                    className="border-[var(--border-strong)] data-[state=checked]:bg-[var(--accent-coral)] data-[state=checked]:border-[var(--accent-coral)]"
                   />
                 </div>
 
@@ -229,7 +229,7 @@ export default function AdminInboxPage() {
             transition={{ duration: 0.25 }}
             className="flex-1 min-w-0 min-h-[480px] sm:min-h-0"
           >
-            <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-[16px] border-border bg-[#111115] p-0 shadow-none">
+            <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-[16px] border-border bg-[var(--card-surface)] p-0 shadow-none">
               <div className="px-6 py-5 border-b" style={{ borderColor: BORDER }}>
                 <button
                   className="sm:hidden inline-flex items-center gap-1.5 text-[11.5px] mb-3 cursor-pointer bg-transparent border-none p-0"

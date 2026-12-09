@@ -39,7 +39,7 @@ export default function AdminGalleryPage() {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="group relative rounded-[12px] overflow-hidden border"
-                style={{ borderColor: BORDER, background: '#0C0C0F', aspectRatio: '4/3' }}
+                style={{ borderColor: BORDER, background: 'var(--surface)', aspectRatio: '4/3' }}
               >
                 {/* Use img tag since CldImage requires cloud name env var to be set */}
                 {/* ponytail: plain <img> — swap to CldImage once NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME is set */}
@@ -79,9 +79,9 @@ export default function AdminGalleryPage() {
               <div
                 key={item.id}
                 className="flex items-center gap-3 p-4 rounded-[12px] border"
-                style={{ borderColor: BORDER, background: '#0C0C0F' }}
+                style={{ borderColor: BORDER, background: 'var(--surface)' }}
               >
-                <FileText size={18} style={{ color: '#FF6B6B', flexShrink: 0 }} />
+                <FileText size={18} style={{ color: 'var(--accent-coral)', flexShrink: 0 }} />
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] truncate" style={{ color: TEXT }}>{item.publicId}</div>
                   {item.bytes && (
@@ -95,7 +95,7 @@ export default function AdminGalleryPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[11px] px-3 py-1.5 rounded-[7px] border"
-                  style={{ fontFamily: mono, color: '#FF6B6B', borderColor: 'rgba(255,107,107,0.3)' }}
+                  style={{ fontFamily: mono, color: 'var(--accent-coral)', borderColor: BORDER }}
                 >
                   view
                 </a>

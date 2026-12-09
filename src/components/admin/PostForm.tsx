@@ -344,7 +344,7 @@ export function PostForm({
           "sticky top-0 z-20 -mx-7 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background/85 px-7 py-3 backdrop-blur",
           livePreview ? "mb-6" : "mb-10",
         )}>
-          <Button asChild variant="ghost" size="sm" className="h-8 gap-1.5 px-2 font-mono text-[12px] text-[#6E6E78] hover:text-[#FF6B6B]">
+          <Button asChild variant="ghost" size="sm" className="h-8 gap-1.5 px-2 font-mono text-[12px] text-[var(--subtle)] hover:text-[var(--accent-coral)]">
             <Link href="/studio-7f3c9a/blogs">
               <ArrowLeft size={13} /> Blogs
             </Link>
@@ -352,7 +352,7 @@ export function PostForm({
 
           <div className="flex flex-wrap items-center gap-3">
             {autoSaveStatus === 'saving' && (
-              <span className="font-mono text-[11px] text-[#8A8A93]">Saving draft…</span>
+              <span className="font-mono text-[11px] text-[var(--dim)]">Saving draft…</span>
             )}
             {autoSaveStatus === 'saved' && (
               <span className="font-mono text-[11px] text-[#10B981]">Draft saved</span>
@@ -371,7 +371,7 @@ export function PostForm({
                 'inline-flex size-8 cursor-pointer items-center justify-center rounded-md border transition-colors',
                 livePreview
                   ? 'border-primary/45 bg-primary/10 text-primary hover:border-primary/65 hover:bg-primary/15'
-                  : 'border-white/[0.1] bg-transparent text-[#8A8A93] hover:border-white/[0.18] hover:bg-white/[0.05] hover:text-[#EDEDEF]',
+                  : 'border-border bg-transparent text-[var(--dim)] hover:border-[var(--border-strong)] hover:bg-[var(--hover-bg)] hover:text-[var(--text)]',
               )}
             >
               <Eye size={15} />
@@ -381,7 +381,7 @@ export function PostForm({
               variant="outline"
               size="sm"
               onClick={() => setPublicPreviewOpen(true)}
-              className="h-8 gap-1.5 border-white/[0.1] bg-transparent font-mono text-[12px] font-normal text-[#C7C7CE] hover:bg-white/[0.05] hover:text-[#EDEDEF]"
+              className="h-8 gap-1.5 border-border bg-transparent font-mono text-[12px] font-normal text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
             >
               <Maximize2 size={11} /> Preview
             </Button>
@@ -421,7 +421,7 @@ export function PostForm({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Untitled"
                 autoFocus={!isEdit}
-                className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[#313139] focus-visible:ring-0 md:text-[clamp(28px,3.6vw,38px)]"
+                className="h-auto border-none bg-transparent p-0 font-[family-name:var(--font-space-grotesk)] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.15] tracking-[-0.03em] shadow-none placeholder:text-[var(--faint)] focus-visible:ring-0 md:text-[clamp(28px,3.6vw,38px)]"
               />
 
               <Textarea
@@ -431,7 +431,7 @@ export function PostForm({
                 rows={1}
                 className={cn(
                   field,
-                  '-ml-2 mb-6 mt-1 h-auto min-h-9 resize-none py-1.5 text-[15px] leading-relaxed text-[#A1A1AA] md:text-[15px] dark:bg-transparent dark:focus-visible:bg-[#131317]',
+                  '-ml-2 mb-6 mt-1 h-auto min-h-9 resize-none py-1.5 text-[15px] leading-relaxed text-[var(--text-muted)] md:text-[15px] bg-transparent focus-visible:bg-[var(--surface2)]',
                 )}
               />
 
@@ -483,7 +483,7 @@ export function PostForm({
                       <Button
                         type="button"
                         variant="ghost"
-                        className={cn(field, 'w-[180px] justify-start font-mono text-[13px] font-normal', !publishedAt && 'text-[#45454E]')}
+                        className={cn(field, 'w-[180px] justify-start font-mono text-[13px] font-normal', !publishedAt && 'text-[var(--dim)]')}
                       >
                         {publishedAt ? format(new Date(publishedAt), 'MMM d, yyyy') : 'Empty'}
                       </Button>
@@ -519,7 +519,7 @@ export function PostForm({
                             variant="ghost"
                             size="sm"
                             onClick={() => setPublishedAt('')}
-                            className="h-7 px-2 font-mono text-[11.5px] text-[#6E6E78] hover:text-[#EDEDEF]"
+                            className="h-7 px-2 font-mono text-[11.5px] text-[var(--subtle)] hover:text-[var(--text)]"
                           >
                             Clear
                           </Button>
@@ -535,7 +535,7 @@ export function PostForm({
                       <img
                         src={coverImage}
                         alt=""
-                        className="h-9 w-14 shrink-0 rounded-md border border-[#27272A] object-cover"
+                        className="h-9 w-14 shrink-0 rounded-md border border-border object-cover"
                       />
                     )}
                     <Input
@@ -558,7 +558,7 @@ export function PostForm({
                 </Row>
 
                 <Row icon={Clock} label="Read time">
-                  <span className="px-2 font-mono text-[13px] text-[#8A8A93]">
+                  <span className="px-2 font-mono text-[13px] text-[var(--dim)]">
                     {readTime} min · {wordCount.toLocaleString()} words
                   </span>
                 </Row>
@@ -568,7 +568,7 @@ export function PostForm({
 
               {/* Body */}
               <div className="sticky top-[57px] z-10 -mx-2 mb-4 flex items-center justify-between bg-background/85 px-2 py-2.5 backdrop-blur">
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6E78]">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--subtle)]">
                   body · markdown
                 </span>
               </div>
@@ -588,10 +588,10 @@ export function PostForm({
 
           {/* ── Split Live Public Preview ──────────────────────────────────── */}
           {livePreview && (
-            <aside className="min-w-0 overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#09090B] lg:sticky lg:top-[81px] lg:flex lg:h-[calc(100vh-105px)] lg:flex-col">
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-[#0C0C0F] px-5 py-2.5">
+            <aside className="min-w-0 overflow-hidden rounded-[18px] border border-border bg-[var(--bg)] lg:sticky lg:top-[81px] lg:flex lg:h-[calc(100vh-105px)] lg:flex-col">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--surface)] px-5 py-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8A8A93]">
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--dim)]">
                     Live public view
                   </span>
                   <StatusPill label={status} tone={statusTone} />
@@ -599,12 +599,12 @@ export function PostForm({
                 <label
                   htmlFor={followSwitchId}
                   title="Sync preview scroll with editor cursor line"
-                  className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5"
+                  className="flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border border-border bg-[var(--hover-bg-subtle)] px-2 py-0.5"
                 >
                   <span
                     className={cn(
                       'font-mono text-[10px] uppercase tracking-[0.08em] transition-colors',
-                      followCursor ? 'text-[#EDEDEF]' : 'text-[#6E6E78]',
+                      followCursor ? 'text-[var(--text)]' : 'text-[var(--subtle)]',
                     )}
                   >
                     Follow cursor
@@ -614,7 +614,7 @@ export function PostForm({
                     size="sm"
                     checked={followCursor}
                     onCheckedChange={handleFollowCursorChange}
-                    className="border-white/10 data-[state=unchecked]:bg-[#27272A] [&_[data-slot=switch-thumb]]:bg-[#EDEDEF] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[#12080A]"
+                    className="border-border data-[state=unchecked]:bg-[var(--border-strong)] [&_[data-slot=switch-thumb]]:bg-[var(--surface)] data-[state=checked]:[&_[data-slot=switch-thumb]]:bg-[var(--accent-coral-fg)]"
                   />
                 </label>
               </div>

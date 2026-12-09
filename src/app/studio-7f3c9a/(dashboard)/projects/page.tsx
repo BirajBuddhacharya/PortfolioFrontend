@@ -125,7 +125,7 @@ export default function AdminProjectsPage() {
       >
         <Table>
           <TableHeader>
-            <TableRow className="bg-white/[0.02] hover:bg-white/[0.02]">
+            <TableRow className="bg-[var(--hover-bg-subtle)] hover:bg-[var(--hover-bg-subtle)]">
               {["Project", "Tags", "Year", "Status", "Actions"].map((h) => (
                 <TableHead key={h} className={tableHead}>
                   {h}
@@ -165,12 +165,14 @@ export default function AdminProjectsPage() {
                         width="30"
                         height="30"
                         rx="6"
-                        stroke="#26262B"
+                        stroke="currentColor"
+                        className="text-[var(--faint)]"
                         strokeWidth="1.5"
                       />
                       <path
                         d="M10 13h16M10 18h16M10 23h10"
-                        stroke="#3F3F46"
+                        stroke="currentColor"
+                        className="text-[var(--dim)]"
                         strokeWidth="1.5"
                         strokeLinecap="round"
                       />
@@ -207,7 +209,7 @@ export default function AdminProjectsPage() {
                           <Badge
                             key={t.id}
                             variant="outline"
-                            className="border-border bg-white/[0.04] px-[9px] py-[3px] font-mono text-[10.5px] font-normal text-[#A1A1AA]"
+                            className="border-border bg-[var(--hover-bg-subtle)] px-[9px] py-[3px] font-mono text-[10.5px] font-normal text-[var(--text-muted)]"
                           >
                             {t.name}
                           </Badge>
@@ -286,7 +288,7 @@ export default function AdminProjectsPage() {
         onOpenChange={(open) => !open && setPreview(null)}
       >
         <DialogContent
-          className="h-[90vh] bg-[#09090B] border-white/[0.08] p-0 overflow-hidden rounded-[20px] flex flex-col"
+          className="h-[90vh] bg-[var(--bg)] border-border p-0 overflow-hidden rounded-[20px] flex flex-col"
           style={{ maxWidth: "1400px", width: "95vw" }}
         >
           {preview && (
@@ -294,7 +296,7 @@ export default function AdminProjectsPage() {
               {/* Top bar */}
               <div
                 className="flex items-center justify-between px-7 py-3 border-b shrink-0"
-                style={{ borderColor: BORDER, background: "#0C0C0F" }}
+                style={{ borderColor: BORDER, background: "var(--surface)" }}
               >
                 <div className="flex items-center gap-3">
                   <DialogTitle
@@ -310,7 +312,7 @@ export default function AdminProjectsPage() {
                       background:
                         preview.status === ProjectStatus.ACTIVE
                           ? "rgba(16,185,129,0.1)"
-                          : "rgba(255,255,255,0.04)",
+                          : "var(--hover-bg-subtle)",
                       borderColor:
                         preview.status === ProjectStatus.ACTIVE
                           ? "rgba(16,185,129,0.25)"
@@ -339,7 +341,7 @@ export default function AdminProjectsPage() {
               {/* Scrollable content */}
               <div
                 className="flex-1 overflow-y-auto"
-                style={{ color: "#EDEDEF" }}
+                style={{ color: "var(--text)" }}
               >
                 <div className="max-w-[1220px] mx-auto px-8 pt-12 pb-16">
                   <div className="grid gap-12 lg:grid-cols-[200px_minmax(0,1fr)]">
@@ -356,7 +358,7 @@ export default function AdminProjectsPage() {
                           lineHeight: 1.02,
                           letterSpacing: "-0.04em",
                           fontWeight: 600,
-                          color: "#EDEDEF",
+                          color: "var(--text)",
                           margin: "0 0 18px",
                         }}
                       >
@@ -374,8 +376,8 @@ export default function AdminProjectsPage() {
                                 className="text-[11px] uppercase tracking-[0.1em] px-[10px] py-[5px] rounded-[8px] border"
                                 style={{
                                   fontFamily: mono,
-                                  color: "#8A8A93",
-                                  borderColor: "rgba(255,255,255,0.09)",
+                                  color: "var(--dim)",
+                                  borderColor: "var(--border-color)",
                                 }}
                               >
                                 {m}
@@ -387,7 +389,7 @@ export default function AdminProjectsPage() {
                       {preview.summary && (
                         <p
                           className="text-[17px] leading-[1.7] mb-[26px] max-w-[60ch]"
-                          style={{ color: "#A1A1AA" }}
+                          style={{ color: "var(--text-muted)" }}
                         >
                           {preview.summary}
                         </p>
@@ -402,8 +404,8 @@ export default function AdminProjectsPage() {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] font-semibold"
                               style={{
-                                background: "#FF6B6B",
-                                color: "#12080A",
+                                background: "var(--accent-coral)",
+                                color: "var(--accent-coral-fg)",
                                 fontFamily: mono,
                               }}
                             >
@@ -416,8 +418,8 @@ export default function AdminProjectsPage() {
                               href={preview.repo}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] border border-white/[0.14]"
-                              style={{ color: "#EDEDEF", fontFamily: mono }}
+                              className="inline-flex items-center gap-1.5 px-5 py-[11px] rounded-[10px] text-[12.5px] border border-[var(--border-strong)]"
+                              style={{ color: "var(--text)", fontFamily: mono }}
                             >
                               <span>GitHub</span>
                               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -436,7 +438,7 @@ export default function AdminProjectsPage() {
                         <div className="mb-[48px]">
                           <div
                             className="text-[12px] uppercase tracking-[0.1em] mb-4"
-                            style={{ fontFamily: mono, color: "#FF6B6B" }}
+                            style={{ fontFamily: mono, color: "var(--accent-coral)" }}
                           >
                             tags
                           </div>
@@ -444,11 +446,11 @@ export default function AdminProjectsPage() {
                             {preview.tags.map((t) => (
                               <span
                                 key={t.id}
-                                className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-white/[0.08]"
+                                className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-border"
                                 style={{
                                   fontFamily: mono,
-                                  color: "#C7C7CE",
-                                  background: "rgba(255,255,255,0.05)",
+                                  color: "var(--text-secondary)",
+                                  background: "var(--hover-bg-subtle)",
                                 }}
                               >
                                 {t.name}

@@ -34,8 +34,8 @@ import { ImagePickerButton } from "../../../../components/admin/ImagePickerButto
 
 const triggerCls =
   "justify-start rounded-[8px] px-3 py-[9px] text-[13px] font-normal text-left h-auto " +
-  "data-[state=active]:bg-white/[0.06] data-[state=active]:text-[#EDEDEF] " +
-  "data-[state=inactive]:text-[#6E6E78] hover:text-[#EDEDEF] transition-colors max-w-[99%]";
+  "data-[state=active]:bg-[var(--hover-bg)] data-[state=active]:text-[var(--text)] " +
+  "data-[state=inactive]:text-[var(--subtle)] hover:text-[var(--text)] transition-colors max-w-[99%]";
 
 export default function AdminProfilePage() {
   return (
@@ -473,9 +473,9 @@ function HomeTab() {
                 key={i}
                 className="flex items-center gap-1.5 rounded-[8px] border px-3 py-[5px] font-mono text-[12px]"
                 style={{
-                  borderColor: "rgba(255,255,255,0.1)",
+                  borderColor: BORDER,
                   color: TEXT,
-                  background: "#131317",
+                  background: "var(--surface2)",
                 }}
               >
                 {item}
@@ -661,7 +661,7 @@ function EmptyState({ children }: { children: ReactNode }) {
         borderColor: BORDER,
         fontFamily: mono,
         color: MUTED,
-        background: "#0C0C0F",
+        background: "var(--surface2)",
       }}
     >
       {children}

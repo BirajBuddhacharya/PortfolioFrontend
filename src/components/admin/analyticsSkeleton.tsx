@@ -12,7 +12,7 @@ const LINE_PATH =
 function SkeletonBar({ className }: { className?: string }) {
   return (
     <div
-      className={cn('animate-pulse rounded bg-white/[0.06]', className)}
+      className={cn('animate-pulse rounded bg-[var(--hover-bg)]', className)}
     />
   );
 }
@@ -115,10 +115,10 @@ function ListSkeletonRow({ index }: { index: number }) {
   return (
     <div className="flex items-center gap-3">
       <div
-        className="h-2.5 shrink-0 animate-pulse rounded bg-white/[0.06]"
+        className="h-2.5 shrink-0 animate-pulse rounded bg-[var(--hover-bg)]"
         style={{ width: `${96 + (index % 3) * 18}px` }}
       />
-      <div className="h-[5px] flex-1 animate-pulse rounded-full bg-white/[0.05]" />
+      <div className="h-[5px] flex-1 animate-pulse rounded-full bg-[var(--hover-bg-subtle)]" />
       <SkeletonBar className="h-2.5 w-10 shrink-0" />
     </div>
   );
@@ -159,7 +159,7 @@ export function AnalyticsSkeleton({
             key={index}
             className={cn(dashCard, 'h-auto min-h-[280px] p-5')}
           >
-            <div className="mb-4 h-2.5 w-32 animate-pulse rounded bg-white/[0.06]" />
+            <div className="mb-4 h-2.5 w-32 animate-pulse rounded bg-[var(--hover-bg)]" />
             <ChartSkeleton variant="line" height={200} />
           </Card>
         ))}
@@ -173,7 +173,7 @@ export function AnalyticsSkeleton({
       >
         {Array.from({ length: lists }).map((_, index) => (
           <Card key={index} className={cn(dashCard, 'h-auto p-5')}>
-            <div className="mb-4 h-2.5 w-28 animate-pulse rounded bg-white/[0.06]" />
+            <div className="mb-4 h-2.5 w-28 animate-pulse rounded bg-[var(--hover-bg)]" />
             <ListSkeleton rows={5} />
           </Card>
         ))}
