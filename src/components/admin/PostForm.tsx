@@ -500,20 +500,7 @@ export function PostForm({
                         onMonthChange={setCalendarMonth}
                       />
                       <div className="flex items-center justify-between border-t border-border px-3 py-2">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            const today = new Date();
-                            setPublishedAt(format(today, 'yyyy-MM-dd'));
-                            setCalendarMonth(today);
-                          }}
-                          className="h-7 px-2 font-mono text-[11.5px] text-[#FF6B6B] hover:bg-[#FF6B6B]/10 hover:text-[#FF6B6B]"
-                        >
-                          Today
-                        </Button>
-                        {publishedAt && (
+                        {publishedAt ? (
                           <Button
                             type="button"
                             variant="ghost"
@@ -523,7 +510,22 @@ export function PostForm({
                           >
                             Clear
                           </Button>
+                        ) : (
+                          <span />
                         )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            const today = new Date();
+                            setPublishedAt(format(today, 'yyyy-MM-dd'));
+                            setCalendarMonth(today);
+                          }}
+                          className="h-7 px-2 font-mono text-[11.5px] text-[var(--accent-coral)] hover:bg-[var(--accent-coral)]/10 hover:text-[var(--accent-coral)]"
+                        >
+                          Today
+                        </Button>
                       </div>
                     </PopoverContent>
                   </Popover>
