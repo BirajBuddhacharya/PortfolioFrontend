@@ -12,7 +12,8 @@ export function slugify(text: string) {
     .toLowerCase()
     .trim()
     .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-');
+    // Match github-slugger: each space becomes a hyphen (so "A & B" -> "a--b").
+    .replace(/\s/g, '-');
 }
 
 /** Pulls ATX headings out of markdown, skipping anything inside a fenced code block. */
