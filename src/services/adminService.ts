@@ -135,6 +135,7 @@ interface AdminListParams {
   status?: string;
   page?: number;
   size?: number;
+  enabled?: boolean;
 }
 
 /** Full unpaginated list — used only by useAdminPostDetail (edit page, draft-safe). */
@@ -144,9 +145,10 @@ const fetchAllAdminPosts = async () => {
 };
 
 export const useAdminPosts = (params: AdminListParams = {}) => {
-  const { search = '', status = 'all', page = 1, size = 10 } = params;
+  const { search = '', status = 'all', page = 1, size = 10, enabled = true } = params;
   return useQuery({
     queryKey: [QueryKeys.BLOG_ADMIN, { search, status, page, size }],
+    enabled,
     queryFn: async () => {
       const q = new URLSearchParams({ pagination: 'true', page: String(page), size: String(size) });
       if (search) q.set('search', search);

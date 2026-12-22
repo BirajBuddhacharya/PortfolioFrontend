@@ -6,15 +6,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
-  LayoutDashboard,
-  FolderKanban,
-  FileText,
-  User,
-  Briefcase,
-  Mail,
-  Settings,
   LogOut,
-  Images,
   Menu,
   BarChart3,
   KeyRound,
@@ -24,6 +16,10 @@ import { Button } from "@/components/components/ui/button";
 import { Badge } from "@/components/components/ui/badge";
 import { cn } from "@/components/lib/utils";
 import { ThemeToggle } from "../../../components/ThemeToggle";
+import {
+  ADMIN_NAV_ITEMS,
+  AdminCommandTrigger,
+} from "../../../components/admin/AdminCommandPalette";
 import { useAdminInbox, useAdminAbout } from "../../../services/adminService";
 import { useAdminLogout } from "../../../services/authService";
 import {
@@ -64,7 +60,7 @@ export default function AdminLayout({
   const unread = inboxMsgs.filter((m) => !m.read).length;
   const { data: profile, isLoading: profileLoading } = useAdminAbout();
 
-  const activeItem = navItems.find((n) =>
+  const activeItem = ADMIN_NAV_ITEMS.find((n) =>
     n.href === "/studio-7f3c9a" ? pathname === "/studio-7f3c9a" : pathname?.startsWith(n.href),
   );
 
@@ -92,7 +88,7 @@ export default function AdminLayout({
         profile={profile}
         profileLoading={profileLoading}
         unread={unread}
-        navItems={navItems}
+        navItems={ADMIN_NAV_ITEMS}
         router={router}
         logout={logout}
       />
@@ -125,6 +121,7 @@ export default function AdminLayout({
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <AdminCommandTrigger />
             <ThemeToggle variant="admin" />
             <Button
               asChild

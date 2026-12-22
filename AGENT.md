@@ -13,6 +13,16 @@ npx tsc --noEmit     # TypeScript check (no test runner is configured)
 
 > Note: `npm run lint` (`next lint`) currently fails with a circular JSON config issue between `eslint-config-next` and ESLint 9 in `.eslintrc.json`; always run `npx tsc --noEmit` to verify changes.
 
+## Feature Map
+
+`docs/feature-map/` is the verification map for user-facing behavior.
+
+When adding a new UI feature or component:
+
+1. Update the matching file in `docs/feature-map/` (or add a new feature file and list it in `docs/feature-map/README.md`).
+2. Follow the **Feature entry contract** in `docs/feature-map/README.md` (`Sub-features`, `How to get to it (user POV)`, `Driving it with Playwright MCP`, and `Gotchas`).
+3. Inform the user in your final reply which feature-map file was updated or added (or state why no update was needed if the change has no user-facing surface).
+
 ## Architecture
 
 ### Routing
