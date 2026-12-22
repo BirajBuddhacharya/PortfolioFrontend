@@ -8,9 +8,6 @@ import {
   ArrowUpRight,
   LogOut,
   Menu,
-  BarChart3,
-  KeyRound,
-  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/components/ui/button";
 import { Badge } from "@/components/components/ui/badge";
@@ -33,19 +30,6 @@ import {
   heading,
   body,
 } from "../../../components/admin/adminUi";
-
-const navItems: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/studio-7f3c9a", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/studio-7f3c9a/projects", label: "Projects", icon: FolderKanban },
-  { href: "/studio-7f3c9a/blogs", label: "Blogs", icon: FileText },
-  { href: "/studio-7f3c9a/profile", label: "Profile", icon: User },
-  { href: "/studio-7f3c9a/resume", label: "Resume", icon: Briefcase },
-  { href: "/studio-7f3c9a/gallery", label: "Gallery", icon: Images },
-  { href: "/studio-7f3c9a/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/studio-7f3c9a/inbox", label: "Inbox", icon: Mail },
-  { href: "/studio-7f3c9a/api-keys", label: "API Keys", icon: KeyRound },
-  { href: "/studio-7f3c9a/settings", label: "Settings", icon: Settings },
-];
 
 export default function AdminLayout({
   children,
