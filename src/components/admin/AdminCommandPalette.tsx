@@ -13,6 +13,7 @@ import {
   FolderKanban,
   FolderPlus,
   Images,
+  KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -57,6 +58,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/studio-7f3c9a/gallery", label: "Gallery", icon: Images },
   { href: "/studio-7f3c9a/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/studio-7f3c9a/inbox", label: "Inbox", icon: Mail },
+  { href: "/studio-7f3c9a/api-keys", label: "API Keys", icon: KeyRound },
   { href: "/studio-7f3c9a/settings", label: "Settings", icon: Settings },
 ];
 
