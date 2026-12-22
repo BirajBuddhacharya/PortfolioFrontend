@@ -1,21 +1,28 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   ArrowUpRight,
+  BarChart3,
+  Briefcase,
   CornerDownLeft,
   FilePlus2,
   FileText,
   FolderKanban,
   FolderPlus,
+  Images,
+  LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
   Monitor,
   Moon,
   Search,
+  Settings,
   Sun,
+  User,
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/components/ui/badge";
@@ -30,7 +37,7 @@ import {
   clearNewBlogDraft,
   clearNewProjectDraft,
 } from "../../lib/draftStorage";
-import { useAdminPosts } from "../../services/adminService";
+import { useAdminInbox, useAdminPosts } from "../../services/adminService";
 import { useAdminLogout } from "../../services/authService";
 import { useProjects } from "../../services/projectsService";
 import { ACCENT, BORDER, MUTED, TEXT, mono } from "./adminUi";
@@ -40,6 +47,54 @@ export type AdminNavItem = {
   label: string;
   icon: LucideIcon;
 };
+
+export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
+  { href: "/studio-7f3c9a", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/studio-7f3c9a/projects", label: "Projects", icon: FolderKanban },
+  { href: "/studio-7f3c9a/blogs", label: "Blogs", icon: FileText },
+  { href: "/studio-7f3c9a/profile", label: "Profile", icon: User },
+  { href: "/studio-7f3c9a/resume", label: "Resume", icon: Briefcase },
+  { href: "/studio-7f3c9a/gallery", label: "Gallery", icon: Images },
+  { href: "/studio-7f3c9a/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/studio-7f3c9a/inbox", label: "Inbox", icon: Mail },
+  { href: "/studio-7f3c9a/settings", label: "Settings", icon: Settings },
+];
+
+const OPEN_EVENT = "admin-command-palette:open";
+
+export function openAdminCommandPalette() {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT));
+}
+
+export function AdminCommandTrigger() {
+  const [isMac, setIsMac] = useState(false);
+
+  useEffect(() => {
+    setIsMac(
+      typeof navigator !== "undefined" &&
+        /mac|iphone|ipad|ipod/i.test(navigator.platform),
+    );
+  }, []);
+
+  return (
+    <button
+      type="button"
+      onClick={openAdminCommandPalette}
+      aria-label="Open command menu"
+      className="inline-flex h-8 items-center gap-2 rounded-[10px] border border-border bg-transparent px-2.5 sm:px-3 text-[12px] transition-colors duration-150 hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
+      style={{ fontFamily: mono, color: MUTED }}
+    >
+      <Search className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="hidden sm:inline">Search...</span>
+      <kbd
+        className="hidden sm:inline-flex items-center rounded-[5px] border px-1.5 py-[1px] text-[10px] leading-none"
+        style={{ borderColor: BORDER, color: MUTED }}
+      >
+        {isMac ? "⌘K" : "Ctrl K"}
+      </kbd>
+    </button>
+  );
+}
 
 type CommandGroup = "Navigation" | "Blogs" | "Projects" | "Actions" | "Theme";
 
@@ -66,31 +121,25 @@ const GROUP_ORDER: CommandGroup[] = [
 const SEARCH_DEBOUNCE_MS = 300;
 const REMOTE_RESULT_LIMIT = 5;
 
-export function AdminCommandPalette({
-  navItems,
-  unread,
-}: {
-  navItems: AdminNavItem[];
-  unread: number;
-}) {
+export function AdminCommandPalette() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/studio-7f3c9a/login")) return null;
+  return <AdminCommandPaletteDialog />;
+}
+
+function AdminCommandPaletteDialog() {
   const router = useRouter();
   const { setTheme } = useTheme();
   const logout = useAdminLogout();
+  const { data: inboxMsgs = [] } = useAdminInbox();
+  const unread = inboxMsgs.filter((m) => !m.read).length;
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isMac, setIsMac] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setIsMac(
-      typeof navigator !== "undefined" &&
-        /mac|iphone|ipad|ipod/i.test(navigator.platform),
-    );
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -99,8 +148,13 @@ export function AdminCommandPalette({
         setOpen((prev) => !prev);
       }
     };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    const onOpen = () => setOpen(true);
+    document.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener(OPEN_EVENT, onOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -141,7 +195,7 @@ export function AdminCommandPalette({
     isWaitingDebounce || (shouldSearchRemote && (blogsFetching || projectsFetching));
 
   const items = useMemo<CommandItem[]>(() => {
-    const navCommands: CommandItem[] = navItems.map((item) => ({
+    const navCommands: CommandItem[] = ADMIN_NAV_ITEMS.map((item) => ({
       id: `nav:${item.href}`,
       group: "Navigation",
       label: item.label,
@@ -225,7 +279,7 @@ export function AdminCommandPalette({
     ];
 
     return [...navCommands, ...actionCommands, ...themeCommands];
-  }, [navItems, unread, router, logout, setTheme]);
+  }, [unread, router, logout, setTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -319,24 +373,6 @@ export function AdminCommandPalette({
   const activeItem = orderedItems[activeIndex];
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Open command menu"
-        className="inline-flex h-8 items-center gap-2 rounded-[10px] border border-border bg-transparent px-2.5 sm:px-3 text-[12px] transition-colors duration-150 hover:bg-[var(--hover-bg)] hover:text-[var(--text)]"
-        style={{ fontFamily: mono, color: MUTED }}
-      >
-        <Search className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="hidden sm:inline">Search...</span>
-        <kbd
-          className="hidden sm:inline-flex items-center rounded-[5px] border px-1.5 py-[1px] text-[10px] leading-none"
-          style={{ borderColor: BORDER, color: MUTED }}
-        >
-          {isMac ? "⌘K" : "Ctrl K"}
-        </kbd>
-      </button>
-
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
@@ -479,6 +515,5 @@ export function AdminCommandPalette({
           </div>
         </DialogContent>
       </Dialog>
-    </>
   );
 }
