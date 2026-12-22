@@ -90,5 +90,3 @@ Both **Blogs** (`PostForm.tsx`) and **Projects** (`ProjectForm.tsx`) share the s
   - `@/components/lib/utils` → `components/lib/utils.ts`
 - **Tailwind CSS v4** via `@theme` blocks in `src/app/globals.css` (no `tailwind.config.*`).
 - Dark theme palette: `#09090B` background, `#0C0C0F` / `#131317` surfaces, `#FF6B6B` coral accent, `#EDEDEF` primary text; fonts `Space Grotesk`, `JetBrains Mono`, `Sora`.
-- **Date pickers**: Always use the shadcn `Calendar` (`@/components/components/ui/calendar`) inside `Popover` (`@/components/components/ui/popover`) with `date-fns` formatting. Never use native `<input type="date">`.
-- **UI verification**: Always pair accessibility snapshots with a screenshot and a DOM overflow check (`scrollWidth <= clientWidth` on dialogs, cards, and tables) when verifying layout changes in Playwright. Put `min-w-0` on flex/grid children that wrap `<code>` or `<pre>` inside `DialogContent` (which uses CSS `grid`).

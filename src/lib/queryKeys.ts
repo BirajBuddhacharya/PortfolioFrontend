@@ -21,5 +21,4 @@ export enum QueryKeys {
   PUBLIC_PROJECT_DETAIL = "public_project_detail",
   GALLERY = "gallery",
   TAGS = "tags",
-  API_KEYS = "api_keys",
 }
