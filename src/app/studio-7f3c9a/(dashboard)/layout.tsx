@@ -23,6 +23,7 @@ import { Button } from "@/components/components/ui/button";
 import { Badge } from "@/components/components/ui/badge";
 import { cn } from "@/components/lib/utils";
 import { ThemeToggle } from "../../../components/ThemeToggle";
+import { AdminCommandPalette } from "../../../components/admin/AdminCommandPalette";
 import { useAdminInbox, useAdminAbout } from "../../../services/adminService";
 import { useAdminLogout } from "../../../services/authService";
 import {
@@ -123,6 +124,7 @@ export default function AdminLayout({
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <AdminCommandPalette navItems={navItems} unread={unread} />
             <ThemeToggle variant="admin" />
             <Button
               asChild
