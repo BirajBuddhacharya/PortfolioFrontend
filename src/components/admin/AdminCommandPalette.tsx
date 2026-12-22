@@ -7,7 +7,10 @@ import {
   ArrowUpRight,
   CornerDownLeft,
   FilePlus2,
+  FileText,
+  FolderKanban,
   FolderPlus,
+  Loader2,
   LogOut,
   Monitor,
   Moon,
@@ -27,7 +30,9 @@ import {
   clearNewBlogDraft,
   clearNewProjectDraft,
 } from "../../lib/draftStorage";
+import { useAdminPosts } from "../../services/adminService";
 import { useAdminLogout } from "../../services/authService";
+import { useProjects } from "../../services/projectsService";
 import { ACCENT, BORDER, MUTED, TEXT, mono } from "./adminUi";
 
 export type AdminNavItem = {
@@ -36,7 +41,7 @@ export type AdminNavItem = {
   icon: LucideIcon;
 };
 
-type CommandGroup = "Navigation" | "Actions" | "Theme";
+type CommandGroup = "Navigation" | "Blogs" | "Projects" | "Actions" | "Theme";
 
 type CommandItem = {
   id: string;
@@ -45,11 +50,21 @@ type CommandItem = {
   keywords?: string;
   icon: LucideIcon;
   badge?: number;
+  meta?: string;
   danger?: boolean;
   onSelect: () => void;
 };
 
-const GROUP_ORDER: CommandGroup[] = ["Navigation", "Actions", "Theme"];
+const GROUP_ORDER: CommandGroup[] = [
+  "Navigation",
+  "Blogs",
+  "Projects",
+  "Actions",
+  "Theme",
+];
+
+const SEARCH_DEBOUNCE_MS = 300;
+const REMOTE_RESULT_LIMIT = 5;
 
 export function AdminCommandPalette({
   navItems,
@@ -64,6 +79,7 @@ export function AdminCommandPalette({
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMac, setIsMac] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -90,9 +106,39 @@ export function AdminCommandPalette({
   useEffect(() => {
     if (open) {
       setQuery("");
+      setDebouncedQuery("");
       setActiveIndex(0);
     }
   }, [open]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!open || !trimmed) {
+      setDebouncedQuery("");
+      return;
+    }
+    const timer = setTimeout(
+      () => setDebouncedQuery(trimmed),
+      SEARCH_DEBOUNCE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [query, open]);
+
+  const shouldSearchRemote = open && debouncedQuery.length > 0;
+  const { data: blogData, isFetching: blogsFetching } = useAdminPosts({
+    search: debouncedQuery,
+    size: REMOTE_RESULT_LIMIT,
+    enabled: shouldSearchRemote,
+  });
+  const { data: projectData, isFetching: projectsFetching } = useProjects({
+    search: debouncedQuery,
+    size: REMOTE_RESULT_LIMIT,
+    enabled: shouldSearchRemote,
+  });
+  const isWaitingDebounce =
+    open && query.trim().length > 0 && query.trim() !== debouncedQuery;
+  const isSearchingRemote =
+    isWaitingDebounce || (shouldSearchRemote && (blogsFetching || projectsFetching));
 
   const items = useMemo<CommandItem[]>(() => {
     const navCommands: CommandItem[] = navItems.map((item) => ({
@@ -183,12 +229,38 @@ export function AdminCommandPalette({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((item) => {
-      const haystack = `${item.label} ${item.group} ${item.keywords ?? ""}`.toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [items, query]);
+    const staticMatches = q
+      ? items.filter((item) => {
+          const haystack = `${item.label} ${item.group} ${item.keywords ?? ""}`.toLowerCase();
+          return haystack.includes(q);
+        })
+      : items;
+
+    if (!shouldSearchRemote) return staticMatches;
+
+    const blogMatches: CommandItem[] = (blogData?.result ?? []).map((post) => ({
+      id: `blog:${post.id}`,
+      group: "Blogs",
+      label: post.title,
+      icon: FileText,
+      meta: post.status,
+      onSelect: () => router.push(`/studio-7f3c9a/blogs/${post.slug}/edit`),
+    }));
+
+    const projectMatches: CommandItem[] = (projectData?.result ?? []).map(
+      (project) => ({
+        id: `project:${project.id}`,
+        group: "Projects",
+        label: project.title,
+        icon: FolderKanban,
+        meta: project.status,
+        onSelect: () =>
+          router.push(`/studio-7f3c9a/projects/${project.slug}/edit`),
+      }),
+    );
+
+    return [...staticMatches, ...blogMatches, ...projectMatches];
+  }, [items, query, shouldSearchRemote, blogData, projectData, router]);
 
   const grouped = useMemo(
     () =>
@@ -199,19 +271,28 @@ export function AdminCommandPalette({
     [filtered],
   );
 
+  const orderedItems = useMemo(
+    () => grouped.flatMap((section) => section.items),
+    [grouped],
+  );
+
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
 
   useEffect(() => {
-    if (!open || filtered.length === 0) return;
-    const activeId = filtered[activeIndex]?.id;
+    setActiveIndex((prev) => (prev >= orderedItems.length ? 0 : prev));
+  }, [orderedItems.length]);
+
+  useEffect(() => {
+    if (!open || orderedItems.length === 0) return;
+    const activeId = orderedItems[activeIndex]?.id;
     if (!activeId) return;
     const el = listRef.current?.querySelector<HTMLElement>(
       `[data-command-id="${activeId}"]`,
     );
     el?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex, filtered, open]);
+  }, [activeIndex, orderedItems, open]);
 
   const runItem = (item: CommandItem) => {
     setOpen(false);
@@ -219,21 +300,23 @@ export function AdminCommandPalette({
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (filtered.length === 0) return;
+    if (orderedItems.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % filtered.length);
+      setActiveIndex((prev) => (prev + 1) % orderedItems.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      setActiveIndex(
+        (prev) => (prev - 1 + orderedItems.length) % orderedItems.length,
+      );
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const active = filtered[activeIndex];
+      const active = orderedItems[activeIndex];
       if (active) runItem(active);
     }
   };
 
-  const activeItem = filtered[activeIndex];
+  const activeItem = orderedItems[activeIndex];
 
   return (
     <>
@@ -283,7 +366,7 @@ export function AdminCommandPalette({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder="Type a command or search..."
+              placeholder="Search pages, blogs, projects, or commands..."
               role="combobox"
               aria-expanded={open}
               aria-controls="admin-command-list"
@@ -309,13 +392,24 @@ export function AdminCommandPalette({
             aria-label="Commands"
             className="max-h-[340px] overflow-y-auto p-2"
           >
-            {grouped.length === 0 ? (
+            {isSearchingRemote && (
               <div
-                className="py-10 text-center text-[12.5px]"
+                className="flex items-center gap-2 px-2.5 py-2 text-[11.5px]"
                 style={{ fontFamily: mono, color: MUTED }}
               >
-                No commands found.
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <span>Searching blogs &amp; projects...</span>
               </div>
+            )}
+            {grouped.length === 0 ? (
+              !isSearchingRemote && (
+                <div
+                  className="py-10 text-center text-[12.5px]"
+                  style={{ fontFamily: mono, color: MUTED }}
+                >
+                  No commands found.
+                </div>
+              )
             ) : (
               grouped.map((section) => (
                 <div key={section.group} className="mb-2 last:mb-0">
@@ -326,7 +420,7 @@ export function AdminCommandPalette({
                     {section.group}
                   </div>
                   {section.items.map((item) => {
-                    const flatIndex = filtered.indexOf(item);
+                    const flatIndex = orderedItems.indexOf(item);
                     const isActive = flatIndex === activeIndex;
                     const Icon = item.icon;
                     return (
@@ -357,6 +451,14 @@ export function AdminCommandPalette({
                           aria-hidden="true"
                         />
                         <span className="flex-1 truncate">{item.label}</span>
+                        {item.meta && (
+                          <span
+                            className="shrink-0 text-[10px] uppercase tracking-[0.06em] opacity-70"
+                            style={{ color: MUTED }}
+                          >
+                            {item.meta}
+                          </span>
+                        )}
                         {item.badge !== undefined && (
                           <Badge className="px-[7px] py-[2px] text-[9.5px] font-normal text-[var(--accent-coral-fg)]">
                             {item.badge}
