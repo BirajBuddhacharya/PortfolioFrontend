@@ -43,5 +43,6 @@ Keep implementation details out of the map. Name only user paths, stable handles
 * **[Public blog and private share](public-blog-and-share.md)** covers the blog index, post detail with TOC and rich markdown, and `/share/[token]` with copy and PDF export.
 * **[Public about, resume, and contact](public-about-resume-contact.md)** covers the about page, resume view and PDF download, and contact form validation and submission.
 * **[Studio auth and shell](studio-auth-and-shell.md)** covers login, Google OAuth token handoff, middleware protection, sidebar navigation, unread badge, theme toggle, and sign out.
+* **[Studio command palette](studio-command-palette.md)** covers the `Cmd+K` / `Ctrl+K` command menu, top-bar trigger, debounced blog/project search, quick actions, theme switching, and keyboard navigation.
 * **[Studio content editor](studio-content-editor.md)** covers blog and project lists, draft clearing, split live preview, follow cursor, outline navigation, public preview modal, Vim shortcuts, and share link copy.
 * **[Studio management](studio-management.md)** covers profile, resume, gallery uploads, analytics filtering, inbox triage, and settings.
