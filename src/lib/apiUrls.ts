@@ -38,4 +38,7 @@ export enum ApiUrls {
   GALLERY_ITEM = "/gallery/:id",
   TAGS = "/tags",
   TAG_DETAIL = "/tags/:id",
+  API_KEYS = "/api-keys",
+  API_KEY_DETAIL = "/api-keys/:id",
+  API_KEY_REVOKE = "/api-keys/:id/revoke",
 }
