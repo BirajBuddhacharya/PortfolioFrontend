@@ -376,7 +376,7 @@ function AdminCommandPaletteDialog() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[18%] translate-y-0 gap-0 overflow-hidden rounded-[14px] border-border bg-[var(--surface)] p-0 shadow-2xl sm:max-w-[540px]"
+          className="gap-0 overflow-hidden rounded-[14px] border border-[var(--border-color)] bg-[var(--surface)] p-0 shadow-2xl sm:max-w-[680px]"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             inputRef.current?.focus();
@@ -426,7 +426,7 @@ function AdminCommandPaletteDialog() {
             ref={listRef}
             role="listbox"
             aria-label="Commands"
-            className="max-h-[340px] overflow-y-auto p-2"
+            className="max-h-[440px] overflow-y-auto p-2"
           >
             {isSearchingRemote && (
               <div
