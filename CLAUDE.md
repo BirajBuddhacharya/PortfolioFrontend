@@ -13,6 +13,10 @@ npm run lint     # ESLint via Next.js
 
 No test runner is configured.
 
+## Feature Map
+
+When adding a new UI feature or component, update the matching file in `docs/feature-map/` (following the entry contract in `docs/feature-map/README.md`) and tell the user which file was updated or added. See `AGENT.md` for details.
+
 ## Architecture
 
 ### Routing
