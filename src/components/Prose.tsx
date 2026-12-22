@@ -178,6 +178,36 @@ function extractLanguage(children: ReactNode): string | null {
   return null;
 }
 
+function buildSourceAttrs(sourceLine?: number, sourceEndLine?: number) {
+  if (sourceLine === undefined) return undefined;
+  return {
+    'data-source-line': sourceLine,
+    ...(sourceEndLine !== undefined ? { 'data-source-end-line': sourceEndLine } : {}),
+  };
+}
+
+type TableBlockProps = ComponentPropsWithoutRef<'table'> & {
+  node?: unknown;
+  'data-source-line'?: number;
+  'data-source-end-line'?: number;
+};
+
+function TableBlock({
+  node: _node,
+  'data-source-line': sourceLine,
+  'data-source-end-line': sourceEndLine,
+  ...props
+}: TableBlockProps) {
+  void _node;
+  const sourceAttrs = buildSourceAttrs(sourceLine, sourceEndLine);
+
+  return (
+    <div className="prose-table-wrapper" {...sourceAttrs}>
+      <table {...props} />
+    </div>
+  );
+}
+
 type CodeBlockProps = ComponentPropsWithoutRef<'pre'> & {
   node?: unknown;
   'data-source-line'?: number;
@@ -202,13 +232,7 @@ function CodeBlock({
     };
   }, []);
 
-  const sourceAttrs =
-    sourceLine !== undefined
-      ? {
-          'data-source-line': sourceLine,
-          ...(sourceEndLine !== undefined ? { 'data-source-end-line': sourceEndLine } : {}),
-        }
-      : undefined;
+  const sourceAttrs = buildSourceAttrs(sourceLine, sourceEndLine);
 
   const wrapCustom = (content: ReactNode) =>
     sourceAttrs ? <div {...sourceAttrs}>{content}</div> : content;
@@ -307,7 +331,7 @@ export function Prose({
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, splitSetextRules]}
         rehypePlugins={rehypePlugins}
-        components={{ pre: CodeBlock }}
+        components={{ pre: CodeBlock, table: TableBlock }}
       >
         {children}
       </ReactMarkdown>

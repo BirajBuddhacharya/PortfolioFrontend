@@ -663,10 +663,17 @@ body {
   margin: 1.75rem 0;
 }
 
+.prose-spew .prose-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.375rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
 .prose-spew table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.375rem 0;
+  margin: 0;
   font-size: 0.875rem;
 }
 
@@ -1027,6 +1034,10 @@ body {
   .prose-spew p {
     orphans: 3;
     widows: 3;
+  }
+
+  .prose-spew .prose-table-wrapper {
+    overflow: visible;
   }
 
   .prose-spew table {
