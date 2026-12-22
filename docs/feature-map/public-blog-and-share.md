@@ -1,0 +1,36 @@
+# Public blog and private share
+
+The blog presents published articles with a highlighted latest post and renders full markdown posts including headings, code blocks, math, Mermaid diagrams, and metrics grids. Draft or unlisted posts can also be shared via `/share/[token]` with copy-markdown and PDF export controls.
+
+## Sub-features
+
+* `blog-index`: Displays the newest post as a featured card (`latest`) and remaining posts below on `/blog`, or an empty state when none exist.
+* `blog-detail`: Renders `/blog/[slug]` with back link to `/blog`, metadata, cover image, `Prose` markdown, and desktop `Toc`.
+* `blog-rich-blocks`: Renders fenced `mermaid`, `katex`/`math`, and `metrics`/`stats` blocks plus syntax-highlighted code and GFM tables.
+* `share-view`: Renders a post privately at `/share/[token]` without requiring public listing status.
+* `share-copy`: Copies rich markdown content from the private share toolbar (`Copy` → `Copied`).
+* `share-export-pdf`: Generates and downloads a PDF of the post from the private share toolbar (`Export PDF`).
+
+## How to get to it (user POV)
+
+* Choose `Blog` in the navbar or footer to open `/blog`.
+* Click a blog preview item on `/` to open `/blog/[slug]`.
+* Open a private share URL `/share/<token>` copied from Studio.
+
+## Driving it with Playwright MCP
+
+Preconditions: App is reachable at `http://127.0.0.1:3000` with at least one published blog post containing headings (and optionally tables, Mermaid, or KaTeX blocks), plus one valid `shareToken` for share-route checks.
+
+* Open blog index: `browser_navigate` to `http://127.0.0.1:3000/blog` and `browser_snapshot` → Featured `latest` card (if posts exist) and subsequent posts render with titles, dates, and read times.
+* Open post detail: Click a post link via `browser_click`, then `browser_snapshot` → URL matches `/blog/<slug>`, article body renders inside `Prose`, and back link points to `/blog`.
+* Check TOC anchors: At `>= 1024px`, click a heading link inside `Toc` → Heading slug matches the rendered heading `id` and scrolls into view.
+* Open share link: `browser_navigate` to `http://127.0.0.1:3000/share/<token>` and `browser_snapshot` → Private share banner/controls appear along with `Copy` and `Export PDF` buttons.
+* Copy markdown: Click button with accessible name `Copy` via `browser_click` → Accessible label briefly switches to `Copied`.
+* Export PDF: Click button `Export PDF` via `browser_click` → Button shows `Exporting...` while generating the PDF, then returns to `Export PDF` without error toast.
+
+## Gotchas
+
+* `Copy` and `Export PDF` controls only render when `privateShare` is true (`/share/[token]`), not on standard `/blog/[slug]` pages.
+* `Toc` is hidden below `lg` (`1024px`) viewports.
+* Heading slugs must match `github-slugger` output; if a TOC link does not scroll, check duplicate or punctuated headings.
+* Wide markdown tables inside posts should scroll horizontally inside their container rather than overflowing the viewport.
