@@ -12,6 +12,7 @@ import { Check, Copy } from 'lucide-react';
 import { MermaidDiagram } from './MermaidDiagram';
 import { MetricsGrid } from './MetricsGrid';
 import { KatexBlock } from './KatexBlock';
+import { MediaPreviewModal, type PreviewMedia } from './MediaPreviewModal';
 
 interface HastNode {
   type?: string;
@@ -309,6 +310,8 @@ export function Prose({
   children: string;
   trackSourceLines?: boolean;
 }) {
+  const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
+
   const rehypePlugins = useMemo(
     () => [
       ...(trackSourceLines ? [annotateSourceLines] : []),
@@ -326,15 +329,75 @@ export function Prose({
     [trackSourceLines],
   );
 
+  const components = useMemo(
+    () => ({
+      pre: CodeBlock,
+      table: TableBlock,
+      img: ({
+        node: _node,
+        className,
+        src,
+        alt,
+        onClick,
+        onKeyDown,
+        ...props
+      }: ComponentPropsWithoutRef<'img'> & { node?: unknown }) => {
+        void _node;
+        const canPreview = typeof src === 'string' && src.length > 0;
+        const openPreview = () => {
+          if (canPreview) setPreviewMedia({ kind: 'image', src, alt });
+        };
+
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            {...props}
+            src={src}
+            alt={alt ?? ''}
+            role={canPreview ? 'button' : undefined}
+            tabIndex={canPreview ? 0 : undefined}
+            onClick={(e) => {
+              onClick?.(e);
+              if (!e.defaultPrevented) openPreview();
+            }}
+            onKeyDown={(e) => {
+              onKeyDown?.(e);
+              if (!e.defaultPrevented && canPreview && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                openPreview();
+              }
+            }}
+            className={[
+              className,
+              canPreview
+                ? 'cursor-zoom-in transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]'
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          />
+        );
+      },
+    }),
+    [],
+  );
+
   return (
     <div className="prose-spew">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, splitSetextRules]}
         rehypePlugins={rehypePlugins}
-        components={{ pre: CodeBlock, table: TableBlock }}
+        components={components}
       >
         {children}
       </ReactMarkdown>
+      <MediaPreviewModal
+        open={previewMedia !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreviewMedia(null);
+        }}
+        media={previewMedia}
+      />
     </div>
   );
 }

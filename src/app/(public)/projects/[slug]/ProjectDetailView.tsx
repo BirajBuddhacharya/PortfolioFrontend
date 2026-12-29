@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, Pencil } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Pencil, ZoomIn } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { parseHeadings } from '../../../../lib/markdown';
 import { handleNotionCopy } from '../../../../lib/notionCopy';
 import { recordProjectView } from '../../../../services/projectsService';
@@ -33,6 +34,7 @@ export function ProjectDetailView({
 }) {
   const hasHeadings = useMemo(() => parseHeadings(project.content ?? '').length > 0, [project.content]);
   const recordedRef = useRef(false);
+  const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
 
   useEffect(() => {
     if (!trackView || !project.slug || recordedRef.current) return;
@@ -149,7 +151,19 @@ export function ProjectDetailView({
 
           {project.coverImage && (
             <div
-              className="overflow-hidden rounded-[18px] border border-border mb-[48px]"
+              role="button"
+              tabIndex={0}
+              aria-label={`Preview cover image: ${project.title}`}
+              onClick={() =>
+                setPreviewMedia({ kind: 'image', src: project.coverImage!, alt: project.title })
+              }
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setPreviewMedia({ kind: 'image', src: project.coverImage!, alt: project.title });
+                }
+              }}
+              className="group relative overflow-hidden rounded-[18px] border border-border mb-[48px] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
               style={{ background: 'var(--surface)' }}
             >
               <img
@@ -158,6 +172,13 @@ export function ProjectDetailView({
                 className="w-full object-cover"
                 style={{ maxHeight: 420 }}
               />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--surface-glass-strong)] px-2 py-1 font-mono text-[10.5px] text-[var(--dim)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                <ZoomIn className="h-3 w-3" />
+                <span>Zoom</span>
+              </span>
             </div>
           )}
 
@@ -189,23 +210,49 @@ export function ProjectDetailView({
             <div className="pb-5">
               <SectionLabel>gallery</SectionLabel>
               <div className="grid gap-[14px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-                {project.gallery.map((g, i) => (
-                  <div
-                    key={i}
-                    className="overflow-hidden rounded-[14px] border border-border transition-colors duration-200"
-                    style={{ aspectRatio: '16/10', background: 'linear-gradient(135deg, var(--surface2), var(--surface))' }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,107,107,0.4)'; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-color)'; }}
-                  >
-                    <img src={g} alt={`${project.title} screenshot ${i + 1}`} className="w-full h-full object-cover" />
-                  </div>
-                ))}
+                {project.gallery.map((g, i) => {
+                  const galleryAlt = `${project.title} screenshot ${i + 1}`;
+                  return (
+                    <div
+                      key={i}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Preview ${galleryAlt}`}
+                      onClick={() => setPreviewMedia({ kind: 'image', src: g, alt: galleryAlt })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setPreviewMedia({ kind: 'image', src: g, alt: galleryAlt });
+                        }
+                      }}
+                      className="group relative overflow-hidden rounded-[14px] border border-border transition-colors duration-200 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
+                      style={{ aspectRatio: '16/10', background: 'linear-gradient(135deg, var(--surface2), var(--surface))' }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,107,107,0.4)'; }}
+                      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-color)'; }}
+                    >
+                      <img src={g} alt={galleryAlt} className="w-full h-full object-cover" />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--surface-glass-strong)] px-1.5 py-1 font-mono text-[10px] text-[var(--dim)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      >
+                        <ZoomIn className="h-3 w-3" />
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
           </div>
         </motion.div>
       </main>
+      <MediaPreviewModal
+        open={previewMedia !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreviewMedia(null);
+        }}
+        media={previewMedia}
+      />
     </div>
   );
 }
