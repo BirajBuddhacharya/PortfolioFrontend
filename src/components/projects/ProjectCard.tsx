@@ -6,16 +6,21 @@ import type { Project } from "../../types/project";
 
 export function ProjectCard({
   p,
+  coverHeight,
 }: {
   p: Project;
   coverHeight?: number;
 }) {
   const accent = p.coverAccent ?? p.coverColor ?? "#FF6B6B";
+  const hasCustomHeight =
+    typeof coverHeight === "number" &&
+    Number.isFinite(coverHeight) &&
+    coverHeight > 0;
 
   return (
     <Link
       href={`/projects/${p.slug}`}
-      className="flex h-full flex-col rounded-[18px] overflow-hidden border border-border transition-all duration-[0.35s]"
+      className={`flex flex-col rounded-[18px] overflow-hidden border border-border transition-all duration-[0.35s]${hasCustomHeight ? "" : " h-full"}`}
       style={{ background: "var(--surface)", color: "inherit" }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLElement;
@@ -28,10 +33,11 @@ export function ProjectCard({
         el.style.boxShadow = "none";
       }}
     >
-      {/* Uniform 16:10 cover */}
+      {/* Cover */}
       <div
-        className="relative aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-border"
+        className={`relative w-full shrink-0 overflow-hidden border-b border-border${hasCustomHeight ? "" : " aspect-[16/10]"}`}
         style={{
+          ...(hasCustomHeight ? { height: coverHeight } : {}),
           background: `linear-gradient(140deg, ${accent}18 0%, var(--surface2) 70%)`,
         }}
       >
