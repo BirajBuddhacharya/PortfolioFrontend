@@ -88,6 +88,16 @@ export interface GaPerformanceResponse {
 
 export type ContentAnalyticsType = 'blog' | 'project';
 
+export interface ContentAnalyticsTimeseriesPoint {
+  date: string;
+  label: string;
+  views: number;
+  uniqueIps?: number;
+  gaPageviews?: number;
+  gaUsers?: number;
+  avgEngagementTime?: number;
+}
+
 export interface ContentAnalyticsSummaryResponse {
   type: ContentAnalyticsType;
   range: GaRange;
@@ -98,6 +108,7 @@ export interface ContentAnalyticsSummaryResponse {
     gaUsers: number;
     avgEngagementTime: number;
   };
+  timeseries?: ContentAnalyticsTimeseriesPoint[];
   countries: { country: string; views: number }[];
   items: {
     id: string;
