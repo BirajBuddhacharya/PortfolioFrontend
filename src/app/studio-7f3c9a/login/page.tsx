@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, Lock } from "lucide-react";
 import { useAdminLogin } from "../../../services/authService";
 import { setTokens } from "../../../lib/authToken";
+import { ADMIN_LOGIN, safeAdminNext } from "../../../lib/authRedirect";
 
 const BG = "var(--bg)";
 const CARD = "var(--card-surface)";
@@ -31,21 +32,23 @@ export default function AdminLoginPage() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
     const refreshToken = params.get("refreshToken");
+    const next = safeAdminNext(params.get("next"));
     if (token) {
       setTokens({ accessToken: token, refreshToken: refreshToken ?? undefined });
-      window.history.replaceState({}, "", "/studio-7f3c9a/login");
-      router.replace("/studio-7f3c9a");
+      window.history.replaceState({}, "", ADMIN_LOGIN);
+      router.replace(next);
     }
   }, [router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
+    const next = safeAdminNext(new URLSearchParams(window.location.search).get("next"));
     login(
       { email: email.trim(), password },
       {
         onSuccess: () => {
-          router.replace("/studio-7f3c9a");
+          router.replace(next);
           router.refresh();
         },
       },

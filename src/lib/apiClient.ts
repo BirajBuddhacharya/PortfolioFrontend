@@ -6,6 +6,7 @@ import {
   getToken,
   setTokens,
 } from './authToken';
+import { ADMIN_LOGIN, buildLoginRedirectUrl } from './authRedirect';
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
@@ -65,8 +66,8 @@ api.interceptors.response.use(
     // backend rejected the token — drop it so the middleware keeps /studio-7f3c9a gated
     if (status === 401 || status === 403) {
       clearToken();
-      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/studio-7f3c9a/login')) {
-        window.location.href = '/studio-7f3c9a/login';
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith(ADMIN_LOGIN)) {
+        window.location.href = buildLoginRedirectUrl(window.location.pathname, window.location.search);
       }
     }
 
