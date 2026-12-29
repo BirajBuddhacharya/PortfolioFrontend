@@ -428,6 +428,21 @@ export default function AdminProjectsPage() {
                         </div>
                       )}
 
+                      {preview.coverImage?.trim() && (
+                        <div
+                          className="overflow-hidden rounded-[18px] border border-border mb-[48px]"
+                          style={{ background: "var(--surface)" }}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={preview.coverImage.trim()}
+                            alt={preview.title}
+                            className="w-full object-cover"
+                            style={{ maxHeight: 420 }}
+                          />
+                        </div>
+                      )}
+
                       {preview.content && (
                         <div className="mb-[48px]">
                           <Prose>{preview.content}</Prose>
