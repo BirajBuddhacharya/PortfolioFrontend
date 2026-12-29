@@ -48,6 +48,31 @@ function mixDarkSurface(accent: Rgba, weight: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+const XY_BAR_PALETTE = [
+  "#ff6b6b",
+  "#fde68a",
+  "#34d399",
+  "#a78bfa",
+  "#f4a261",
+  "#fb7185",
+  "#e4e4e7",
+  "#ff9e9e",
+];
+
+function colorizeSingleSeriesXyBars(svgEl: SVGSVGElement): void {
+  const role = (svgEl.getAttribute("aria-roledescription") ?? "").toLowerCase();
+  if (role !== "xychart") return;
+  const barPlots = svgEl.querySelectorAll<SVGGElement>('[class*="bar-plot-"]');
+  if (barPlots.length !== 1) return;
+  const rects = barPlots[0].querySelectorAll<SVGRectElement>("rect");
+  if (rects.length < 2) return;
+  rects.forEach((rect, i) => {
+    const color = XY_BAR_PALETTE[i % XY_BAR_PALETTE.length];
+    rect.setAttribute("fill", color);
+    rect.style.setProperty("fill", color);
+  });
+}
+
 const SKIP_LIGHT_REMAP_ROLES = new Set([
   "pie",
   "quadrantChart",
@@ -369,8 +394,7 @@ async function loadMermaidWithRetry(retries = 2): Promise<Mermaid> {
           yAxisLabelColor: "#c7c7ce",
           yAxisTickColor: "#3f3f4a",
           yAxisLineColor: "#3f3f4a",
-          plotColorPalette:
-            "#ff6b6b,#fde68a,#ff9e9e,#a78bfa,#34d399,#f4a261,#e4e4e7,#fb7185",
+          plotColorPalette: XY_BAR_PALETTE.join(","),
         },
       },
     });
@@ -460,6 +484,7 @@ export function MermaidDiagram({ code }: { code: string }) {
     const svgEl = host.querySelector("svg");
     if (!(svgEl instanceof SVGSVGElement)) return;
     normalizeDarkDiagramNodes(svgEl);
+    colorizeSingleSeriesXyBars(svgEl);
     return attachChartHover(svgEl, code, setHover);
   }, [svg, showCode, error, code]);
 

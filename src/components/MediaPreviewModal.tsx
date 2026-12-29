@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Download,
+  Maximize2,
+  Minimize2,
   RefreshCw,
   RotateCcw,
   RotateCw,
@@ -47,6 +49,21 @@ function toSafeFilename(label: string): string {
 const iconBtnClass =
   'inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-[var(--dim)] transition-colors hover:border-[var(--border-color)] hover:bg-[var(--hover-bg)] hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)] disabled:cursor-not-allowed disabled:opacity-40';
 
+function toStandaloneSvg(rawSvg: string): string {
+  const doc = new DOMParser().parseFromString(rawSvg, 'text/html');
+  const svg = doc.querySelector('svg');
+  if (!svg) return rawSvg;
+  if (!svg.getAttribute('xmlns')) {
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  }
+  svg.querySelectorAll('foreignObject > *').forEach((el) => {
+    if (!el.getAttribute('xmlns')) {
+      el.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    }
+  });
+  return new XMLSerializer().serializeToString(svg);
+}
+
 export function MediaPreviewModal({
   open,
   onOpenChange,
@@ -56,6 +73,7 @@ export function MediaPreviewModal({
   const [rotation, setRotation] = useState(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{
@@ -77,6 +95,7 @@ export function MediaPreviewModal({
     setRotation(0);
     setPan({ x: 0, y: 0 });
     setIsDragging(false);
+    setExpanded(false);
     dragStartRef.current = null;
   }, [open, mediaKey]);
 
@@ -139,9 +158,7 @@ export function MediaPreviewModal({
     if (!media) return;
 
     if (media.kind === 'svg') {
-      const svgMarkup = media.svg.includes('xmlns=')
-        ? media.svg
-        : media.svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      const svgMarkup = toStandaloneSvg(media.svg);
       const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -168,7 +185,11 @@ export function MediaPreviewModal({
     <Dialog open={open && media !== null} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[78vh] w-[90vw] max-w-[960px] flex-col gap-0 overflow-hidden rounded-[14px] border border-[var(--border-color)] bg-[var(--surface)] p-0 text-[var(--text)] shadow-2xl sm:max-w-[960px]"
+        className={`flex flex-col gap-0 overflow-hidden rounded-[14px] border border-[var(--border-color)] bg-[var(--surface)] p-0 text-[var(--text)] shadow-2xl transition-[width,height,max-width] duration-150 ${
+          expanded
+            ? 'h-[calc(100vh-32px)] w-[calc(100vw-32px)] max-w-none sm:max-w-none'
+            : 'h-[78vh] w-[90vw] max-w-[960px] sm:max-w-[960px]'
+        }`}
       >
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border-color)] bg-[var(--surface)] px-4 py-2.5">
           <div className="min-w-0 flex-1 pr-2">
@@ -258,6 +279,20 @@ export function MediaPreviewModal({
               className={iconBtnClass}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-label={expanded ? 'Collapse preview' : 'Expand preview'}
+              aria-pressed={expanded}
+              title={expanded ? 'Collapse' : 'Expand'}
+              className={iconBtnClass}
+            >
+              {expanded ? (
+                <Minimize2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
             <button
               type="button"
