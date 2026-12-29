@@ -14,7 +14,6 @@ const MAX_TAGS_LENGTH = 8;
 function ProjectCardItem({ p, index }: { p: Project; index: number }) {
   return (
     <motion.div
-      layout
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
@@ -23,9 +22,9 @@ function ProjectCardItem({ p, index }: { p: Project; index: number }) {
         delay: index * 0.05,
         ease: [0.2, 0.8, 0.2, 1],
       }}
-      className="h-full"
+      className="mb-5 break-inside-avoid"
     >
-      <ProjectCard p={p} />
+      <ProjectCard p={p} coverHeight={p.coverHeight} />
     </motion.div>
   );
 }
@@ -205,10 +204,10 @@ export function ProjectsView({
           )
         )}
 
-        {/* Aligned CSS Grid */}
+        {/* Masonry columns */}
         {initialProjects.length > 0 && (
-          <div className="grid grid-cols-1 gap-5 pb-10 sm:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
+          <div className="columns-1 gap-5 pb-10 sm:columns-2 lg:columns-3">
+            <AnimatePresence>
               {visible.map((p, i) => (
                 <ProjectCardItem key={p.id} p={p} index={i} />
               ))}
