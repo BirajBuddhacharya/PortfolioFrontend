@@ -143,7 +143,8 @@ export function AnalyticsSkeleton({
   charts?: number;
   lists?: number;
 }) {
-  const statColumns = stats >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+  const statColumns =
+    stats >= 5 ? 'lg:grid-cols-5' : stats === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
 
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-live="polite">

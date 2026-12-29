@@ -119,8 +119,21 @@ const COUNTRY_ALIASES: Record<string, string> = {
   'taiwan, province of china': 'taiwan',
 };
 
+const regionNames =
+  typeof Intl !== 'undefined' && 'DisplayNames' in Intl
+    ? new Intl.DisplayNames(['en'], { type: 'region' })
+    : null;
+
+function expandIsoCountry(name: string) {
+  const trimmed = name.trim();
+  if (/^[A-Za-z]{2}$/.test(trimmed) && regionNames) {
+    return regionNames.of(trimmed.toUpperCase()) ?? trimmed;
+  }
+  return trimmed;
+}
+
 function canonicalCountry(name: string) {
-  const key = name.trim().toLowerCase().replace(/\u2019/g, "'");
+  const key = expandIsoCountry(name).toLowerCase().replace(/\u2019/g, "'");
   return COUNTRY_ALIASES[key] ?? key;
 }
 
@@ -320,9 +333,9 @@ export function VisitorsMapCard({
                   <div
                     className="truncate text-[12px]"
                     style={{ color: TEXT2 }}
-                    title={country.country}
+                    title={expandIsoCountry(country.country)}
                   >
-                    {country.country}
+                    {expandIsoCountry(country.country)}
                   </div>
                   <div
                     className="mt-1 h-[3px] w-full max-w-[120px] overflow-hidden rounded-full"

@@ -102,7 +102,10 @@ export function Delta({
 }) {
   if (value === null) {
     return (
-      <span className="text-[11px]" style={{ fontFamily: mono, color: MUTED }}>
+      <span
+        className="whitespace-nowrap text-[11px]"
+        style={{ fontFamily: mono, color: MUTED }}
+      >
         no prior data
       </span>
     );
@@ -128,12 +131,20 @@ export function Sparkline({
   series,
   color,
   id,
+  labels,
+  valueFormatter,
 }: {
   series: number[];
   color: string;
   id: string;
+  labels?: string[];
+  valueFormatter?: (value: number) => string;
 }) {
-  const data = series.map((value, index) => ({ index, value }));
+  const data = series.map((value, index) => ({
+    index,
+    value,
+    label: labels?.[index] ?? '',
+  }));
   return (
     <ResponsiveContainer width="100%" height={48}>
       <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
@@ -143,6 +154,38 @@ export function Sparkline({
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
+        <Tooltip
+          cursor={{ stroke: 'var(--border-strong)', strokeDasharray: '3 3' }}
+          content={({ active, payload }) => {
+            if (!active || !payload?.length) return null;
+            const point = payload[0]?.payload as
+              | { value?: number; label?: string }
+              | undefined;
+            const val = Number(point?.value ?? 0);
+            const formatted = valueFormatter
+              ? valueFormatter(val)
+              : formatCount(val);
+            return (
+              <div
+                className="rounded-[8px] border px-2 py-1 shadow-md"
+                style={{
+                  borderColor: BORDER,
+                  background: 'var(--surface)',
+                  fontFamily: mono,
+                }}
+              >
+                {point?.label && (
+                  <div className="text-[9.5px]" style={{ color: MUTED }}>
+                    {formatAxisTick(point.label)}
+                  </div>
+                )}
+                <div className="text-[11px] font-medium" style={{ color: TEXT }}>
+                  {formatted}
+                </div>
+              </div>
+            );
+          }}
+        />
         <Area
           type="monotone"
           dataKey="value"
@@ -150,6 +193,7 @@ export function Sparkline({
           strokeWidth={1.6}
           fill={`url(#spark-${id})`}
           dot={false}
+          activeDot={{ r: 3, strokeWidth: 1.5, stroke: '#fff', fill: color }}
           isAnimationActive={false}
         />
       </AreaChart>
@@ -165,6 +209,8 @@ export function StatCard({
   color,
   invertDelta,
   index = 0,
+  labels,
+  valueFormatter,
 }: {
   label: string;
   value: string;
@@ -173,6 +219,8 @@ export function StatCard({
   color: string;
   invertDelta?: boolean;
   index?: number;
+  labels?: string[];
+  valueFormatter?: (value: number) => string;
 }) {
   const id = label.replace(/[^a-z0-9]/gi, '-').toLowerCase();
 
@@ -189,9 +237,9 @@ export function StatCard({
         >
           {label}
         </div>
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
           <div
-            className="text-[26px] font-semibold leading-none"
+            className="whitespace-nowrap text-[24px] font-semibold leading-none"
             style={{ fontFamily: 'var(--font-space-grotesk)', color: TEXT }}
           >
             {value}
@@ -199,7 +247,13 @@ export function StatCard({
           <Delta value={delta} invert={invertDelta} />
         </div>
         <div className="-mx-2 mt-auto pt-3">
-          <Sparkline series={series} color={color} id={id} />
+          <Sparkline
+            series={series}
+            color={color}
+            id={id}
+            labels={labels}
+            valueFormatter={valueFormatter}
+          />
         </div>
       </Card>
     </motion.div>
@@ -445,7 +499,7 @@ export function DataTable({
               <th
                 key={column.key}
                 className={cn(
-                  'pb-2 text-[10px] font-normal uppercase tracking-[0.1em]',
+                  'whitespace-nowrap pb-3 pr-5 text-[10px] font-normal uppercase tracking-[0.1em] last:pr-0',
                   column.align === 'right' ? 'text-right' : 'text-left',
                 )}
                 style={{ fontFamily: mono, color: MUTED }}
@@ -471,8 +525,10 @@ export function DataTable({
                 <td
                   key={column.key}
                   className={cn(
-                    'py-2 text-[12px]',
-                    column.align === 'right' ? 'text-right' : 'text-left',
+                    'py-3.5 pr-5 text-[12.5px] last:pr-0',
+                    column.align === 'right'
+                      ? 'whitespace-nowrap text-right'
+                      : 'text-left',
                   )}
                   style={{
                     color: column.key === columns[0].key ? TEXT2 : MUTED,

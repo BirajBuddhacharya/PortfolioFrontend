@@ -116,6 +116,7 @@ export function ContentAnalyticsDetailView({
               value={formatCount(data.summary.totalViews)}
               delta={null}
               series={data.timeseries.map((point) => point.views)}
+              labels={data.timeseries.map((point) => point.label)}
               color={CHART_COLORS.accent}
               index={0}
             />
