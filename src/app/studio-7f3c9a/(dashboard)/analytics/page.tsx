@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useCallback } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Tabs,
@@ -10,11 +11,15 @@ import {
 } from '@/components/components/ui/tabs';
 import { apiErrorMessage } from '../../../../lib/apiClient';
 import {
+  useContentAnalytics,
   useGaPerformance,
   useGaRequests,
   useGaVisitors,
 } from '../../../../services/analyticsService';
-import type { GaRange } from '../../../../types/analytics';
+import type {
+  ContentAnalyticsType,
+  GaRange,
+} from '../../../../types/analytics';
 import {
   AnalyticsError,
   ChartCard,
@@ -41,7 +46,13 @@ const tabTrigger =
   'text-[var(--subtle)] data-[state=active]:text-[var(--text)] hover:text-[var(--text)] ' +
   'data-[state=active]:after:bg-[var(--accent-coral)]';
 
-const ANALYTICS_TABS = ['requests', 'visitors', 'performance'] as const;
+const ANALYTICS_TABS = [
+  'requests',
+  'visitors',
+  'performance',
+  'blog',
+  'projects',
+] as const;
 type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 
 function isAnalyticsTab(value: string | null): value is AnalyticsTab {
@@ -109,6 +120,12 @@ function AnalyticsDashboard() {
             <TabsTrigger value="performance" className={tabTrigger}>
               Performance
             </TabsTrigger>
+            <TabsTrigger value="blog" className={tabTrigger}>
+              Blog
+            </TabsTrigger>
+            <TabsTrigger value="projects" className={tabTrigger}>
+              Projects
+            </TabsTrigger>
           </TabsList>
 
           <AnalyticsTimeFilter
@@ -129,6 +146,12 @@ function AnalyticsDashboard() {
         </TabsContent>
         <TabsContent value="performance">
           <PerformanceTab range={filter.range} />
+        </TabsContent>
+        <TabsContent value="blog">
+          <ContentTab type="blog" range={filter.range} />
+        </TabsContent>
+        <TabsContent value="projects">
+          <ContentTab type="project" range={filter.range} />
         </TabsContent>
       </Tabs>
     </div>
@@ -498,6 +521,115 @@ function PerformanceTab({ range }: { range: GaRange }) {
       >
         Source: Google Analytics 4. Percent changes compare this range to the
         previous period of the same length.
+      </div>
+    </div>
+  );
+}
+
+function ContentTab({
+  type,
+  range,
+}: {
+  type: ContentAnalyticsType;
+  range: GaRange;
+}) {
+  const { data, isLoading, error } = useContentAnalytics(type, range);
+
+  if (isLoading) return <AnalyticsSkeleton stats={5} charts={0} lists={2} />;
+  if (error || !data) {
+    return <AnalyticsError message={apiErrorMessage(error)} />;
+  }
+
+  const routeSegment = type === 'blog' ? 'blog' : 'projects';
+  const titleLabel = type === 'blog' ? 'Blog post' : 'Project';
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCard
+          label="Total views"
+          value={formatCount(data.summary.totalViews)}
+          delta={null}
+          series={[]}
+          color={CHART_COLORS.accent}
+          index={0}
+        />
+        <StatCard
+          label="Unique IPs"
+          value={formatCount(data.summary.uniqueIps)}
+          delta={null}
+          series={[]}
+          color={CHART_COLORS.blue}
+          index={1}
+        />
+        <StatCard
+          label="GA Pageviews"
+          value={formatCount(data.summary.gaPageviews)}
+          delta={null}
+          series={[]}
+          color={CHART_COLORS.green}
+          index={2}
+        />
+        <StatCard
+          label="GA Users"
+          value={formatCount(data.summary.gaUsers)}
+          delta={null}
+          series={[]}
+          color={CHART_COLORS.purple}
+          index={3}
+        />
+        <StatCard
+          label="Avg engagement"
+          value={formatDuration(data.summary.avgEngagementTime)}
+          delta={null}
+          series={[]}
+          color={CHART_COLORS.amber}
+          index={4}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <ChartCard
+          title={`${titleLabel} performance`}
+          className="lg:col-span-2"
+        >
+          <DataTable
+            columns={[
+              { key: 'title', label: titleLabel },
+              { key: 'views', label: 'Views', align: 'right' },
+              { key: 'uniqueIps', label: 'Unique IPs', align: 'right' },
+              { key: 'gaPageviews', label: 'GA views', align: 'right' },
+              { key: 'gaUsers', label: 'GA users', align: 'right' },
+              { key: 'avgEngagementTime', label: 'Avg time', align: 'right' },
+            ]}
+            rows={data.items.map((item) => ({
+              title: (
+                <Link
+                  href={`/studio-7f3c9a/analytics/${routeSegment}/${item.id}`}
+                  className="hover:text-[var(--accent-coral)] transition-colors"
+                >
+                  {item.title}
+                </Link>
+              ),
+              views: formatCount(item.views),
+              uniqueIps: formatCount(item.uniqueIps),
+              gaPageviews: formatCount(item.gaPageviews),
+              gaUsers: formatCount(item.gaUsers),
+              avgEngagementTime: formatDuration(item.avgEngagementTime),
+            }))}
+            emptyLabel={`No ${type === 'blog' ? 'blog post' : 'project'} views for this period`}
+          />
+        </ChartCard>
+
+        <ChartCard title="Top locations">
+          <RankedList
+            items={data.countries.map((entry) => ({
+              label: entry.country,
+              value: entry.views,
+            }))}
+            color={CHART_COLORS.blue}
+          />
+        </ChartCard>
       </div>
     </div>
   );

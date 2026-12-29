@@ -33,6 +33,11 @@ export const usePublicProjectsByTag = (tagId: string | null) =>
     enabled: !!tagId,
   });
 
+export const recordProjectView = (slug: string) =>
+  api.post<{ data: { recorded: boolean } }>(
+    ApiUrls.PUBLIC_PROJECT_VIEW.replace(':slug', slug),
+  );
+
 export const usePublicProjectDetail = (id: string) =>
   useQuery({
     queryKey: [QueryKeys.PUBLIC_PROJECT_DETAIL, id],

@@ -15,6 +15,8 @@ export enum QueryKeys {
   GA_REQUESTS = "ga_requests",
   GA_VISITORS = "ga_visitors",
   GA_PERFORMANCE = "ga_performance",
+  GA_CONTENT = "ga_content",
+  GA_CONTENT_DETAIL = "ga_content_detail",
   PROJECTS_LIST = "projects_list",
   PUBLIC_PROJECTS_LIST = "public_projects_list",
   PROJECT_DETAIL = "project_detail",

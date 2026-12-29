@@ -431,7 +431,7 @@ export function DataTable({
   emptyLabel = 'No data for this period',
 }: {
   columns: { key: string; label: string; align?: 'left' | 'right' }[];
-  rows: Array<Record<string, string | number>>;
+  rows: Array<Record<string, ReactNode>>;
   emptyLabel?: string;
 }) {
   if (rows.length === 0) return <EmptyState label={emptyLabel} />;
@@ -458,7 +458,12 @@ export function DataTable({
         <tbody>
           {rows.map((row, index) => (
             <tr
-              key={`${String(row[columns[0].key])}-${index}`}
+              key={
+                typeof row[columns[0].key] === 'string' ||
+                typeof row[columns[0].key] === 'number'
+                  ? `${String(row[columns[0].key])}-${index}`
+                  : index
+              }
               className="border-t"
               style={{ borderColor: 'var(--border-color)' }}
             >
