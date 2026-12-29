@@ -168,7 +168,7 @@ export function MediaPreviewModal({
     <Dialog open={open && media !== null} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[90vh] w-[94vw] max-w-[94vw] flex-col gap-0 overflow-hidden rounded-[14px] border border-[var(--border-color)] bg-[var(--surface)] p-0 text-[var(--text)] shadow-2xl sm:max-w-[94vw]"
+        className="flex h-[78vh] w-[90vw] max-w-[960px] flex-col gap-0 overflow-hidden rounded-[14px] border border-[var(--border-color)] bg-[var(--surface)] p-0 text-[var(--text)] shadow-2xl sm:max-w-[960px]"
       >
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border-color)] bg-[var(--surface)] px-4 py-2.5">
           <div className="min-w-0 flex-1 pr-2">
@@ -289,8 +289,8 @@ export function MediaPreviewModal({
               }}
               className={
                 isDragging
-                  ? 'will-change-transform'
-                  : 'transition-transform duration-150 ease-out will-change-transform'
+                  ? 'flex h-full w-full items-center justify-center p-4 will-change-transform'
+                  : 'flex h-full w-full items-center justify-center p-4 transition-transform duration-150 ease-out will-change-transform'
               }
             >
               {media.kind === 'image' ? (
@@ -299,11 +299,11 @@ export function MediaPreviewModal({
                   src={media.src}
                   alt={media.alt ?? ''}
                   draggable={false}
-                  className="max-h-[78vh] max-w-[88vw] rounded-[6px] object-contain"
+                  className="max-h-full max-w-full rounded-[6px] object-contain"
                 />
               ) : (
                 <div
-                  className="flex items-center justify-center p-4 [&_svg]:h-auto [&_svg]:max-h-[76vh] [&_svg]:max-w-[86vw]"
+                  className="flex h-full w-full items-center justify-center [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full"
                   dangerouslySetInnerHTML={{ __html: media.svg }}
                 />
               )}
