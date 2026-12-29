@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check, Copy, FileDown, Loader2, Lock, Pencil } from 'lucide-react';
+import { ArrowLeft, Check, Copy, FileDown, Loader2, Lock, Pencil, ZoomIn } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { parseHeadings } from '../../../../lib/markdown';
 import { api } from '../../../../lib/apiClient';
 import { ApiUrls } from '../../../../lib/apiUrls';
@@ -45,6 +46,7 @@ export function PostView({
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [copiedMd, setCopiedMd] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
 
   useEffect(() => {
     return () => {
@@ -214,7 +216,19 @@ export function PostView({
           {post.coverImage && (
             <div
               data-pdf-cover
-              className="h-[300px] rounded-[18px] border border-border flex items-center justify-center mb-[44px] overflow-hidden"
+              role="button"
+              tabIndex={0}
+              aria-label={`Preview cover image: ${post.title}`}
+              onClick={() =>
+                setPreviewMedia({ kind: 'image', src: post.coverImage!, alt: post.title })
+              }
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setPreviewMedia({ kind: 'image', src: post.coverImage!, alt: post.title });
+                }
+              }}
+              className="group relative h-[300px] rounded-[18px] border border-border flex items-center justify-center mb-[44px] overflow-hidden cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
               style={{ background: 'linear-gradient(135deg, var(--surface2), var(--surface))' }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -223,6 +237,14 @@ export function PostView({
                 alt={post.title}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
+              <span
+                data-pdf-hide="true"
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--surface-glass-strong)] px-2 py-1 font-mono text-[10.5px] text-[var(--dim)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                <ZoomIn className="h-3 w-3" />
+                <span>Zoom</span>
+              </span>
             </div>
           )}
 
@@ -285,6 +307,13 @@ export function PostView({
           </div>
         </motion.div>
       </main>
+      <MediaPreviewModal
+        open={previewMedia !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreviewMedia(null);
+        }}
+        media={previewMedia}
+      />
     </div>
   );
 }

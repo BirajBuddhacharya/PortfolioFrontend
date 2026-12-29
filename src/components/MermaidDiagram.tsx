@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, Code2, Copy, Eye } from "lucide-react";
+import { Check, Code2, Copy, Eye, ZoomIn } from "lucide-react";
 import type { Mermaid } from "mermaid";
 import { attachChartHover, type ChartHoverPayload } from "./mermaidChartHover";
+import { MediaPreviewModal } from "./MediaPreviewModal";
 
 const THEME_VERSION = 4;
 
@@ -408,6 +409,7 @@ export function MermaidDiagram({ code }: { code: string }) {
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hover, setHover] = useState<ChartHoverPayload | null>(null);
+  const [previewSvg, setPreviewSvg] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -487,6 +489,12 @@ export function MermaidDiagram({ code }: { code: string }) {
     copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
   };
 
+  const openPreview = () => {
+    setHover(null);
+    const rendered = svgHostRef.current?.querySelector("svg")?.outerHTML ?? svg;
+    if (rendered) setPreviewSvg(rendered);
+  };
+
   const flipLeft =
     typeof window !== "undefined" && hover
       ? hover.clientX > window.innerWidth - 240
@@ -558,12 +566,29 @@ export function MermaidDiagram({ code }: { code: string }) {
         <div
           ref={diagramAreaRef}
           onMouseLeave={() => setHover(null)}
-          className="relative"
+          className="group relative"
         >
           <div
             ref={svgHostRef}
-            className="mermaid-diagram flex justify-center overflow-x-auto p-6 [&_svg]:h-auto [&_svg]:max-w-full"
+            role="button"
+            tabIndex={0}
+            aria-label="Open diagram preview"
+            onClick={openPreview}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openPreview();
+              }
+            }}
+            className="mermaid-diagram flex cursor-zoom-in justify-center overflow-x-auto p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)] focus-visible:ring-inset [&_svg]:h-auto [&_svg]:max-w-full"
           />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--surface-glass-strong)] px-2 py-1 font-mono text-[10.5px] text-[var(--dim)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+          >
+            <ZoomIn size={12} />
+            <span>Zoom</span>
+          </span>
           {hover && (
             <div
               role="status"
@@ -625,6 +650,13 @@ export function MermaidDiagram({ code }: { code: string }) {
           Rendering diagram…
         </div>
       )}
+      <MediaPreviewModal
+        open={previewSvg !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreviewSvg(null);
+        }}
+        media={previewSvg ? { kind: "svg", svg: previewSvg, alt: "Mermaid diagram" } : null}
+      />
     </div>
   );
 }
