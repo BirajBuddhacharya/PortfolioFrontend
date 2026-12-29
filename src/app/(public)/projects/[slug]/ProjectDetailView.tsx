@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +8,7 @@ import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
 import { parseHeadings } from '../../../../lib/markdown';
 import { handleNotionCopy } from '../../../../lib/notionCopy';
+import { recordProjectView } from '../../../../services/projectsService';
 import type { Project } from '../../../../types/project';
 
 const mono = 'var(--font-jetbrains-mono), monospace';
@@ -21,8 +22,23 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ProjectDetailView({ project, editHref }: { project: Project; editHref?: string }) {
+export function ProjectDetailView({
+  project,
+  editHref,
+  trackView = true,
+}: {
+  project: Project;
+  editHref?: string;
+  trackView?: boolean;
+}) {
   const hasHeadings = useMemo(() => parseHeadings(project.content ?? '').length > 0, [project.content]);
+  const recordedRef = useRef(false);
+
+  useEffect(() => {
+    if (!trackView || !project.slug || recordedRef.current) return;
+    recordedRef.current = true;
+    recordProjectView(project.slug).catch(() => {});
+  }, [project.slug, trackView]);
   // B5 — never render the internal DB enum (ACTIVE/ARCHIVED) to visitors.
   const meta = [project.year]
     .map((m) => (typeof m === 'string' ? m.trim() : m))

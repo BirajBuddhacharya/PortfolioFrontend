@@ -5,6 +5,9 @@ import { api, type ApiResponse } from '../lib/apiClient';
 import { ApiUrls } from '../lib/apiUrls';
 import { QueryKeys } from '../lib/queryKeys';
 import type {
+  ContentAnalyticsDetailResponse,
+  ContentAnalyticsSummaryResponse,
+  ContentAnalyticsType,
   GaPerformanceResponse,
   GaRange,
   GaRequestsResponse,
@@ -68,6 +71,63 @@ export const useGaPerformance = (range: GaRange) =>
       const { data } = await api.get<ApiResponse<GaPerformanceResponse>>(
         `${ApiUrls.GA_PERFORMANCE}?${queryString(range)}`,
       );
+      return data.data;
+    },
+  });
+
+export const useContentAnalytics = (
+  type: ContentAnalyticsType,
+  range: GaRange,
+) =>
+  useQuery({
+    queryKey: [
+      QueryKeys.GA_CONTENT,
+      type,
+      range.startDate,
+      range.endDate,
+      range.granularity,
+    ],
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        type,
+        startDate: range.startDate,
+        endDate: range.endDate,
+        granularity: range.granularity,
+      }).toString();
+      const { data } = await api.get<
+        ApiResponse<ContentAnalyticsSummaryResponse>
+      >(`${ApiUrls.GA_CONTENT}?${params}`);
+      return data.data;
+    },
+  });
+
+export const useContentAnalyticsDetail = (
+  type: ContentAnalyticsType,
+  id: string,
+  range: GaRange,
+) =>
+  useQuery({
+    queryKey: [
+      QueryKeys.GA_CONTENT_DETAIL,
+      type,
+      id,
+      range.startDate,
+      range.endDate,
+      range.granularity,
+    ],
+    enabled: !!id,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const url = ApiUrls.GA_CONTENT_DETAIL.replace(':type', type).replace(
+        ':id',
+        encodeURIComponent(id),
+      );
+      const { data } = await api.get<
+        ApiResponse<ContentAnalyticsDetailResponse>
+      >(`${url}?${queryString(range)}`);
       return data.data;
     },
   });

@@ -85,3 +85,51 @@ export interface GaPerformanceResponse {
     visits: number;
   }[];
 }
+
+export type ContentAnalyticsType = 'blog' | 'project';
+
+export interface ContentAnalyticsSummaryResponse {
+  type: ContentAnalyticsType;
+  range: GaRange;
+  summary: {
+    totalViews: number;
+    uniqueIps: number;
+    gaPageviews: number;
+    gaUsers: number;
+    avgEngagementTime: number;
+  };
+  countries: { country: string; views: number }[];
+  items: {
+    id: string;
+    slug: string;
+    title: string;
+    views: number;
+    uniqueIps: number;
+    gaPageviews: number;
+    gaUsers: number;
+    avgEngagementTime: number;
+  }[];
+}
+
+export interface ContentAnalyticsDetailResponse {
+  type: ContentAnalyticsType;
+  range: GaRange;
+  item: { id: string; slug: string; title: string };
+  summary: {
+    totalViews: number;
+    uniqueIps: number;
+    gaPageviews: number;
+    gaUsers: number;
+    avgEngagementTime: number;
+    engagementRate: number;
+  };
+  countries: { country: string; views: number }[];
+  timeseries: { date: string; label: string; views: number }[];
+  recentViews: {
+    id: string;
+    ipAddress: string;
+    location: string | null;
+    userAgent: string | null;
+    createdAt: string;
+  }[];
+}
