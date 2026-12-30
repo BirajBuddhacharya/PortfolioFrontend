@@ -5,7 +5,7 @@ import { CountUp, ScrollReveal } from '../../motion/primitives';
 export function StatsSection({ stats }: { stats: { value: string; label: string }[] }) {
   if (stats.length === 0) return null;
   return (
-    <section data-tone="elevated" className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[72px] sm:pt-[92px]">
+    <section className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[72px] sm:pt-[92px]">
       <ScrollReveal staggerSelector=".stat-cell" y={20}>
         <div
           className="group/stats grid border-t border-b border-border"

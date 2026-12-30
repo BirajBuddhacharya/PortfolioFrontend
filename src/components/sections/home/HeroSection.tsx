@@ -5,9 +5,9 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { TransitionLink } from "../../motion/MotionShell";
-import { MaskRise, RotatingWord, WordStagger } from "../../motion/primitives";
+import { ArrowDown } from "lucide-react";
+import { TransitionLink, usePageTransition } from "../../motion/MotionShell";
+import { ArrowCtaButton, MaskRise, RotatingWord, WordStagger } from "../../motion/primitives";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -25,6 +25,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.05 });
   const prefersReducedMotion = useReducedMotion();
+  const { heroReady } = usePageTransition();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -81,7 +82,6 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
   return (
     <section
       ref={sectionRef}
-      data-tone="base"
       className="relative overflow-hidden"
       style={{
         minHeight: "94vh",
@@ -145,8 +145,12 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
       >
         <motion.div
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={
+            heroReady
+              ? { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
+              : { duration: 0 }
+          }
           className="inline-flex items-center gap-2.5 text-[11.5px] sm:text-[12px] uppercase tracking-[0.16em] mb-5"
           style={{
             fontFamily: "var(--font-jetbrains-mono), monospace",
@@ -168,18 +172,22 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             margin: "0 0 28px",
           }}
         >
-          <MaskRise delay={0.05} duration={0.72}>
+          <MaskRise delay={0.05} duration={0.72} ready={heroReady}>
             Biraj
           </MaskRise>
-          <MaskRise delay={0.14} duration={0.78}>
+          <MaskRise delay={0.14} duration={0.78} ready={heroReady}>
             Buddhacharya<span style={{ color: "var(--accent-coral)" }}>.</span>
           </MaskRise>
         </h1>
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={
+            heroReady
+              ? { duration: 0.55, delay: 0.28, ease: [0.22, 1, 0.36, 1] }
+              : { duration: 0 }
+          }
           className="grid gap-[34px] sm:gap-[44px] items-end border-t border-border pt-[28px]"
           style={{
             gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
@@ -189,19 +197,14 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             className="m-0 text-[16.5px] sm:text-[17.5px] leading-[1.65] max-w-[48ch]"
             style={{ color: "var(--text-muted)", textWrap: "pretty" } as React.CSSProperties}
           >
-            <WordStagger text={description} delay={0.3} stagger={0.024} />
+            <WordStagger text={description} delay={0.3} stagger={0.024} ready={heroReady} />
           </p>
 
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex gap-3 flex-wrap">
-              <TransitionLink
-                href="/projects"
-                className="inline-flex min-h-[44px] items-center gap-1.5 px-6 py-[13px] rounded-[12px] text-[13px] font-semibold bg-[var(--accent-coral)] hover:bg-[var(--accent-coral-hover)] text-[var(--accent-coral-fg)] transition-[background-color,transform] duration-150 active:scale-[0.97]"
-                style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
-              >
-                <span>View projects</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </TransitionLink>
+              <ArrowCtaButton href="/projects" size="sm">
+                View projects
+              </ArrowCtaButton>
               <TransitionLink
                 href="/resume"
                 className="inline-flex min-h-[44px] items-center px-6 py-[13px] rounded-[12px] text-[13px] font-medium border border-[var(--border-strong)] text-[var(--text)] hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] transition-[border-color,color,transform] duration-150 active:scale-[0.97]"

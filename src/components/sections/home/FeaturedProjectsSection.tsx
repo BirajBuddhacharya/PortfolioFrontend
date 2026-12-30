@@ -7,7 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowRight } from "lucide-react";
 import type { Project } from "../../../types/project";
 import { ProjectCard } from "../../projects/ProjectCard";
-import { ScrambleText, SquiggleLink } from "../../motion/primitives";
+import { SquiggleLink } from "../../motion/primitives";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -70,25 +70,15 @@ export function FeaturedProjectsSection({
   return (
     <section
       ref={sectionRef}
-      data-tone="ink"
       className="relative pt-[92px] sm:pt-[120px]"
     >
       <div
         ref={pinRef}
-        className="w-full md:min-h-screen md:flex md:flex-col md:justify-center md:pt-24 md:pb-12 overflow-x-clip"
+        className="w-full md:min-h-screen md:flex md:flex-col md:justify-center md:pt-20 md:pb-10 overflow-x-clip"
       >
         {/* Header row */}
-        <div className="max-w-[1180px] w-full mx-auto px-6 sm:px-7 mb-6 sm:mb-8 flex items-end justify-between gap-6 flex-wrap">
+        <div className="max-w-[1180px] w-full mx-auto px-6 sm:px-7 mb-6 flex items-end justify-between gap-6 flex-wrap">
           <div>
-            <div
-              className="text-[12px] uppercase tracking-[0.14em] mb-3"
-              style={{
-                fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "var(--accent-coral)",
-              }}
-            >
-              <ScrambleText text="01 / selected work" />
-            </div>
             <h2
               className="m-0"
               style={{
@@ -163,7 +153,7 @@ export function FeaturedProjectsSection({
             {projects.map((p, i) => (
               <div
                 key={p.id}
-                className="flex flex-col w-[82vw] sm:w-[370px] lg:w-[390px] shrink-0 snap-start transition-[opacity,transform] duration-250 group-hover/track:opacity-55 hover:!opacity-100 hover:-translate-y-1.5"
+                className="flex flex-col w-[84vw] sm:w-[390px] lg:w-[415px] xl:w-[435px] shrink-0 snap-start transition-[opacity,transform] duration-250 group-hover/track:opacity-55 hover:!opacity-100 hover:-translate-y-1.5"
               >
                 <div
                   className="text-[11px] mb-2.5 tabular-nums tracking-[0.08em]"
@@ -174,8 +164,9 @@ export function FeaturedProjectsSection({
                 >
                   {String(i + 1).padStart(2, "0")} {p.year ? `/ ${p.year}` : ""}
                 </div>
-                <div className="flex-1">
-                  <ProjectCard p={p} />
+                {/* [&>a]:flex-1 stretches ProjectCard when coverHeight disables its h-full */}
+                <div className="flex-1 flex flex-col min-h-[540px] sm:min-h-[560px] [&>a]:flex-1">
+                  <ProjectCard p={p} coverHeight={320} />
                 </div>
               </div>
             ))}

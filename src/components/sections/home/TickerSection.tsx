@@ -68,9 +68,8 @@ export function TickerSection({ items }: { items: string[] }) {
   return (
     <section
       ref={wrapRef}
-      data-tone="elevated"
       aria-label="Core technologies"
-      className="overflow-hidden border-t border-b py-12 sm:py-16 select-none"
+      className="overflow-hidden border-t py-12 sm:py-16 select-none"
       style={{ borderColor: 'var(--border-color)' }}
     >
       {/* Row 1 — Primary editorial display type drifting right on scroll */}

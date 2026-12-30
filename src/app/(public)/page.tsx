@@ -84,10 +84,12 @@ export default async function HomePage() {
           projects={liveProjects}
           total={liveProjects.length}
         />
-        <ExperienceSection items={experience} />
-        <SkillsSection groups={skills} />
-        <BlogPreviewSection posts={blogPreview} />
-        <CTASection />
+        <div data-tone="warm">
+          <ExperienceSection items={experience} />
+          <SkillsSection groups={skills} />
+          <BlogPreviewSection posts={blogPreview} />
+          <CTASection />
+        </div>
       </main>
     </div>
   );
