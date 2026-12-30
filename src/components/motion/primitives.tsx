@@ -32,22 +32,18 @@ export function MaskRise({
   duration?: number;
   onScroll?: boolean;
 }) {
-  const animProps = onScroll
-    ? {
-        initial: { y: '108%' },
-        whileInView: { y: '0%' },
-        viewport: { once: true, amount: 0.25 },
-      }
-    : {
-        initial: { y: '108%' },
-        animate: { y: '0%' },
-      };
+  const wrapperRef = useRef<HTMLSpanElement>(null);
+  const inView = useInView(wrapperRef, { once: true, amount: 0.1 });
+  const prefersReducedMotion = useReducedMotion();
+
+  const shouldShow = prefersReducedMotion || !onScroll || inView;
 
   return (
-    <span className={`block overflow-hidden ${className}`}>
+    <span ref={wrapperRef} className={`block overflow-hidden pb-[0.06em] ${className}`}>
       <motion.span
         className="block will-change-transform"
-        {...animProps}
+        initial={prefersReducedMotion ? false : { y: '108%' }}
+        animate={{ y: shouldShow ? '0%' : '108%' }}
         transition={{ duration, delay, ease: EASE }}
       >
         {children}
