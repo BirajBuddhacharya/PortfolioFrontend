@@ -83,7 +83,7 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('portfolio-preloaded-v2'))document.documentElement.dataset.preloading='1'}catch(e){}`,
+            __html: `try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.dataset.preloading='1'}catch(e){}`,
           }}
         />
         <script
