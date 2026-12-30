@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check, Copy, FileDown, Loader2, Lock, Pencil, ZoomIn } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
 import { MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
+import { MaskRise } from '../../../../components/motion/primitives';
 import { parseHeadings } from '../../../../lib/markdown';
 import { api } from '../../../../lib/apiClient';
 import { ApiUrls } from '../../../../lib/apiUrls';
@@ -28,6 +29,7 @@ export interface PostViewModel {
 }
 
 const mono = 'var(--font-jetbrains-mono), monospace';
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function PostView({
   post,
@@ -47,6 +49,16 @@ export function PostView({
   const [copiedMd, setCopiedMd] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const rise = (delay: number, duration = 0.5) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration, delay, ease: EASE },
+        };
 
   useEffect(() => {
     return () => {
@@ -90,22 +102,23 @@ export function PostView({
   return (
     <div data-pdf-page-shell style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh', overflowX: 'clip' }}>
       <main data-pdf-main className="relative z-10 max-w-[1060px] mx-auto px-7 pt-[150px]">
-        <motion.div
+        <div
           data-pdf-grid
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
           className={hasHeadings ? "grid gap-12 lg:grid-cols-[200px_minmax(0,720px)] lg:justify-center" : "max-w-[720px] mx-auto"}
         >
           {hasHeadings && (
-            <Toc
-              content={post.content ?? ''}
-              className="order-1 hidden lg:block"
-              hideFromPdf
-            />
+            <motion.div
+              data-pdf-hide="true"
+              className="order-1 hidden lg:block h-full"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.45, delay: 0.16, ease: EASE }}
+            >
+              <Toc content={post.content ?? ''} hideFromPdf />
+            </motion.div>
           )}
           <div className={hasHeadings ? "order-2 min-w-0" : "min-w-0"}>
-          <div data-pdf-hide="true" className="flex flex-wrap items-center justify-between gap-4">
+          <motion.div {...rise(0, 0.42)} data-pdf-hide="true" className="flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/blog"
               className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--dim)] hover:text-[var(--accent-coral)] transition-colors duration-200"
@@ -166,10 +179,11 @@ export function PostView({
                 </Link>
               )}
             </div>
-          </div>
+          </motion.div>
 
           {privateShare && (
-            <div
+            <motion.div
+              {...rise(0.06, 0.45)}
               data-pdf-hide="true"
               className="mt-[26px] mb-[4px] flex items-start gap-2.5 rounded-[12px] border px-4 py-3 text-[12.5px] leading-relaxed"
               style={{
@@ -185,11 +199,12 @@ export function PostView({
                 Private share:  This post is not listed publicly and is only
                 visible to people who have this link.
               </span>
-            </div>
+            </motion.div>
           )}
 
           <div ref={articleRef} onCopy={handleNotionCopy}>
-            <div
+            <motion.div
+              {...rise(0.05, 0.45)}
               data-pdf-meta
               className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"
               style={{ fontFamily: mono, color: 'var(--subtle)' }}
@@ -197,7 +212,7 @@ export function PostView({
               <span>{post.date}</span>
               <span>·</span>
               <span>{post.readTime}</span>
-            </div>
+            </motion.div>
 
           <h1
             style={{
@@ -210,12 +225,29 @@ export function PostView({
               margin: '0 0 28px',
             }}
           >
-            {post.title}
+            <MaskRise delay={0.08} duration={0.72}>
+              {post.title}
+            </MaskRise>
           </h1>
 
           {post.coverImage && (
-            <div
+            <motion.div
               data-pdf-cover
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { clipPath: 'inset(100% 0% 0% 0% round 18px)', opacity: 0.4 }
+              }
+              animate={
+                prefersReducedMotion
+                  ? { clipPath: 'none', opacity: 1 }
+                  : {
+                      clipPath: 'inset(0% 0% 0% 0% round 18px)',
+                      opacity: 1,
+                      transitionEnd: { clipPath: 'none' },
+                    }
+              }
+              transition={{ duration: 0.72, delay: 0.14, ease: EASE }}
               role="button"
               tabIndex={0}
               aria-label={`Preview cover image: ${post.title}`}
@@ -245,17 +277,17 @@ export function PostView({
                 <ZoomIn className="h-3 w-3" />
                 <span>Zoom</span>
               </span>
-            </div>
+            </motion.div>
           )}
 
           {post.content && (
-            <div className="mb-[56px]">
+            <motion.div {...rise(0.18, 0.45)} className="mb-[56px]">
               <Prose>{post.content}</Prose>
-            </div>
+            </motion.div>
           )}
 
           {post.tags.length > 0 && (
-            <div className="mb-[56px]">
+            <motion.div {...rise(0.22, 0.45)} className="mb-[56px]">
               <div
                 className="text-[12px] uppercase tracking-[0.1em] mb-4"
                 style={{ fontFamily: mono, color: 'var(--accent-coral)' }}
@@ -274,10 +306,10 @@ export function PostView({
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
 
-          <div data-pdf-hide="true" className="border-t border-border mt-9 pt-8 pb-5 flex items-center gap-4">
+          <motion.div {...rise(0.24, 0.45)} data-pdf-hide="true" className="border-t border-border mt-9 pt-8 pb-5 flex items-center gap-4">
             <div className="w-[46px] h-[46px] rounded-full flex-shrink-0 overflow-hidden">
               {post.author?.avatarImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -302,10 +334,10 @@ export function PostView({
                 </div>
               )}
             </div>
+          </motion.div>
           </div>
           </div>
-          </div>
-        </motion.div>
+        </div>
       </main>
       <MediaPreviewModal
         open={previewMedia !== null}
