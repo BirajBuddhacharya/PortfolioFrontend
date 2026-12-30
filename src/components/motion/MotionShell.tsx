@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -118,9 +119,26 @@ export function TransitionLink({
   );
 }
 
-export function MotionShell({ children }: { children: React.ReactNode }) {
+export function MotionShell({
+  children,
+  extraPrefetchRoutes = [],
+}: {
+  children: React.ReactNode;
+  extraPrefetchRoutes?: string[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
+  const extraPrefetchKey = extraPrefetchRoutes.join('|');
+  const prefetchRoutes = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...PREFETCH_ROUTES,
+          ...(extraPrefetchKey ? extraPrefetchKey.split('|') : []),
+        ]),
+      ),
+    [extraPrefetchKey],
+  );
 
   // Page-load preloader state (synced to <html data-preloading="1"> set before first paint)
   const [preloaderStage, setPreloaderStage] = useState<PreloaderStage>('idle');
@@ -137,10 +155,10 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
   // Prefetch all public routes on mount for snappy transitions (when preloader is skipped)
   useEffect(() => {
     if (document.documentElement.dataset.preloading === '1') return;
-    for (const route of PREFETCH_ROUTES) {
+    for (const route of prefetchRoutes) {
       router.prefetch(route);
     }
-  }, [router]);
+  }, [prefetchRoutes, router]);
 
   // Sync preloader before paint after hydration to avoid SSR mismatch and hero flash
   useIsomorphicLayoutEffect(() => {
@@ -161,8 +179,8 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
     let exitTimer = 0;
     let settledCount = 0;
     let displayed = 0;
-    const totalSteps = PREFETCH_ROUTES.length + 1;
-    const pendingRoutes = new Set(PREFETCH_ROUTES);
+    const totalSteps = prefetchRoutes.length + 1;
+    const pendingRoutes = new Set(prefetchRoutes);
     const controller = new AbortController();
     const start = performance.now();
     let targetPct = 0;
@@ -180,7 +198,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
       .catch(() => {})
       .then(() => completeStep());
 
-    const routeTasks = PREFETCH_ROUTES.map((route) => {
+    const routeTasks = prefetchRoutes.map((route) => {
       router.prefetch(route);
       const req =
         route === pathname
@@ -209,13 +227,13 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
 
     const tick = (now: number) => {
       if (cancelled) return;
-      const elapsed = now - start;
+      const elapsed = Math.max(0, now - start);
       const timeCap = Math.min(100, (elapsed / PRELOAD_MIN_MS) * 100);
       const desired = Math.min(targetPct, timeCap);
       displayed += (desired - displayed) * 0.22;
       if (Math.abs(desired - displayed) < 0.4) displayed = desired;
 
-      const rounded = Math.min(100, Math.round(displayed));
+      const rounded = Math.max(0, Math.min(100, Math.round(displayed)));
       setLoadPct(rounded);
 
       if (tasksFinished && elapsed >= PRELOAD_MIN_MS && rounded >= 100) {
@@ -243,7 +261,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
       window.clearTimeout(maxTimer);
       window.clearTimeout(exitTimer);
     };
-  }, [pathname, preloaderStage, router]);
+  }, [pathname, prefetchRoutes, preloaderStage, router]);
 
   // Safety unmount if exit animation callback does not fire
   useEffect(() => {
