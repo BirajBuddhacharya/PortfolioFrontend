@@ -8,19 +8,15 @@ import { ArrowCtaButton, MaskRise, ScrollReveal } from '../../motion/primitives'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const DOME_PATH = 'M0,220 Q720,-40 1440,220';
-
 export function CTASection() {
   const sectionRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const archRef = useRef<SVGSVGElement>(null);
 
   useGSAP(
     () => {
       const section = sectionRef.current;
       const sheet = sheetRef.current;
-      const arch = archRef.current;
-      if (!section || !sheet || !arch) return;
+      if (!section || !sheet) return;
 
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -29,7 +25,7 @@ export function CTASection() {
             trigger: section,
             start: 'top 95%',
             end: 'top top',
-            scrub: 0.6,
+            scrub: 0.35,
             refreshPriority: -1,
             invalidateOnRefresh: true,
           },
@@ -38,28 +34,92 @@ export function CTASection() {
         // Slow creep (0 -> 0.65), then rapid overtake (0.65 -> 1.0)
         tl.fromTo(
           sheet,
-          { scaleX: 0.54, y: 48 },
-          { scaleX: 0.72, y: 20, duration: 0.65, ease: 'none' },
+          { clipPath: 'inset(40px 22% 0px 22% round 88px 88px 0px 0px)' },
+          {
+            clipPath: 'inset(16px 14% 0px 14% round 64px 64px 0px 0px)',
+            duration: 0.65,
+            ease: 'none',
+          },
           0,
-        )
-          .fromTo(
-            arch,
-            { scaleY: 1.4, transformOrigin: 'bottom center' },
-            { scaleY: 1.15, duration: 0.65, ease: 'none' },
-            0,
-          )
-          .fromTo(
-            sheet,
-            { scaleX: 0.72, y: 20 },
-            { scaleX: 1.04, y: 0, duration: 0.35, ease: 'power3.in', immediateRender: false },
-            0.65,
-          )
-          .fromTo(
-            arch,
-            { scaleY: 1.15, transformOrigin: 'bottom center' },
-            { scaleY: 0, duration: 0.35, ease: 'power3.in', immediateRender: false },
-            0.65,
-          );
+        ).fromTo(
+          sheet,
+          { clipPath: 'inset(16px 14% 0px 14% round 64px 64px 0px 0px)' },
+          {
+            clipPath: 'inset(0px 0% 0px 0% round 0px 0px 0px 0px)',
+            duration: 0.35,
+            ease: 'power3.in',
+            immediateRender: false,
+          },
+          0.65,
+        );
+
+        const st = tl.scrollTrigger;
+        const cancelKeys = new Set([
+          'ArrowUp',
+          'ArrowDown',
+          'PageUp',
+          'PageDown',
+          'Space',
+          ' ',
+          'Home',
+          'End',
+        ]);
+        let scrollTween: gsap.core.Tween | null = null;
+        let skipped = false;
+
+        const cancelSkip = () => {
+          if (scrollTween) {
+            scrollTween.kill();
+            scrollTween = null;
+          }
+          window.removeEventListener('wheel', cancelSkip);
+          window.removeEventListener('touchstart', cancelSkip);
+          window.removeEventListener('keydown', onKeyDown);
+        };
+
+        const onKeyDown = (e: KeyboardEvent) => {
+          if (cancelKeys.has(e.key) || cancelKeys.has(e.code)) {
+            cancelSkip();
+          }
+        };
+
+        const snapTrigger = ScrollTrigger.create({
+          trigger: section,
+          start: 'top 52%',
+          refreshPriority: -1,
+          invalidateOnRefresh: true,
+          onEnter: (self) => {
+            if (self.direction !== 1 || skipped) return;
+            const targetY = st
+              ? st.end
+              : Math.round(window.scrollY + section.getBoundingClientRect().top);
+            if (targetY <= window.scrollY + 8) {
+              skipped = true;
+              return;
+            }
+            skipped = true;
+            const proxy = { y: window.scrollY };
+            window.addEventListener('wheel', cancelSkip, { passive: true });
+            window.addEventListener('touchstart', cancelSkip, { passive: true });
+            window.addEventListener('keydown', onKeyDown, { passive: true });
+            scrollTween = gsap.to(proxy, {
+              y: targetY,
+              duration: 0.68,
+              ease: 'power3.inOut',
+              onUpdate: () => window.scrollTo({ top: proxy.y, behavior: 'instant' }),
+              onComplete: cancelSkip,
+            });
+          },
+          onLeaveBack: () => {
+            cancelSkip();
+            skipped = false;
+          },
+        });
+
+        return () => {
+          cancelSkip();
+          snapTrigger.kill();
+        };
       });
 
       return () => mm.revert();
@@ -71,24 +131,15 @@ export function CTASection() {
     <section
       ref={sectionRef}
       // -mb-[110px] cancels Footer's mt-[110px] so solid --bg meets Footer flush without changing other routes
-      className="relative isolate overflow-x-clip mt-[110px] sm:mt-[140px] -mb-[110px] pb-[110px]"
+      className="relative isolate overflow-x-clip mt-[180px] sm:mt-[240px] lg:mt-[280px] -mb-[110px] pb-[110px]"
     >
       <div
         ref={sheetRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 origin-center will-change-transform"
+        className="pointer-events-none absolute inset-0 -z-10 will-change-[clip-path]"
         style={{ backgroundColor: 'var(--bg)' }}
-      >
-        <svg
-          ref={archRef}
-          viewBox="0 0 1440 220"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute bottom-[calc(100%-1px)] left-0 z-[1] block h-[130px] sm:h-[160px] w-full origin-bottom will-change-transform"
-        >
-          <path d={`${DOME_PATH} Z`} fill="var(--bg)" />
-        </svg>
-      </div>
-      <div className="flex min-h-[85vh] md:min-h-screen items-center justify-center">
+      />
+      <div className="flex min-h-[100svh] items-center justify-center">
         <div className="w-full max-w-[1180px] mx-auto px-6 sm:px-7 py-24 text-center">
           <ScrollReveal y={26}>
             <h2
