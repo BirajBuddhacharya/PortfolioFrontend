@@ -11,12 +11,12 @@ import {
 } from "framer-motion";
 import {
   ArrowDown,
-  Award,
-  Briefcase,
+  BadgeCheck,
+  BriefcaseBusiness,
   ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
-  Code2,
+  Cpu,
   GraduationCap,
   MapPin,
   type LucideIcon,
@@ -45,10 +45,10 @@ const SECTION_META: Record<
   ResumeSection,
   { icon: LucideIcon; slug: string; singular: string }
 > = {
-  EXPERIENCE: { icon: Briefcase, slug: "experience", singular: "role" },
+  EXPERIENCE: { icon: BriefcaseBusiness, slug: "experience", singular: "role" },
   EDUCATION: { icon: GraduationCap, slug: "education", singular: "degree" },
-  CERTIFICATION: { icon: Award, slug: "certifications", singular: "credential" },
-  SKILL: { icon: Code2, slug: "skills", singular: "group" },
+  CERTIFICATION: { icon: BadgeCheck, slug: "certifications", singular: "credential" },
+  SKILL: { icon: Cpu, slug: "skills", singular: "group" },
 };
 
 function parseSkillChips(body: string): string[] | null {
@@ -60,7 +60,7 @@ function parseSkillChips(body: string): string[] | null {
   return parts.length >= 2 ? parts : null;
 }
 
-interface TimelineCardProps {
+interface TimelineEntryProps {
   row: ResumeRow;
   section: ResumeSection;
   side: "left" | "right";
@@ -69,14 +69,14 @@ interface TimelineCardProps {
   prefersReducedMotion: boolean;
 }
 
-function TimelineCard({
+function TimelineEntry({
   row,
   section,
   side,
   isExpanded,
   onToggle,
   prefersReducedMotion,
-}: TimelineCardProps) {
+}: TimelineEntryProps) {
   const hasPoints = row.points.length > 0;
   const isCurrent = /present/i.test(row.period);
   const skillChips = section === "SKILL" ? parseSkillChips(row.body) : null;
@@ -85,19 +85,19 @@ function TimelineCard({
 
   return (
     <motion.article
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-      className="relative min-w-0"
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+      className="relative min-w-0 border-b border-border/60 pb-7 last:border-b-0 last:pb-2"
     >
-      {/* Milestone node & horizontal branch connector into the card */}
+      {/* Milestone node & horizontal branch connector into the entry */}
       <div
         aria-hidden="true"
         className={
           isRightRail
-            ? "pointer-events-none absolute top-[26px] left-[-45px] flex items-center md:left-auto md:right-[-59px] md:flex-row-reverse"
-            : "pointer-events-none absolute top-[26px] left-[-45px] md:left-[-59px] flex items-center"
+            ? "pointer-events-none absolute top-[8px] left-[-45px] flex items-center md:left-auto md:right-[-59px] md:flex-row-reverse"
+            : "pointer-events-none absolute top-[8px] left-[-45px] md:left-[-59px] flex items-center"
         }
       >
         <span
@@ -114,7 +114,7 @@ function TimelineCard({
           />
         </span>
         <span
-          className="h-[1.5px] w-[25px] md:w-[39px]"
+          className="h-[1.5px] w-[15px] md:w-[27px]"
           style={{ background: "var(--border-strong)" }}
         />
         <span
@@ -123,14 +123,11 @@ function TimelineCard({
         />
       </div>
 
-      <div
-        className="group min-w-0 rounded-[16px] border border-border p-5 sm:p-6 transition-colors duration-200 hover:border-[var(--border-strong)]"
-        style={{ background: "var(--surface)" }}
-      >
+      <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             <h3
-              className="m-0 text-[18px] sm:text-[19px] font-semibold leading-snug"
+              className="m-0 text-[18px] sm:text-[20px] font-semibold leading-snug"
               style={{
                 fontFamily: "var(--font-space-grotesk), sans-serif",
                 letterSpacing: "-0.02em",
@@ -174,7 +171,7 @@ function TimelineCard({
                 color: isCurrent ? "var(--accent-coral)" : "var(--text-muted)",
                 background: isCurrent
                   ? "color-mix(in srgb, var(--accent-coral) 10%, transparent)"
-                  : "var(--surface2)",
+                  : "transparent",
               }}
             >
               {row.period}
@@ -191,7 +188,7 @@ function TimelineCard({
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
                   color: "var(--text-secondary)",
-                  background: "var(--surface2)",
+                  background: "var(--surface)",
                 }}
               >
                 {chip}
@@ -202,9 +199,9 @@ function TimelineCard({
           <ScrollReveal
             text={row.body}
             as="p"
-            baseOpacity={0.32}
-            baseRotation={0.8}
-            blurStrength={3}
+            baseOpacity={0.14}
+            baseRotation={1}
+            blurStrength={4}
             className="mt-3 mb-0 text-[14.5px] leading-[1.7]"
             style={
               {
@@ -216,7 +213,7 @@ function TimelineCard({
         ) : null}
 
         {hasPoints && (
-          <div className="mt-4">
+          <div className="mt-3.5">
             <button
               type="button"
               onClick={onToggle}
@@ -226,7 +223,7 @@ function TimelineCard({
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
                 color: isExpanded ? "var(--accent-coral)" : "var(--text-muted)",
-                background: "var(--surface2)",
+                background: "transparent",
               }}
             >
               <span>
@@ -272,6 +269,11 @@ function TimelineCard({
                       : { height: 0, opacity: 0 }
                   }
                   transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+                  onAnimationComplete={() => {
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new Event("scroll"));
+                    }
+                  }}
                   className="overflow-hidden"
                 >
                   <ul
@@ -290,7 +292,14 @@ function TimelineCard({
                           className="absolute left-0 top-[0.62em] h-1.5 w-1.5 rounded-full"
                           style={{ background: "var(--accent-coral)" }}
                         />
-                        {pt}
+                        <ScrollReveal
+                          text={pt}
+                          as="span"
+                          splitBy="words"
+                          baseOpacity={0.14}
+                          baseRotation={0}
+                          blurStrength={4}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -362,25 +371,24 @@ function TimelineSection({
           }
         >
           {/* Section Icon Node */}
-          <div className="relative z-10 flex h-11 w-11 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] p-1 bg-[var(--bg)]">
+          <div
+            className="relative z-10 flex h-11 w-11 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)]"
+            style={{ background: "var(--surface)" }}
+          >
             <motion.span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border border-dashed"
+              className="pointer-events-none absolute -inset-px rounded-full border"
               style={{
                 borderColor: "var(--accent-coral)",
                 opacity: prefersReducedMotion ? 1 : nodeActiveOpacity,
               }}
             />
-            <div
-              className="flex h-full w-full items-center justify-center rounded-full border border-border"
-              style={{ background: "var(--surface)" }}
-            >
-              <Icon
-                className="h-4 w-4 md:h-[18px] md:w-[18px]"
-                style={{ color: "var(--accent-coral)" }}
-                aria-hidden="true"
-              />
-            </div>
+            <Icon
+              className="h-[18px] w-[18px] md:h-5 md:w-5"
+              strokeWidth={1.75}
+              style={{ color: "var(--accent-coral)" }}
+              aria-hidden="true"
+            />
           </div>
 
           {/* Vertical track + progressive coral accent bar */}
@@ -400,7 +408,7 @@ function TimelineSection({
           </div>
         </div>
 
-        {/* Section Header + Cards */}
+        {/* Section Header + Entries */}
         <div
           className={
             isRightRail
@@ -411,8 +419,8 @@ function TimelineSection({
           <div
             className={
               isRightRail
-                ? "mb-6 flex flex-wrap items-baseline justify-between gap-3 pt-1.5 md:flex-row-reverse"
-                : "mb-6 flex flex-wrap items-baseline justify-between gap-3 pt-1.5"
+                ? "mb-7 flex flex-wrap items-baseline justify-between gap-3 pt-1.5 md:flex-row-reverse"
+                : "mb-7 flex flex-wrap items-baseline justify-between gap-3 pt-1.5"
             }
           >
             <div
@@ -435,8 +443,8 @@ function TimelineSection({
                 id={`heading-${meta.slug}`}
                 text={block.label}
                 as="h2"
-                baseOpacity={0.22}
-                baseRotation={1.2}
+                baseOpacity={0.18}
+                baseRotation={1.5}
                 blurStrength={4}
                 className="m-0 text-[24px] sm:text-[28px] font-semibold leading-tight"
                 style={{
@@ -459,9 +467,9 @@ function TimelineSection({
             </span>
           </div>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-7">
             {block.rows.map((row) => (
-              <TimelineCard
+              <TimelineEntry
                 key={row.id}
                 row={row}
                 section={block.section}
