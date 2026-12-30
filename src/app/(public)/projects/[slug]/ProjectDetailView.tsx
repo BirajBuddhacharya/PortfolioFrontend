@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, Pencil, ZoomIn } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
-import { MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
+import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { MaskRise } from '../../../../components/motion/primitives';
 import { parseHeadings } from '../../../../lib/markdown';
 import { handleNotionCopy } from '../../../../lib/notionCopy';
@@ -188,13 +188,23 @@ export function ProjectDetailView({
               role="button"
               tabIndex={0}
               aria-label={`Preview cover image: ${project.title}`}
-              onClick={() =>
-                setPreviewMedia({ kind: 'image', src: project.coverImage!, alt: project.title })
+              onClick={(e) =>
+                setPreviewMedia({
+                  kind: 'image',
+                  src: project.coverImage!,
+                  alt: project.title,
+                  originRect: getPreviewOriginRect(e.currentTarget),
+                })
               }
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setPreviewMedia({ kind: 'image', src: project.coverImage!, alt: project.title });
+                  setPreviewMedia({
+                    kind: 'image',
+                    src: project.coverImage!,
+                    alt: project.title,
+                    originRect: getPreviewOriginRect(e.currentTarget),
+                  });
                 }
               }}
               className="group relative overflow-hidden rounded-[18px] border border-border mb-[48px] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
@@ -252,11 +262,23 @@ export function ProjectDetailView({
                       role="button"
                       tabIndex={0}
                       aria-label={`Preview ${galleryAlt}`}
-                      onClick={() => setPreviewMedia({ kind: 'image', src: g, alt: galleryAlt })}
+                      onClick={(e) =>
+                        setPreviewMedia({
+                          kind: 'image',
+                          src: g,
+                          alt: galleryAlt,
+                          originRect: getPreviewOriginRect(e.currentTarget),
+                        })
+                      }
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setPreviewMedia({ kind: 'image', src: g, alt: galleryAlt });
+                          setPreviewMedia({
+                            kind: 'image',
+                            src: g,
+                            alt: galleryAlt,
+                            originRect: getPreviewOriginRect(e.currentTarget),
+                          });
                         }
                       }}
                       className="group relative overflow-hidden rounded-[14px] border border-border transition-colors duration-200 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"

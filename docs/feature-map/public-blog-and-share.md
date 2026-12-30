@@ -7,6 +7,7 @@ The blog presents published articles with a highlighted latest post and renders 
 * `blog-index`: Displays the newest post as a featured card (`latest`) and remaining posts below on `/blog`, or an empty state when none exist.
 * `blog-detail`: Renders `/blog/[slug]` with back link to `/blog`, metadata, cover image, `Prose` markdown, and desktop `Toc`.
 * `blog-rich-blocks`: Renders fenced `mermaid`, `katex`/`math`, and `metrics`/`stats` blocks plus syntax-highlighted code and GFM tables.
+* `media-preview-morph`: Clicking blog cover images, inline `Prose` images, or `MermaidDiagram` charts opens `MediaPreviewModal` with a FLIP origin-morph transition from the clicked element into the centered preview stage and back on close (fade-only under `prefers-reduced-motion: reduce`), with zoom, rotate, pan, reset, expand, and download controls.
 * `share-view`: Renders a post privately at `/share/[token]` without requiring public listing status.
 * `share-copy`: Copies rich markdown content from the private share toolbar (`Copy` → `Copied`).
 * `share-export-pdf`: Generates and downloads a PDF of the post from the private share toolbar (`Export PDF`).
@@ -23,6 +24,7 @@ Preconditions: App is reachable at `http://127.0.0.1:3000` with at least one pub
 
 * Open blog index: `browser_navigate` to `http://127.0.0.1:3000/blog` and `browser_snapshot` → Featured `latest` card (if posts exist) and subsequent posts render with titles, dates, and read times.
 * Open post detail: Click a post link via `browser_click`, then `browser_snapshot` → URL matches `/blog/<slug>`, article body renders inside `Prose`, and back link points to `/blog`.
+* Preview image or Mermaid chart: Click the cover image, an inline `Prose` image, or a Mermaid diagram on `/blog/<slug>` → `MediaPreviewModal` morphs out from the clicked element's bounding rect with toolbar controls (`Zoom out`, `Zoom in`, `Rotate left`, `Rotate right`, `Reset view`, `Download media`, `Expand preview`, `Close preview`). Press `Escape` or click `Close preview` → Modal morphs back to the source element and unmounts cleanly.
 * Check TOC anchors: At `>= 1024px`, click a heading link inside `Toc` → Heading slug matches the rendered heading `id` and scrolls into view.
 * Open share link: `browser_navigate` to `http://127.0.0.1:3000/share/<token>` and `browser_snapshot` → Private share banner/controls appear along with `Copy` and `Export PDF` buttons.
 * Copy markdown: Click button with accessible name `Copy` via `browser_click` → Accessible label briefly switches to `Copied`.

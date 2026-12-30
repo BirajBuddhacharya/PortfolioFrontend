@@ -12,7 +12,7 @@ import { Check, Copy } from 'lucide-react';
 import { MermaidDiagram } from './MermaidDiagram';
 import { MetricsGrid } from './MetricsGrid';
 import { KatexBlock } from './KatexBlock';
-import { MediaPreviewModal, type PreviewMedia } from './MediaPreviewModal';
+import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from './MediaPreviewModal';
 
 interface HastNode {
   type?: string;
@@ -344,8 +344,15 @@ export function Prose({
       }: ComponentPropsWithoutRef<'img'> & { node?: unknown }) => {
         void _node;
         const canPreview = typeof src === 'string' && src.length > 0;
-        const openPreview = () => {
-          if (canPreview) setPreviewMedia({ kind: 'image', src, alt });
+        const openPreview = (el: HTMLImageElement) => {
+          if (canPreview) {
+            setPreviewMedia({
+              kind: 'image',
+              src,
+              alt,
+              originRect: getPreviewOriginRect(el),
+            });
+          }
         };
 
         return (
@@ -358,13 +365,13 @@ export function Prose({
             tabIndex={canPreview ? 0 : undefined}
             onClick={(e) => {
               onClick?.(e);
-              if (!e.defaultPrevented) openPreview();
+              if (!e.defaultPrevented) openPreview(e.currentTarget);
             }}
             onKeyDown={(e) => {
               onKeyDown?.(e);
               if (!e.defaultPrevented && canPreview && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                openPreview();
+                openPreview(e.currentTarget);
               }
             }}
             className={[

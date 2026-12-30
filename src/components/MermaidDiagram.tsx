@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Check, Code2, Copy, Eye, ZoomIn } from "lucide-react";
 import type { Mermaid } from "mermaid";
 import { attachChartHover, type ChartHoverPayload } from "./mermaidChartHover";
-import { MediaPreviewModal } from "./MediaPreviewModal";
+import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from "./MediaPreviewModal";
 
 const THEME_VERSION = 4;
 
@@ -433,7 +433,7 @@ export function MermaidDiagram({ code }: { code: string }) {
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hover, setHover] = useState<ChartHoverPayload | null>(null);
-  const [previewSvg, setPreviewSvg] = useState<string | null>(null);
+  const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
 
   useEffect(() => {
     return () => {
@@ -516,8 +516,17 @@ export function MermaidDiagram({ code }: { code: string }) {
 
   const openPreview = () => {
     setHover(null);
-    const rendered = svgHostRef.current?.querySelector("svg")?.outerHTML ?? svg;
-    if (rendered) setPreviewSvg(rendered);
+    const svgEl = svgHostRef.current?.querySelector("svg") ?? null;
+    const rawSvg = svgEl?.outerHTML ?? svg;
+    if (!rawSvg) return;
+    // Namespace the modal copy's SVG id so it never collides with the inline diagram's style rules
+    const rendered = svgEl?.id ? rawSvg.replaceAll(svgEl.id, `${svgEl.id}-preview`) : rawSvg;
+    setPreviewMedia({
+      kind: "svg",
+      svg: rendered,
+      alt: "Mermaid diagram",
+      originRect: getPreviewOriginRect(svgEl ?? svgHostRef.current),
+    });
   };
 
   const flipLeft =
@@ -676,11 +685,11 @@ export function MermaidDiagram({ code }: { code: string }) {
         </div>
       )}
       <MediaPreviewModal
-        open={previewSvg !== null}
+        open={previewMedia !== null}
         onOpenChange={(open) => {
-          if (!open) setPreviewSvg(null);
+          if (!open) setPreviewMedia(null);
         }}
-        media={previewSvg ? { kind: "svg", svg: previewSvg, alt: "Mermaid diagram" } : null}
+        media={previewMedia}
       />
     </div>
   );

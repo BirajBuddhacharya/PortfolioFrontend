@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
-import { MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
+import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { MaskRise } from '../../../../components/motion/primitives';
 import { parseHeadings } from '../../../../lib/markdown';
 import { api } from '../../../../lib/apiClient';
@@ -251,13 +251,23 @@ export function PostView({
               role="button"
               tabIndex={0}
               aria-label={`Preview cover image: ${post.title}`}
-              onClick={() =>
-                setPreviewMedia({ kind: 'image', src: post.coverImage!, alt: post.title })
+              onClick={(e) =>
+                setPreviewMedia({
+                  kind: 'image',
+                  src: post.coverImage!,
+                  alt: post.title,
+                  originRect: getPreviewOriginRect(e.currentTarget),
+                })
               }
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setPreviewMedia({ kind: 'image', src: post.coverImage!, alt: post.title });
+                  setPreviewMedia({
+                    kind: 'image',
+                    src: post.coverImage!,
+                    alt: post.title,
+                    originRect: getPreviewOriginRect(e.currentTarget),
+                  });
                 }
               }}
               className="group relative h-[300px] rounded-[18px] border border-border flex items-center justify-center mb-[44px] overflow-hidden cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
