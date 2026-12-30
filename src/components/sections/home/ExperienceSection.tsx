@@ -217,10 +217,10 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
                               >
                                 {e.points.map((pt, j) => (
                                   <li key={j} className="flex items-start gap-3">
-                                    <span
+                                    <ArrowRight
                                       aria-hidden="true"
-                                      className="mt-[0.82em] h-px w-3 shrink-0"
-                                      style={{ background: 'var(--accent-coral)', opacity: 0.7 }}
+                                      className="mt-[0.42em] h-3.5 w-3.5 shrink-0 text-[var(--subtle)]"
+                                      strokeWidth={1.75}
                                     />
                                     <span>{pt}</span>
                                   </li>
