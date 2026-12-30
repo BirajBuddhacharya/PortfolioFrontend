@@ -1,7 +1,7 @@
 import { getResume } from '../../../lib/serverApi';
 import { pageMetadata } from '../../../lib/seo';
 import { formatPeriod } from '../../../lib/formatPeriod';
-import { ResumeView, type ResumeRow } from './ResumeView';
+import { ResumeView, type ResumeBlock, type ResumeRow } from './ResumeView';
 import type { ResumeItem } from '../../../types/resume';
 
 export const revalidate = 60;
@@ -13,10 +13,13 @@ export const metadata = pageMetadata({
 });
 
 const toRow = (
-  e: Pick<ResumeItem, 'title' | 'period' | 'organization' | 'body' | 'points'>,
+  e: Pick<ResumeItem, 'id' | 'title' | 'period' | 'organization' | 'location' | 'body' | 'points'>,
 ): ResumeRow => ({
+  id: e.id,
   title: e.title,
-  meta: [e.organization, formatPeriod(e.period)].filter(Boolean).join(' · '),
+  organization: e.organization ?? '',
+  period: formatPeriod(e.period),
+  location: e.location ?? '',
   body: e.body ?? '',
   points: e.points ?? [],
 });
@@ -24,13 +27,34 @@ const toRow = (
 export default async function ResumePage() {
   const resume = await getResume();
 
-  const blocks = [
-    { label: 'Experience', rows: (resume?.experiences ?? []).map(toRow) },
-    { label: 'Education', rows: (resume?.education ?? []).map(toRow) },
-    { label: 'Certifications', rows: (resume?.certifications ?? []).map(toRow) },
+  const blocks: ResumeBlock[] = [
     {
+      section: 'EXPERIENCE' as const,
+      label: 'Experience',
+      rows: (resume?.experiences ?? []).map(toRow),
+    },
+    {
+      section: 'EDUCATION' as const,
+      label: 'Education',
+      rows: (resume?.education ?? []).map(toRow),
+    },
+    {
+      section: 'CERTIFICATION' as const,
+      label: 'Certifications',
+      rows: (resume?.certifications ?? []).map(toRow),
+    },
+    {
+      section: 'SKILL' as const,
       label: 'Skills',
-      rows: (resume?.skills ?? []).map((s) => ({ title: s.title, meta: '', body: s.body ?? '' })),
+      rows: (resume?.skills ?? []).map((s) => ({
+        id: s.id,
+        title: s.title,
+        organization: '',
+        period: '',
+        location: '',
+        body: s.body ?? '',
+        points: s.points ?? [],
+      })),
     },
   ].filter((b) => b.rows.length > 0);
 
