@@ -254,7 +254,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
   // Safety unmount if exit animation callback does not fire
   useEffect(() => {
     if (preloaderStage !== 'exiting') return;
-    const t = window.setTimeout(() => setPreloaderStage('done'), 850);
+    const t = window.setTimeout(() => setPreloaderStage('done'), 1200);
     return () => window.clearTimeout(t);
   }, [preloaderStage]);
 
@@ -413,7 +413,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
               initial={false}
               animate={
                 preloaderStage === 'exiting'
-                  ? { opacity: 0, transition: { duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] } }
+                  ? { opacity: 0, transition: { duration: 0.7, delay: 0.26, ease: [0.22, 1, 0.36, 1] } }
                   : { opacity: 1 }
               }
               className="absolute inset-0"
@@ -442,7 +442,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
                     ? {
                         scale: 14,
                         opacity: 0,
-                        transition: { duration: 0.72, ease: [0.76, 0, 0.24, 1] },
+                        transition: { duration: 1.05, ease: [0.76, 0, 0.24, 1] },
                       }
                     : { scale: 1, opacity: 1 }
                 }
