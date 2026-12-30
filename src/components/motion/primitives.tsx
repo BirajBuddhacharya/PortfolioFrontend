@@ -240,29 +240,48 @@ export function BlurIconSwap({
   );
 }
 
+const ARROW_CTA_SLIDE =
+  'transition-[translate,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+
 export function SquiggleLink({
   href,
   children,
   className = '',
   style,
+  arrowSlide = false,
 }: {
   href: string;
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  arrowSlide?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   return (
     <TransitionLink
       href={href}
-      className={`relative inline-flex items-center gap-1.5 pb-[6px] ${className}`}
+      className={`${arrowSlide ? 'group ' : ''}relative inline-flex items-center gap-1.5 pb-[6px] ${className}`}
       style={style}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      {children}
+      {arrowSlide ? (
+        <span className="relative inline-flex items-center gap-1.5 overflow-hidden">
+          <ArrowRight
+            aria-hidden="true"
+            className={`absolute left-0 h-3.5 w-3.5 shrink-0 -translate-x-5 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 ${ARROW_CTA_SLIDE}`}
+          />
+          <span className={`group-hover:translate-x-[20px] ${ARROW_CTA_SLIDE}`}>{children}</span>
+          <ArrowRight
+            aria-hidden="true"
+            className={`h-3.5 w-3.5 shrink-0 group-hover:translate-x-5 group-hover:opacity-0 ${ARROW_CTA_SLIDE}`}
+          />
+        </span>
+      ) : (
+        children
+      )}
       <svg
         aria-hidden="true"
         viewBox="0 0 120 8"
@@ -465,9 +484,6 @@ export function ScrollReveal({
   );
 }
 
-const ARROW_CTA_SLIDE =
-  'transition-[translate,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
-
 const ARROW_CTA_SIZES = {
   sm: {
     button: 'min-h-[44px] px-6 py-[13px] text-[13px]',
@@ -498,7 +514,7 @@ export function ArrowCtaButton({
   return (
     <TransitionLink
       href={href}
-      className={`group relative inline-flex items-center overflow-hidden rounded-[12px] font-semibold bg-[var(--accent-coral)] text-[var(--accent-coral-fg)] transition-transform duration-150 active:scale-[0.97] ${s.button} ${className}`}
+      className={`group relative inline-flex items-center overflow-hidden rounded-[12px] bg-[var(--accent-coral)] font-semibold text-[var(--accent-coral-fg)] transition-transform duration-150 active:scale-[0.97] ${s.button} ${className}`}
       style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
     >
       <ArrowRight

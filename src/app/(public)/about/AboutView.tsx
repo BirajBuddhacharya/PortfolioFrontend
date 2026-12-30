@@ -92,6 +92,44 @@ export function AboutView({
 
       const mm = gsap.matchMedia();
 
+      const animateColophonRow = (tl: gsap.core.Timeline, row: HTMLElement, pos: number) => {
+        const label = row.querySelector<HTMLElement>('[data-colophon-label]');
+        const value = row.querySelector<HTMLElement>('[data-colophon-value]');
+        const rule = row.querySelector<HTMLElement>('[data-colophon-rule]');
+
+        if (rule) tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, pos);
+        if (label) {
+          tl.fromTo(label, { y: 20, opacity: 0.08 }, { y: 0, opacity: 1, ease: 'none', duration: 0.85 }, pos);
+        }
+        if (value) {
+          tl.fromTo(
+            value,
+            { clipPath: 'inset(0% 100% 0% 0%)', y: 26, opacity: 0.12 },
+            { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, ease: 'none', duration: 1 },
+            pos,
+          );
+        }
+      };
+
+      const animateChapterRow = (tl: gsap.core.Timeline, row: HTMLElement, pos: number) => {
+        const label = row.querySelector<HTMLElement>('[data-chapter-label]');
+        const arrow = row.querySelector<HTMLElement>('[data-chapter-arrow]');
+        const rule = row.querySelector<HTMLElement>('[data-chapter-rule]');
+
+        if (rule) tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, pos);
+        if (label) {
+          tl.fromTo(
+            label,
+            { clipPath: 'inset(0% 100% 0% 0%)', y: 24, opacity: 0.12 },
+            { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, ease: 'none', duration: 1 },
+            pos,
+          );
+        }
+        if (arrow) {
+          tl.fromTo(arrow, { opacity: 0.12, x: -10 }, { opacity: 1, x: 0, ease: 'none', duration: 0.85 }, pos);
+        }
+      };
+
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const rules = stack.querySelectorAll<HTMLElement>('[data-draw-rule]');
         rules.forEach((rule) => {
@@ -119,34 +157,138 @@ export function AboutView({
         const sheet2 = sheet2Ref.current;
         const sheet3 = sheet3Ref.current;
 
-        const recede = (
-          sheet: HTMLElement | null,
-          nextSheet: HTMLElement | null,
-          toVars: gsap.TweenVars,
-        ) => {
-          if (!sheet || !nextSheet) return;
-          const inner = sheet.querySelector<HTMLElement>('[data-sheet-inner]');
-          if (!inner) return;
-          gsap.fromTo(
-            inner,
-            { scale: 1, opacity: 1, y: 0 },
-            {
-              ...toVars,
-              ease: 'none',
+        if (sheet2) {
+          const colophonRows = Array.from(sheet2.querySelectorAll<HTMLElement>('[data-colophon-row]'));
+          if (colophonRows.length > 0) {
+            const getColophonRevealDist = () => Math.max(460, colophonRows.length * 160);
+
+            ScrollTrigger.create({
+              trigger: sheet2,
+              pin: true,
+              pinSpacing: true,
+              start: 'top top',
+              end: () => `+=${getColophonRevealDist() + (sheet3 ? window.innerHeight : 0)}`,
+              invalidateOnRefresh: true,
+            });
+
+            const tl = gsap.timeline({
               scrollTrigger: {
-                trigger: nextSheet,
-                start: 'top bottom',
-                end: 'top 100px',
+                trigger: sheet2,
+                start: 'top top',
+                end: () => `+=${getColophonRevealDist()}`,
                 scrub: 0.5,
                 refreshPriority: -1,
                 invalidateOnRefresh: true,
               },
-            },
-          );
-        };
+            });
 
-        recede(sheet1, sheet2 ?? sheet3, { scale: 0.95, opacity: 0.45, y: -18 });
-        recede(sheet2, sheet3, { scale: 0.96, opacity: 0.55, y: -14 });
+            colophonRows.forEach((row, i) => {
+              const pos = i === 0 ? 0 : Math.max(0, tl.duration() - 0.45);
+              animateColophonRow(tl, row, pos);
+            });
+            tl.to({}, { duration: 0.35 });
+
+            const sheet2Inner = sheet2.querySelector<HTMLElement>('[data-sheet-inner]');
+            if (sheet2Inner && sheet3) {
+              gsap.fromTo(
+                sheet2Inner,
+                { scale: 1, opacity: 1, y: 0 },
+                {
+                  scale: 0.95,
+                  opacity: 0.45,
+                  y: -18,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: sheet3,
+                    start: 'top bottom',
+                    end: 'top top',
+                    scrub: 0.5,
+                    refreshPriority: -1,
+                    invalidateOnRefresh: true,
+                  },
+                },
+              );
+            }
+          }
+        }
+
+        if (sheet3) {
+          const chapterRows = Array.from(sheet3.querySelectorAll<HTMLElement>('[data-chapter-row]'));
+          if (chapterRows.length > 0) {
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: sheet3,
+                pin: true,
+                pinSpacing: true,
+                scrub: 0.5,
+                start: 'top top',
+                end: () => `+=${Math.max(420, chapterRows.length * 150)}`,
+                invalidateOnRefresh: true,
+              },
+            });
+
+            chapterRows.forEach((row, i) => {
+              const pos = i === 0 ? 0 : Math.max(0, tl.duration() - 0.45);
+              animateChapterRow(tl, row, pos);
+            });
+            tl.to({}, { duration: 0.35 });
+          }
+        }
+
+        const nextAfterSheet1 = sheet2 ?? sheet3;
+        if (sheet1 && nextAfterSheet1) {
+          const inner = sheet1.querySelector<HTMLElement>('[data-sheet-inner]');
+          if (inner) {
+            gsap.fromTo(
+              inner,
+              { scale: 1, opacity: 1, y: 0 },
+              {
+                scale: 0.95,
+                opacity: 0.45,
+                y: -18,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: nextAfterSheet1,
+                  start: 'top bottom',
+                  end: 'top 100px',
+                  scrub: 0.5,
+                  refreshPriority: -1,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
+        }
+      });
+
+      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        stack.querySelectorAll<HTMLElement>('[data-colophon-row]').forEach((row) => {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 90%',
+              end: 'top 58%',
+              scrub: 0.5,
+              refreshPriority: -1,
+              invalidateOnRefresh: true,
+            },
+          });
+          animateColophonRow(tl, row, 0);
+        });
+
+        stack.querySelectorAll<HTMLElement>('[data-chapter-row]').forEach((row) => {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 90%',
+              end: 'top 58%',
+              scrub: 0.5,
+              refreshPriority: -1,
+              invalidateOnRefresh: true,
+            },
+          });
+          animateChapterRow(tl, row, 0);
+        });
       });
 
       return () => mm.revert();
@@ -205,19 +347,19 @@ export function AboutView({
               <div className="reveal-item flex flex-wrap gap-6 pt-5">
                 <SquiggleLink
                   href="/resume"
+                  arrowSlide
                   className="text-[13px]"
                   style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
                 >
-                  <span>view résumé</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  view résumé
                 </SquiggleLink>
                 <SquiggleLink
                   href="/contact"
+                  arrowSlide
                   className="text-[13px]"
                   style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--text)' }}
                 >
-                  <span>get in touch</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  get in touch
                 </SquiggleLink>
               </div>
             </ScrollReveal>
@@ -380,12 +522,12 @@ export function AboutView({
             <section
               ref={sheet2Ref}
               data-tone="elevated"
-              className="relative z-[2] lg:sticky lg:top-[96px] lg:min-h-[calc(100svh-96px)] lg:flex lg:flex-col lg:justify-center rounded-t-[28px] sm:rounded-t-[36px] border-t border-border"
+              className="relative z-[2] w-full lg:min-h-[100svh] lg:flex lg:flex-col lg:justify-center rounded-t-[28px] sm:rounded-t-[36px] border-t border-border"
               style={{ backgroundColor: 'var(--surface)' }}
             >
               <div
                 data-sheet-inner
-                className="origin-top will-change-transform max-w-[1180px] w-full mx-auto px-6 sm:px-7 py-16 sm:py-24 lg:py-20"
+                className="w-full origin-top will-change-transform max-w-[1180px] mx-auto px-6 sm:px-7 pt-24 sm:pt-28 lg:pt-[96px] pb-16 sm:pb-24 lg:pb-16"
               >
                 <WipeReveal>
                   <h2
@@ -405,41 +547,42 @@ export function AboutView({
                   className="h-px w-full origin-left bg-border mt-6"
                 />
 
-                <ScrollReveal staggerSelector=".reveal-item" y={24}>
-                  <dl className="m-0">
-                    {facts.map((f, i) => (
-                      <div
-                        key={`${f.k}-${i}`}
-                        className="reveal-item relative flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-8 py-7 sm:py-9"
+                <dl className="m-0">
+                  {facts.map((f, i) => (
+                    <div
+                      key={`${f.k}-${i}`}
+                      data-colophon-row
+                      className="relative flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-8 py-7 sm:py-9"
+                    >
+                      <dt
+                        data-colophon-label
+                        className="shrink-0 text-[12.5px]"
+                        style={{
+                          fontFamily: 'var(--font-jetbrains-mono), monospace',
+                          color: 'var(--subtle)',
+                        }}
                       >
-                        <dt
-                          className="shrink-0 text-[12.5px]"
-                          style={{
-                            fontFamily: 'var(--font-jetbrains-mono), monospace',
-                            color: 'var(--subtle)',
-                          }}
-                        >
-                          {f.k.toLowerCase()}
-                        </dt>
-                        <dd
-                          className="m-0 font-medium leading-[1.1] tracking-[-0.035em] sm:text-right"
-                          style={{
-                            fontFamily: 'var(--font-space-grotesk), sans-serif',
-                            fontSize: 'clamp(26px, 4.2vw, 48px)',
-                            color: 'var(--text)',
-                          }}
-                        >
-                          {f.v}
-                        </dd>
-                        <div
-                          data-draw-rule
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-border"
-                        />
-                      </div>
-                    ))}
-                  </dl>
-                </ScrollReveal>
+                        {f.k.toLowerCase()}
+                      </dt>
+                      <dd
+                        data-colophon-value
+                        className="m-0 font-medium leading-[1.1] tracking-[-0.035em] sm:text-right"
+                        style={{
+                          fontFamily: 'var(--font-space-grotesk), sans-serif',
+                          fontSize: 'clamp(26px, 4.2vw, 48px)',
+                          color: 'var(--text)',
+                        }}
+                      >
+                        {f.v}
+                      </dd>
+                      <div
+                        data-colophon-rule
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-border"
+                      />
+                    </div>
+                  ))}
+                </dl>
               </div>
             </section>
           )}
@@ -447,10 +590,10 @@ export function AboutView({
           <section
             ref={sheet3Ref}
             data-tone="base"
-            className="relative z-[3] -mb-[110px] rounded-t-[28px] sm:rounded-t-[36px] border-t border-border"
+            className={`relative z-[3] w-full lg:min-h-[100svh] lg:flex lg:flex-col lg:justify-center ${facts.length > 0 ? 'motion-safe:lg:-mt-[100svh] ' : ''}-mb-[110px] rounded-t-[28px] sm:rounded-t-[36px] border-t border-border`}
             style={{ backgroundColor: 'var(--bg)' }}
           >
-            <div className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-16 sm:pt-24 pb-[140px] sm:pb-[170px]">
+            <div className="max-w-[1180px] w-full mx-auto px-6 sm:px-7 pt-24 sm:pt-28 lg:pt-[96px] pb-[140px] sm:pb-[170px]">
               <WipeReveal>
                 <h2
                   className="m-0 font-semibold leading-[1.04] tracking-[-0.035em]"
@@ -469,38 +612,40 @@ export function AboutView({
                 className="h-px w-full origin-left bg-border mt-6"
               />
 
-              <ScrollReveal staggerSelector=".reveal-item" y={20}>
-                <nav aria-label="Next chapters">
-                  {NEXT_CHAPTERS.map((item) => (
-                    <TransitionLink
-                      key={item.href}
-                      href={item.href}
-                      className="reveal-item group/row relative flex items-center justify-between gap-6 py-7 sm:py-9"
+              <nav aria-label="Next chapters">
+                {NEXT_CHAPTERS.map((item) => (
+                  <TransitionLink
+                    key={item.href}
+                    href={item.href}
+                    data-chapter-row
+                    className="group/row relative flex items-center justify-between gap-6 py-7 sm:py-9"
+                  >
+                    <span
+                      data-chapter-label
+                      className="font-semibold leading-[1.08] tracking-[-0.035em]"
+                      style={{
+                        fontFamily: 'var(--font-space-grotesk), sans-serif',
+                        fontSize: 'clamp(28px, 4.4vw, 50px)',
+                        color: 'var(--text)',
+                      }}
                     >
-                      <span
-                        className="font-semibold leading-[1.08] tracking-[-0.035em]"
-                        style={{
-                          fontFamily: 'var(--font-space-grotesk), sans-serif',
-                          fontSize: 'clamp(28px, 4.4vw, 50px)',
-                          color: 'var(--text)',
-                        }}
-                      >
-                        {item.label}
-                      </span>
+                      {item.label}
+                    </span>
+                    <span data-chapter-arrow className="inline-flex shrink-0">
                       <ArrowUpRight
                         className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-[var(--subtle)] transition-[transform,color] duration-200 ease-out group-hover/row:text-[var(--accent-coral)] group-hover/row:translate-x-1 group-hover/row:-translate-y-1 motion-reduce:transition-none"
                         strokeWidth={1.6}
                         aria-hidden="true"
                       />
-                      <div
-                        data-draw-rule
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-border"
-                      />
-                    </TransitionLink>
-                  ))}
-                </nav>
-              </ScrollReveal>
+                    </span>
+                    <div
+                      data-chapter-rule
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-border"
+                    />
+                  </TransitionLink>
+                ))}
+              </nav>
             </div>
           </section>
         </div>
