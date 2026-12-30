@@ -5,7 +5,6 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown } from "lucide-react";
 import { TransitionLink, usePageTransition } from "../../motion/MotionShell";
 import { ArrowCtaButton, MaskRise, RotatingWord, WordStagger } from "../../motion/primitives";
 
@@ -213,18 +212,6 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
                 Résumé
               </TransitionLink>
             </div>
-
-            <span
-              aria-hidden="true"
-              className="hidden lg:inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em]"
-              style={{
-                fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "var(--subtle)",
-              }}
-            >
-              <span>scroll</span>
-              <ArrowDown className="h-3 w-3 animate-bounce" />
-            </span>
           </div>
         </motion.div>
       </div>
