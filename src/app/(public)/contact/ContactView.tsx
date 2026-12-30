@@ -237,7 +237,6 @@ export function ContactView({ links }: { links: ContactLink[] }) {
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitPhase, setSubmitPhase] = useState<SubmitPhase>("idle");
-  const [formError, setFormError] = useState("");
 
   useEffect(() => {
     return () => {
@@ -280,7 +279,6 @@ export function ContactView({ links }: { links: ContactLink[] }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError("");
 
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -293,7 +291,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
     }
 
     if (!ignoreTurnstile && !form.turnstileToken) {
-      setFormError("Please complete the captcha before sending.");
+      toast.error("Please complete the captcha before sending.");
       return;
     }
 
@@ -332,10 +330,10 @@ export function ContactView({ links }: { links: ContactLink[] }) {
               Number.isFinite(retryAfter) && retryAfter > 0
                 ? ` Please try again in about ${Math.max(1, Math.ceil(retryAfter / 60))} minute${retryAfter > 60 ? "s" : ""}.`
                 : " Please try again shortly.";
-            setFormError(`Too many messages have been sent from this connection.${wait}`);
+            toast.error(`Too many messages have been sent from this connection.${wait}`);
             return;
           }
-          setFormError(apiErrorMessage(error));
+          toast.error(apiErrorMessage(error));
         },
       },
     );
@@ -535,17 +533,6 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                   onSuccess={(token) => setForm((prev) => ({ ...prev, turnstileToken: token }))}
                   onExpire={() => setForm((prev) => ({ ...prev, turnstileToken: "" }))}
                 />
-              )}
-
-              {formError && (
-                <p
-                  role="alert"
-                  aria-live="polite"
-                  className="text-[12.5px] leading-[1.55] m-0"
-                  style={{ color: "var(--accent-coral)" }}
-                >
-                  {formError}
-                </p>
               )}
 
               <div className="mt-1 flex min-h-[52px] items-center justify-center">
