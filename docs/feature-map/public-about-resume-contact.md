@@ -5,7 +5,7 @@ These pages provide biographical background, a structured resume with PDF downlo
 ## Sub-features
 
 * `about-view`: Displays profile bio and background sections on `/about`.
-* `resume-view`: Renders grouped resume sections (titles, metadata, body copy, and bullet points) on `/resume`.
+* `resume-view`: Renders grouped resume sections on `/resume` along an alternating zig-zag timeline with scroll-driven accent progress, scroll-reveal text, section jump links, and collapsible highlight disclosure (`Show/Hide N highlights` and `Expand all`/`Collapse all`).
 * `resume-download`: Downloads the resume PDF from `/cv/download` via the `Download PDF` link.
 * `contact-validation`: Validates name, email format, subject, and message client-side, rendering `role="alert"` errors and focusing the first invalid field.
 * `contact-submit`: Submits the contact form with Turnstile token (or bypass token when `NEXT_PUBLIC_IGNORE_TURNSTILE=true`), shows success confirmation toast, and resets fields.
@@ -22,7 +22,7 @@ These pages provide biographical background, a structured resume with PDF downlo
 Preconditions: App is reachable at `http://127.0.0.1:3000`. For end-to-end contact submission without solving a live captcha, set `NEXT_PUBLIC_IGNORE_TURNSTILE=true`.
 
 * View about: `browser_navigate` to `http://127.0.0.1:3000/about` and `browser_snapshot` → About heading and profile sections render without errors.
-* View resume: `browser_navigate` to `http://127.0.0.1:3000/resume` and `browser_snapshot` → Heading `The short version.`, grouped resume blocks, and `Download PDF` link (`href="/cv/download"`) are present.
+* View resume: `browser_navigate` to `http://127.0.0.1:3000/resume` and `browser_snapshot` → Heading `The short version.`, section jump nav, zig-zag timeline sections with icon nodes, `Download PDF` link (`href="/cv/download"`), and `Expand all` / `Collapse all` button are present; clicking a card's `Show N highlights` button expands its bullet list (`aria-expanded="true"`).
 * Test contact validation: `browser_navigate` to `http://127.0.0.1:3000/contact`, submit empty form, and `browser_snapshot` → `role="alert"` messages appear for missing name, email, subject, and message; focus lands on `#contact-name`.
 * Test invalid email: Fill `#contact-name`, enter `not-an-email` in `#contact-email`, fill subject and message, submit → Alert `Please enter a valid email address.` appears.
 * Submit contact form: With `NEXT_PUBLIC_IGNORE_TURNSTILE=true`, fill valid values in `#contact-name`, `#contact-email`, `#contact-subject`, and `#contact-message` and submit → Success message `Message sent! I'll get back to you soon.` appears and inputs reset to empty.
