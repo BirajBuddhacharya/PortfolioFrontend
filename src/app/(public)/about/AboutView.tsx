@@ -5,26 +5,39 @@ import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { TransitionLink } from '../../../components/motion/MotionShell';
 import {
   MarkerHighlight,
   MaskRise,
   ScrollReveal,
   SquiggleLink,
+  WipeReveal,
 } from '../../../components/motion/primitives';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface EducationRow {
+  kind: 'Education' | 'Certification';
   period: string;
   title: string;
   place: string;
+  location: string;
+  body: string;
+  points: string[];
 }
 
 interface Fact {
   k: string;
   v: string;
 }
+
+const NEXT_CHAPTERS = [
+  { label: 'Projects', href: '/projects' },
+  { label: 'Writing', href: '/blog' },
+  { label: 'Résumé', href: '/resume' },
+  { label: 'Contact', href: '/contact' },
+] as const;
 
 export function AboutView({
   headline,
@@ -39,6 +52,10 @@ export function AboutView({
 }) {
   const portraitWrapRef = useRef<HTMLDivElement>(null);
   const portraitImgRef = useRef<HTMLImageElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const sheet1Ref = useRef<HTMLElement>(null);
+  const sheet2Ref = useRef<HTMLElement>(null);
+  const sheet3Ref = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
@@ -68,10 +85,82 @@ export function AboutView({
     { scope: portraitWrapRef },
   );
 
+  useGSAP(
+    () => {
+      const stack = stackRef.current;
+      if (!stack) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const rules = stack.querySelectorAll<HTMLElement>('[data-draw-rule]');
+        rules.forEach((rule) => {
+          gsap.fromTo(
+            rule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rule,
+                start: 'top 88%',
+                end: 'top 45%',
+                scrub: 0.5,
+                refreshPriority: -1,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        });
+      });
+
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const sheet1 = sheet1Ref.current;
+        const sheet2 = sheet2Ref.current;
+        const sheet3 = sheet3Ref.current;
+
+        const recede = (
+          sheet: HTMLElement | null,
+          nextSheet: HTMLElement | null,
+          toVars: gsap.TweenVars,
+        ) => {
+          if (!sheet || !nextSheet) return;
+          const inner = sheet.querySelector<HTMLElement>('[data-sheet-inner]');
+          if (!inner) return;
+          gsap.fromTo(
+            inner,
+            { scale: 1, opacity: 1, y: 0 },
+            {
+              ...toVars,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: nextSheet,
+                start: 'top bottom',
+                end: 'top 100px',
+                scrub: 0.5,
+                refreshPriority: -1,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        };
+
+        recede(sheet1, sheet2 ?? sheet3, { scale: 0.95, opacity: 0.45, y: -18 });
+        recede(sheet2, sheet3, { scale: 0.96, opacity: 0.55, y: -14 });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: stackRef },
+  );
+
   return (
     <div style={{ color: 'var(--text)', minHeight: '100vh' }}>
-      <main className="relative z-10 max-w-[1180px] mx-auto px-6 sm:px-7 pt-[130px] sm:pt-[165px]">
-        <section data-tone="base">
+      <main className="relative z-10">
+        <section
+          data-tone="base"
+          className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[130px] sm:pt-[165px] pb-16 sm:pb-24 lg:pb-28"
+        >
           <h1
             className="mb-12 sm:mb-14 max-w-[18ch]"
             style={{
@@ -138,7 +227,7 @@ export function AboutView({
               initial={{ clipPath: 'inset(100% 0% 0% 0% round 22px)', opacity: 0.4 }}
               animate={{ clipPath: 'inset(0% 0% 0% 0% round 22px)', opacity: 1 }}
               transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="relative overflow-hidden"
+              className="max-lg:relative lg:sticky lg:top-[120px] self-start overflow-hidden"
               style={{
                 aspectRatio: '4/5',
                 borderRadius: 22,
@@ -157,86 +246,264 @@ export function AboutView({
           </div>
         </section>
 
-        {education.length > 0 && (
-          <ScrollReveal tone="elevated" staggerSelector=".reveal-item" y={20} className="mt-[110px]">
-            <h2
-              className="reveal-item mb-8"
-              style={{
-                fontFamily: 'var(--font-space-grotesk), sans-serif',
-                fontSize: 'clamp(28px, 4vw, 40px)',
-                letterSpacing: '-0.035em',
-                fontWeight: 600,
-                color: 'var(--text)',
-                margin: '0 0 32px',
-              }}
+        <div ref={stackRef} className="relative">
+          {education.length > 0 && (
+            <section
+              ref={sheet1Ref}
+              data-tone="elevated"
+              className="relative z-[1] lg:sticky lg:top-[76px] lg:min-h-[calc(100svh-76px)] lg:flex lg:flex-col lg:justify-center rounded-t-[28px] sm:rounded-t-[36px] border-t border-border"
+              style={{ backgroundColor: 'var(--tone-elevated)' }}
             >
-              Education &amp; certifications
-            </h2>
-            <div className="group/edu border-t border-border">
-              {education.map((e, i) => (
-                <div
-                  key={i}
-                  className="reveal-item grid gap-2 sm:gap-8 py-6 border-b border-border grid-cols-1 sm:grid-cols-[180px_1fr_auto] items-baseline transition-opacity duration-200 group-hover/edu:opacity-50 hover:!opacity-100"
-                >
-                  <div
-                    className="text-[12px] tabular-nums"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-                  >
-                    {e.period}
-                  </div>
-                  <div
-                    className="text-[19px] font-semibold"
-                    style={{ fontFamily: 'var(--font-space-grotesk), sans-serif', letterSpacing: '-0.02em', color: 'var(--text)' }}
-                  >
-                    {e.title}
-                  </div>
-                  <div className="text-[14px]" style={{ color: 'var(--dim)' }}>
-                    {e.place}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollReveal>
-        )}
-
-        {facts.length > 0 && (
-          <ScrollReveal tone="warm" staggerSelector=".reveal-item" y={20} className="mt-[110px] pb-6">
-            <h2
-              className="reveal-item mb-8"
-              style={{
-                fontFamily: 'var(--font-space-grotesk), sans-serif',
-                fontSize: 'clamp(28px, 4vw, 40px)',
-                letterSpacing: '-0.035em',
-                fontWeight: 600,
-                color: 'var(--text)',
-                margin: '0 0 32px',
-              }}
-            >
-              Beyond the keyboard
-            </h2>
-            <div
-              className="group/facts grid border-t border-b border-border"
-              style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}
-            >
-              {facts.map((f, i) => (
-                <div
-                  key={i}
-                  className="reveal-item py-7 px-4 sm:px-6 border-b sm:border-b-0 sm:border-r last:border-b-0 last:border-r-0 border-border transition-opacity duration-200 group-hover/facts:opacity-50 hover:!opacity-100"
-                >
-                  <div
-                    className="text-[11px] uppercase tracking-[0.1em] mb-2.5"
+              <div
+                data-sheet-inner
+                className="origin-top will-change-transform max-w-[1180px] w-full mx-auto px-6 sm:px-7 py-16 sm:py-24 lg:py-20"
+              >
+                <div className="flex items-baseline justify-between gap-6">
+                  <WipeReveal>
+                    <h2
+                      className="m-0 font-semibold leading-[1.04] tracking-[-0.035em]"
+                      style={{
+                        fontFamily: 'var(--font-space-grotesk), sans-serif',
+                        fontSize: 'clamp(30px, 4.5vw, 48px)',
+                        color: 'var(--text)',
+                      }}
+                    >
+                      Background
+                    </h2>
+                  </WipeReveal>
+                  <span
+                    className="shrink-0 text-[12px] tabular-nums tracking-[0.06em]"
                     style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
                   >
-                    {f.k}
-                  </div>
-                  <div className="text-[15.5px] leading-[1.55]" style={{ color: 'var(--text-secondary)' }}>
-                    {f.v}
-                  </div>
+                    {String(education.length).padStart(2, '0')}{' '}
+                    {education.length === 1 ? 'entry' : 'entries'}
+                  </span>
                 </div>
-              ))}
+                <div
+                  data-draw-rule
+                  aria-hidden="true"
+                  className="h-px w-full origin-left bg-border mt-6"
+                />
+
+                <ScrollReveal staggerSelector=".reveal-item" y={20}>
+                  <div className="grid grid-cols-1 md:grid-cols-2 border-b border-border">
+                    {education.map((e, i) => {
+                      const placeLine = [e.place, e.location].filter(Boolean).join(' · ');
+                      const isLastOdd = education.length % 2 === 1 && i === education.length - 1;
+                      const colClass = isLastOdd
+                        ? 'md:col-span-2'
+                        : i % 2 === 0
+                          ? 'md:pr-12'
+                          : 'md:pl-12 md:border-l border-border';
+                      const topBorderClass =
+                        i === 0
+                          ? 'border-t-0'
+                          : i === 1
+                            ? 'border-t md:border-t-0 border-border'
+                            : 'border-t border-border';
+
+                      return (
+                        <article
+                          key={`${e.kind}-${e.title}-${i}`}
+                          className={`reveal-item ${topBorderClass} py-10 sm:py-12 flex flex-col ${colClass}`}
+                        >
+                          {e.period && (
+                            <div
+                              className="font-normal leading-none tabular-nums mb-6 sm:mb-7"
+                              style={{
+                                fontFamily: 'var(--font-space-grotesk), sans-serif',
+                                fontSize: 'clamp(24px, 2.8vw, 34px)',
+                                letterSpacing: '-0.025em',
+                                color: 'var(--subtle)',
+                              }}
+                            >
+                              {e.period}
+                            </div>
+                          )}
+
+                          <span
+                            className="text-[11px] uppercase tracking-[0.12em] text-[var(--dim)]"
+                            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                          >
+                            {e.kind}
+                          </span>
+
+                          <h3
+                            className="mt-2.5 mb-0 text-[23px] sm:text-[27px] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--text)]"
+                            style={{ fontFamily: 'var(--font-space-grotesk), sans-serif' }}
+                          >
+                            {e.title}
+                          </h3>
+
+                          {placeLine && (
+                            <p className="mt-2 mb-0 text-[15px] text-[var(--dim)]">
+                              {placeLine}
+                            </p>
+                          )}
+
+                          {e.body && (
+                            <p
+                              className="mt-5 mb-0 text-[15.5px] leading-[1.72] max-w-[56ch]"
+                              style={{ color: 'var(--text-muted)', textWrap: 'pretty' } as React.CSSProperties}
+                            >
+                              {e.body}
+                            </p>
+                          )}
+
+                          {e.points.length > 0 && (
+                            <ul
+                              className="mt-5 mb-0 p-0 list-none space-y-2.5 text-[14.5px] sm:text-[15px] leading-[1.7] max-w-[56ch]"
+                              style={{ color: 'var(--dim)' }}
+                            >
+                              {e.points.map((pt, j) => (
+                                <li key={j} className="flex items-start gap-3">
+                                  <ArrowRight
+                                    className="mt-[0.42em] h-3.5 w-3.5 shrink-0 text-[var(--subtle)]"
+                                    strokeWidth={1.75}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{pt}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </ScrollReveal>
+              </div>
+            </section>
+          )}
+
+          {facts.length > 0 && (
+            <section
+              ref={sheet2Ref}
+              data-tone="elevated"
+              className="relative z-[2] lg:sticky lg:top-[96px] lg:min-h-[calc(100svh-96px)] lg:flex lg:flex-col lg:justify-center rounded-t-[28px] sm:rounded-t-[36px] border-t border-border"
+              style={{ backgroundColor: 'var(--surface)' }}
+            >
+              <div
+                data-sheet-inner
+                className="origin-top will-change-transform max-w-[1180px] w-full mx-auto px-6 sm:px-7 py-16 sm:py-24 lg:py-20"
+              >
+                <WipeReveal>
+                  <h2
+                    className="m-0 font-semibold leading-[1.04] tracking-[-0.035em]"
+                    style={{
+                      fontFamily: 'var(--font-space-grotesk), sans-serif',
+                      fontSize: 'clamp(30px, 4.5vw, 48px)',
+                      color: 'var(--text)',
+                    }}
+                  >
+                    Colophon
+                  </h2>
+                </WipeReveal>
+                <div
+                  data-draw-rule
+                  aria-hidden="true"
+                  className="h-px w-full origin-left bg-border mt-6"
+                />
+
+                <ScrollReveal staggerSelector=".reveal-item" y={24}>
+                  <dl className="m-0">
+                    {facts.map((f, i) => (
+                      <div
+                        key={`${f.k}-${i}`}
+                        className="reveal-item relative flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-8 py-7 sm:py-9"
+                      >
+                        <dt
+                          className="shrink-0 text-[12.5px]"
+                          style={{
+                            fontFamily: 'var(--font-jetbrains-mono), monospace',
+                            color: 'var(--subtle)',
+                          }}
+                        >
+                          {f.k.toLowerCase()}
+                        </dt>
+                        <dd
+                          className="m-0 font-medium leading-[1.1] tracking-[-0.035em] sm:text-right"
+                          style={{
+                            fontFamily: 'var(--font-space-grotesk), sans-serif',
+                            fontSize: 'clamp(26px, 4.2vw, 48px)',
+                            color: 'var(--text)',
+                          }}
+                        >
+                          {f.v}
+                        </dd>
+                        <div
+                          data-draw-rule
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-border"
+                        />
+                      </div>
+                    ))}
+                  </dl>
+                </ScrollReveal>
+              </div>
+            </section>
+          )}
+
+          <section
+            ref={sheet3Ref}
+            data-tone="base"
+            className="relative z-[3] -mb-[110px] rounded-t-[28px] sm:rounded-t-[36px] border-t border-border"
+            style={{ backgroundColor: 'var(--bg)' }}
+          >
+            <div className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-16 sm:pt-24 pb-[140px] sm:pb-[170px]">
+              <WipeReveal>
+                <h2
+                  className="m-0 font-semibold leading-[1.04] tracking-[-0.035em]"
+                  style={{
+                    fontFamily: 'var(--font-space-grotesk), sans-serif',
+                    fontSize: 'clamp(30px, 4.5vw, 48px)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  Next chapters
+                </h2>
+              </WipeReveal>
+              <div
+                data-draw-rule
+                aria-hidden="true"
+                className="h-px w-full origin-left bg-border mt-6"
+              />
+
+              <ScrollReveal staggerSelector=".reveal-item" y={20}>
+                <nav aria-label="Next chapters">
+                  {NEXT_CHAPTERS.map((item) => (
+                    <TransitionLink
+                      key={item.href}
+                      href={item.href}
+                      className="reveal-item group/row relative flex items-center justify-between gap-6 py-7 sm:py-9"
+                    >
+                      <span
+                        className="font-semibold leading-[1.08] tracking-[-0.035em]"
+                        style={{
+                          fontFamily: 'var(--font-space-grotesk), sans-serif',
+                          fontSize: 'clamp(28px, 4.4vw, 50px)',
+                          color: 'var(--text)',
+                        }}
+                      >
+                        {item.label}
+                      </span>
+                      <ArrowUpRight
+                        className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-[var(--subtle)] transition-[transform,color] duration-200 ease-out group-hover/row:text-[var(--accent-coral)] group-hover/row:translate-x-1 group-hover/row:-translate-y-1 motion-reduce:transition-none"
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                      <div
+                        data-draw-rule
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-border"
+                      />
+                    </TransitionLink>
+                  ))}
+                </nav>
+              </ScrollReveal>
             </div>
-          </ScrollReveal>
-        )}
+          </section>
+        </div>
       </main>
     </div>
   );
