@@ -30,29 +30,29 @@ export function TickerSection({ items }: { items: string[] }) {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           r1,
-          { xPercent: -14 },
+          { xPercent: -11.5 },
           {
-            xPercent: -6,
+            xPercent: -8.5,
             ease: 'none',
             scrollTrigger: {
               trigger: wrap,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.2,
+              scrub: 2.5,
             },
           },
         );
         gsap.fromTo(
           r2,
-          { xPercent: -6 },
+          { xPercent: -8.5 },
           {
-            xPercent: -14,
+            xPercent: -11.5,
             ease: 'none',
             scrollTrigger: {
               trigger: wrap,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.2,
+              scrub: 2.5,
             },
           },
         );
