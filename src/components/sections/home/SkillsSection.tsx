@@ -121,7 +121,7 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
                   className={`skill-row border-b border-border transition-[background-color] duration-700 ease-out ${
                     i === 0 ? 'border-t' : 'will-change-transform'
                   }`}
-                  style={{ backgroundColor: 'var(--active-tone, var(--tone-warm))' }}
+                  style={{ backgroundColor: 'var(--active-tone, var(--tone-elevated))' }}
                 >
                   <div className="skill-content grid gap-4 sm:gap-8 py-8 sm:py-10 px-1 sm:px-3 grid-cols-1 md:grid-cols-[56px_minmax(180px,240px)_1fr] items-baseline">
                     <span
