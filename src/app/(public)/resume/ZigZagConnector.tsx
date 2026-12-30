@@ -30,7 +30,7 @@ export function ZigZagConnector({
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 78%", "end 54%"],
+    offset: ["start 70%", "end 60%"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -89,22 +89,6 @@ export function ZigZagConnector({
             style={{
               pathLength: prefersReducedMotion ? 1 : smoothProgress,
             }}
-          />
-          <circle
-            cx={startX}
-            cy={midY}
-            r={3}
-            fill="var(--surface)"
-            stroke="var(--border-strong)"
-            strokeWidth={1.5}
-          />
-          <circle
-            cx={endX}
-            cy={midY}
-            r={3}
-            fill="var(--surface)"
-            stroke="var(--border-strong)"
-            strokeWidth={1.5}
           />
         </svg>
       )}

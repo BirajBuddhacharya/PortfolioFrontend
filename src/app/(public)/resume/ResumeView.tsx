@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef } from "react";
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -13,9 +12,6 @@ import {
   ArrowDown,
   BadgeCheck,
   BriefcaseBusiness,
-  ChevronDown,
-  ChevronsDownUp,
-  ChevronsUpDown,
   Cpu,
   GraduationCap,
   MapPin,
@@ -64,8 +60,6 @@ interface TimelineEntryProps {
   row: ResumeRow;
   section: ResumeSection;
   side: "left" | "right";
-  isExpanded: boolean;
-  onToggle: () => void;
   prefersReducedMotion: boolean;
 }
 
@@ -73,14 +67,11 @@ function TimelineEntry({
   row,
   section,
   side,
-  isExpanded,
-  onToggle,
   prefersReducedMotion,
 }: TimelineEntryProps) {
   const hasPoints = row.points.length > 0;
   const isCurrent = /present/i.test(row.period);
   const skillChips = section === "SKILL" ? parseSkillChips(row.body) : null;
-  const panelId = `resume-panel-${row.id}`;
   const isRightRail = side === "right";
 
   return (
@@ -91,12 +82,12 @@ function TimelineEntry({
       transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
       className="relative min-w-0 border-b border-border/60 pb-7 last:border-b-0 last:pb-2"
     >
-      {/* Milestone node & horizontal branch connector into the entry */}
+      {/* Milestone node on the timeline rail */}
       <div
         aria-hidden="true"
         className={
           isRightRail
-            ? "pointer-events-none absolute top-[8px] left-[-45px] flex items-center md:left-auto md:right-[-59px] md:flex-row-reverse"
+            ? "pointer-events-none absolute top-[8px] left-[-45px] flex items-center md:left-auto md:right-[-59px]"
             : "pointer-events-none absolute top-[8px] left-[-45px] md:left-[-59px] flex items-center"
         }
       >
@@ -113,10 +104,6 @@ function TimelineEntry({
             }}
           />
         </span>
-        <span
-          className="h-[1.5px] w-[15px] md:w-[27px]"
-          style={{ background: "var(--border-strong)" }}
-        />
       </div>
 
       <div className="min-w-0">
@@ -191,9 +178,6 @@ function TimelineEntry({
           <ScrollReveal
             text={row.body}
             as="p"
-            baseOpacity={0.14}
-            baseRotation={1}
-            blurStrength={4}
             className="mt-3 mb-0 text-[14.5px] leading-[1.7]"
             style={
               {
@@ -205,100 +189,26 @@ function TimelineEntry({
         ) : null}
 
         {hasPoints && (
-          <div className="mt-3.5">
-            <button
-              type="button"
-              onClick={onToggle}
-              aria-expanded={isExpanded}
-              aria-controls={panelId}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-[11.5px] transition-colors duration-150 cursor-pointer hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] focus-visible:outline-2 focus-visible:outline-[var(--accent-coral)] focus-visible:outline-offset-2"
-              style={{
-                fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: isExpanded ? "var(--accent-coral)" : "var(--text-muted)",
-                background: "transparent",
-              }}
-            >
-              <span>
-                {isExpanded
-                  ? `Hide ${row.points.length} ${row.points.length === 1 ? "highlight" : "highlights"}`
-                  : `Show ${row.points.length} ${row.points.length === 1 ? "highlight" : "highlights"}`}
-              </span>
-              <ChevronDown
-                className="h-3.5 w-3.5 transition-transform duration-200"
-                style={{
-                  transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                }}
-                aria-hidden="true"
-              />
-            </button>
-
-            {!isExpanded && (
-              <p
-                className="mt-2.5 mb-0 text-[13.5px] leading-relaxed line-clamp-1"
-                style={{ color: "var(--subtle)" }}
-              >
-                {row.points[0]}
-              </p>
-            )}
-
-            <AnimatePresence initial={false}>
-              {isExpanded && (
-                <motion.div
-                  id={panelId}
-                  initial={
-                    prefersReducedMotion
-                      ? { opacity: 1 }
-                      : { height: 0, opacity: 0 }
-                  }
-                  animate={
-                    prefersReducedMotion
-                      ? { opacity: 1 }
-                      : { height: "auto", opacity: 1 }
-                  }
-                  exit={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { height: 0, opacity: 0 }
-                  }
-                  transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                  onAnimationComplete={() => {
-                    if (typeof window !== "undefined") {
-                      window.dispatchEvent(new Event("scroll"));
-                    }
-                  }}
-                  className="overflow-hidden"
-                >
-                  <ul
-                    className="mt-3.5 mb-0 list-none pl-0 space-y-2.5 text-[14.5px] leading-[1.7]"
-                    style={
-                      {
-                        color: "var(--dim)",
-                        textWrap: "pretty",
-                      } as React.CSSProperties
-                    }
-                  >
-                    {row.points.map((pt, k) => (
-                      <li key={k} className="relative pl-5">
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 top-[0.62em] h-1.5 w-1.5 rounded-full"
-                          style={{ background: "var(--subtle)" }}
-                        />
-                        <ScrollReveal
-                          text={pt}
-                          as="span"
-                          splitBy="words"
-                          baseOpacity={0.14}
-                          baseRotation={0}
-                          blurStrength={4}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <ul
+            className="mt-3.5 mb-0 list-none pl-0 space-y-2.5 text-[14.5px] leading-[1.7]"
+            style={
+              {
+                color: "var(--dim)",
+                textWrap: "pretty",
+              } as React.CSSProperties
+            }
+          >
+            {row.points.map((pt, k) => (
+              <li key={k} className="relative pl-5">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-[0.62em] h-1.5 w-1.5 rounded-full"
+                  style={{ background: "var(--subtle)" }}
+                />
+                <ScrollReveal text={pt} as="span" />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </motion.article>
@@ -308,16 +218,12 @@ function TimelineEntry({
 interface TimelineSectionProps {
   block: ResumeBlock;
   index: number;
-  expandedIds: Set<string>;
-  onToggleRow: (id: string) => void;
   prefersReducedMotion: boolean;
 }
 
 function TimelineSection({
   block,
   index,
-  expandedIds,
-  onToggleRow,
   prefersReducedMotion,
 }: TimelineSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -328,7 +234,7 @@ function TimelineSection({
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ["start 74%", "end 66%"],
+    offset: ["start 68%", "end 62%"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -418,9 +324,6 @@ function TimelineSection({
               id={`heading-${meta.slug}`}
               text={block.label}
               as="h2"
-              baseOpacity={0.18}
-              baseRotation={1.5}
-              blurStrength={4}
               className="m-0 text-[24px] sm:text-[28px] font-semibold leading-tight"
               style={{
                 fontFamily: "var(--font-space-grotesk), sans-serif",
@@ -448,8 +351,6 @@ function TimelineSection({
                 row={row}
                 section={block.section}
                 side={side}
-                isExpanded={expandedIds.has(row.id)}
-                onToggle={() => onToggleRow(row.id)}
                 prefersReducedMotion={prefersReducedMotion}
               />
             ))}
@@ -462,39 +363,6 @@ function TimelineSection({
 
 export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
   const prefersReducedMotion = Boolean(useReducedMotion());
-
-  const expandableIds = useMemo(
-    () =>
-      blocks.flatMap((block) =>
-        block.rows.filter((r) => r.points.length > 0).map((r) => r.id),
-      ),
-    [blocks],
-  );
-
-  // Start with the lead role expanded so visitors immediately see depth while older roles stay scannable.
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
-    const first = expandableIds[0];
-    return first ? new Set([first]) : new Set();
-  });
-
-  const allExpanded =
-    expandableIds.length > 0 && expandableIds.every((id) => expandedIds.has(id));
-
-  const toggleRow = (id: string) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
-
-  const toggleAll = () => {
-    setExpandedIds(allExpanded ? new Set() : new Set(expandableIds));
-  };
 
   return (
     <div
@@ -541,27 +409,6 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {expandableIds.length > 0 && (
-                <button
-                  type="button"
-                  onClick={toggleAll}
-                  aria-pressed={allExpanded}
-                  className="inline-flex items-center gap-1.5 px-4 py-[12px] rounded-[11px] border border-[var(--border-strong)] text-[12px] transition-colors duration-200 cursor-pointer hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] focus-visible:outline-2 focus-visible:outline-[var(--accent-coral)] focus-visible:outline-offset-2"
-                  style={{
-                    fontFamily: "var(--font-jetbrains-mono), monospace",
-                    color: "var(--text-muted)",
-                    background: "var(--surface)",
-                  }}
-                >
-                  {allExpanded ? (
-                    <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{allExpanded ? "Collapse all" : "Expand all"}</span>
-                </button>
-              )}
-
               <a
                 href="/cv/download"
                 target="_blank"
@@ -580,11 +427,8 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
           </div>
 
           <ScrollReveal
-            text="Roles, education, credentials, and tools laid out along a scrollable timeline with details on demand."
+            text="Roles, education, credentials, and tools laid out along a scrollable timeline."
             as="p"
-            baseOpacity={0.35}
-            baseRotation={0.6}
-            blurStrength={2}
             className="mt-5 mb-0 max-w-[60ch] text-[15px] leading-[1.65]"
             style={{ color: "var(--dim)" }}
           />
@@ -634,8 +478,6 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
                 <TimelineSection
                   block={block}
                   index={index}
-                  expandedIds={expandedIds}
-                  onToggleRow={toggleRow}
                   prefersReducedMotion={prefersReducedMotion}
                 />
                 {index < blocks.length - 1 && (
