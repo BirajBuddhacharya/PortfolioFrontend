@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { TagList } from '../../../components/TagList';
 import { TransitionLink } from '../../../components/motion/MotionShell';
-import { MaskRise, ScrambleText, ScrollReveal } from '../../../components/motion/primitives';
+import { MaskRise, ScrollReveal } from '../../../components/motion/primitives';
 import type { Tag } from '../../../types/tag';
 
 export interface BlogListItem {
@@ -26,12 +26,6 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
         <section data-tone="base">
           <div className="flex items-end justify-between gap-6 flex-wrap mb-12">
             <div>
-              <div
-                className="text-[12px] uppercase tracking-[0.14em] mb-4"
-                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-              >
-                <ScrambleText text="blog" />
-              </div>
               <h1
                 style={{
                   fontFamily: 'var(--font-space-grotesk), sans-serif',
@@ -114,8 +108,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                   <span>·</span>
                   <span>{featured.readTime}</span>
                   <ArrowUpRight
-                    className="h-4 w-4 ml-1 transition-transform duration-200 group-hover/feat:translate-x-0.5 group-hover/feat:-translate-y-0.5"
-                    style={{ color: 'var(--accent-coral)' }}
+                    className="h-4 w-4 ml-1 text-[var(--subtle)] transition-[transform,color] duration-200 group-hover/feat:translate-x-0.5 group-hover/feat:-translate-y-0.5 group-hover/feat:text-[var(--accent-coral)]"
                     aria-hidden="true"
                   />
                 </div>
@@ -187,8 +180,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                         {p.readTime}
                       </span>
                       <ArrowUpRight
-                        className="hidden sm:block h-4 w-4 transition-transform duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
-                        style={{ color: 'var(--accent-coral)' }}
+                        className="hidden sm:block h-4 w-4 text-[var(--subtle)] transition-[transform,color] duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-[var(--accent-coral)]"
                         aria-hidden="true"
                       />
                     </TransitionLink>

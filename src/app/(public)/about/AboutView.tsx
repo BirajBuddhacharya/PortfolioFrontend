@@ -9,7 +9,6 @@ import { ArrowRight } from 'lucide-react';
 import {
   MarkerHighlight,
   MaskRise,
-  ScrambleText,
   ScrollReveal,
   SquiggleLink,
 } from '../../../components/motion/primitives';
@@ -73,12 +72,6 @@ export function AboutView({
     <div style={{ color: 'var(--text)', minHeight: '100vh' }}>
       <main className="relative z-10 max-w-[1180px] mx-auto px-6 sm:px-7 pt-[130px] sm:pt-[165px]">
         <section data-tone="base">
-          <div
-            className="text-[12px] uppercase tracking-[0.14em] mb-4"
-            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-          >
-            <ScrambleText text="about" />
-          </div>
           <h1
             className="mb-12 sm:mb-14 max-w-[18ch]"
             style={{
@@ -166,12 +159,6 @@ export function AboutView({
 
         {education.length > 0 && (
           <ScrollReveal tone="elevated" staggerSelector=".reveal-item" y={20} className="mt-[110px]">
-            <div
-              className="reveal-item text-[12px] uppercase tracking-[0.14em] mb-3"
-              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-            >
-              <ScrambleText text="credentials" />
-            </div>
             <h2
               className="reveal-item mb-8"
               style={{

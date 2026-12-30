@@ -9,7 +9,7 @@ import { useSubmitContact } from "../../../services/contactService";
 import type { ContactLink } from "../../../types/contact";
 import { Turnstile } from "../../../components/Turnstile";
 import { apiErrorMessage } from "../../../lib/apiClient";
-import { BlurIconSwap, MaskRise, ScrambleText } from "../../../components/motion/primitives";
+import { BlurIconSwap, MaskRise } from "../../../components/motion/primitives";
 
 type FieldName = "name" | "email" | "subject" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -159,12 +159,6 @@ export function ContactView({ links }: { links: ContactLink[] }) {
     <div style={{ color: "var(--text)", minHeight: "100vh", overflowX: "clip" }}>
       <main className="relative z-10 max-w-[1080px] mx-auto px-6 sm:px-7 pt-[130px] sm:pt-[165px]">
         <section data-tone="warm">
-          <div
-            className="text-[12px] uppercase tracking-[0.14em] mb-4"
-            style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "var(--accent-coral)" }}
-          >
-            <ScrambleText text="contact" />
-          </div>
           <h1
             className="mb-12"
             style={{
@@ -198,7 +192,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                 return (
                   <div
                     key={i}
-                    className="flex items-center justify-between gap-4 py-6 px-1 border-b border-border transition-opacity duration-200 group-hover/links:opacity-50 hover:!opacity-100"
+                    className="group/row flex items-center justify-between gap-4 py-6 px-1 border-b border-border transition-opacity duration-200 group-hover/links:opacity-50 hover:!opacity-100"
                   >
                     <a
                       href={c.href}
@@ -244,10 +238,9 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                         target={c.href.startsWith("http") ? "_blank" : undefined}
                         rel="noopener noreferrer"
                         aria-label={`Open ${c.label}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--hover-bg)]"
-                        style={{ color: "var(--accent-coral)" }}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--subtle)] transition-[color,transform,background-color] duration-200 hover:bg-[var(--hover-bg)] group-hover/row:text-[var(--accent-coral)]"
                       >
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5" aria-hidden="true" />
                       </a>
                     </div>
                   </div>

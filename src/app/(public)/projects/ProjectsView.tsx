@@ -8,7 +8,7 @@ import { useTags } from "../../../services/tagsService";
 import { usePublicProjectsByTag } from "../../../services/projectsService";
 import { Skeleton } from "@/components/components/ui/skeleton";
 import { TagsOrderByEnum } from "src/services/common/enum/TagsOrderByEnum";
-import { MaskRise, ScrambleText } from "../../../components/motion/primitives";
+import { MaskRise } from "../../../components/motion/primitives";
 
 const MAX_TAGS_LENGTH = 8;
 
@@ -37,15 +37,6 @@ export function ProjectsView({
         <section data-tone="ink">
           <div className="flex items-end justify-between gap-6 flex-wrap mb-10">
             <div>
-              <div
-                className="text-[12px] uppercase tracking-[0.14em] mb-4"
-                style={{
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "var(--accent-coral)",
-                }}
-              >
-                <ScrambleText text="projects" />
-              </div>
               <h1
                 style={{
                   fontFamily: "var(--font-space-grotesk), sans-serif",

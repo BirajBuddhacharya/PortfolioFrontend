@@ -20,7 +20,7 @@ import {
 import type { ResumeSection } from "../../../types/resume";
 import { ScrollReveal } from "./ScrollReveal";
 import { ZigZagConnector } from "./ZigZagConnector";
-import { MaskRise, ScrambleText } from "../../../components/motion/primitives";
+import { MaskRise } from "../../../components/motion/primitives";
 
 export interface ResumeRow {
   id: string;
@@ -379,15 +379,6 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
         <header className="mb-12 sm:mb-16 border-b border-border pb-8">
           <div className="flex items-end justify-between gap-5 flex-wrap">
             <div className="min-w-0">
-              <div
-                className="text-[12px] uppercase tracking-[0.14em] mb-4"
-                style={{
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "var(--accent-coral)",
-                }}
-              >
-                <ScrambleText text="résumé" />
-              </div>
               <h1
                 className="m-0"
                 style={{
