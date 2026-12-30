@@ -117,10 +117,6 @@ function TimelineEntry({
           className="h-[1.5px] w-[15px] md:w-[27px]"
           style={{ background: "var(--border-strong)" }}
         />
-        <span
-          className="h-1.5 w-1.5 rounded-full"
-          style={{ background: "var(--accent-coral)" }}
-        />
       </div>
 
       <div className="min-w-0">
@@ -165,13 +161,9 @@ function TimelineEntry({
               className="shrink-0 rounded-full border px-3 py-1 text-[11px] leading-none tabular-nums"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                borderColor: isCurrent
-                  ? "var(--accent-coral)"
-                  : "var(--border-strong)",
-                color: isCurrent ? "var(--accent-coral)" : "var(--text-muted)",
-                background: isCurrent
-                  ? "color-mix(in srgb, var(--accent-coral) 10%, transparent)"
-                  : "transparent",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-muted)",
+                background: "transparent",
               }}
             >
               {row.period}
@@ -290,7 +282,7 @@ function TimelineEntry({
                         <span
                           aria-hidden="true"
                           className="absolute left-0 top-[0.62em] h-1.5 w-1.5 rounded-full"
-                          style={{ background: "var(--accent-coral)" }}
+                          style={{ background: "var(--subtle)" }}
                         />
                         <ScrollReveal
                           text={pt}
@@ -333,7 +325,6 @@ function TimelineSection({
   const isRightRail = side === "right";
   const meta = SECTION_META[block.section];
   const Icon = meta.icon;
-  const stepNumber = String(index + 1).padStart(2, "0");
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -423,37 +414,20 @@ function TimelineSection({
                 : "mb-7 flex flex-wrap items-baseline justify-between gap-3 pt-1.5"
             }
           >
-            <div
-              className={
-                isRightRail
-                  ? "flex items-baseline gap-3 md:flex-row-reverse"
-                  : "flex items-baseline gap-3"
-              }
-            >
-              <span
-                className="text-[12px] tracking-[0.12em] tabular-nums"
-                style={{
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "var(--accent-coral)",
-                }}
-              >
-                {stepNumber}
-              </span>
-              <ScrollReveal
-                id={`heading-${meta.slug}`}
-                text={block.label}
-                as="h2"
-                baseOpacity={0.18}
-                baseRotation={1.5}
-                blurStrength={4}
-                className="m-0 text-[24px] sm:text-[28px] font-semibold leading-tight"
-                style={{
-                  fontFamily: "var(--font-space-grotesk), sans-serif",
-                  letterSpacing: "-0.03em",
-                  color: "var(--text)",
-                }}
-              />
-            </div>
+            <ScrollReveal
+              id={`heading-${meta.slug}`}
+              text={block.label}
+              as="h2"
+              baseOpacity={0.18}
+              baseRotation={1.5}
+              blurStrength={4}
+              className="m-0 text-[24px] sm:text-[28px] font-semibold leading-tight"
+              style={{
+                fontFamily: "var(--font-space-grotesk), sans-serif",
+                letterSpacing: "-0.03em",
+                color: "var(--text)",
+              }}
+            />
 
             <span
               className="text-[11.5px] uppercase tracking-[0.1em] tabular-nums"
@@ -620,22 +594,19 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               aria-label="Resume sections"
               className="mt-6 flex flex-wrap gap-2"
             >
-              {blocks.map((block, index) => {
+              {blocks.map((block) => {
                 const meta = SECTION_META[block.section];
                 return (
                   <a
                     key={block.section}
                     href={`#section-${meta.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[11.5px] transition-colors duration-150 hover:border-[var(--accent-coral)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--accent-coral)] focus-visible:outline-offset-2"
+                    className="inline-flex items-center rounded-full border border-border px-3 py-1.5 text-[11.5px] transition-colors duration-150 hover:border-[var(--accent-coral)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--accent-coral)] focus-visible:outline-offset-2"
                     style={{
                       fontFamily: "var(--font-jetbrains-mono), monospace",
                       color: "var(--text-muted)",
                       background: "var(--surface)",
                     }}
                   >
-                    <span style={{ color: "var(--accent-coral)" }}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     <span>{block.label}</span>
                   </a>
                 );
