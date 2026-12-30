@@ -1,40 +1,41 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { TransitionLink } from '../../motion/MotionShell';
+import { ScrambleText, ScrollReveal, SquiggleLink } from '../../motion/primitives';
 
 interface BlogPreviewItem {
   slug: string;
   title: string;
+  excerpt?: string | null;
+  coverImage?: string | null;
   date: string;
   readTime: string;
 }
 
 export function BlogPreviewSection({ posts }: { posts: BlogPreviewItem[] }) {
   if (posts.length === 0) return null;
+
   return (
-    <section className="max-w-[1180px] mx-auto px-7 pt-[96px]">
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-      >
-        <div className="flex items-end justify-between gap-6 flex-wrap mb-[30px]">
+    <section
+      data-tone="base"
+      className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[96px] sm:pt-[128px]"
+    >
+      <ScrollReveal staggerSelector=".reveal-item" y={22}>
+        <div className="reveal-item flex items-end justify-between gap-6 flex-wrap mb-10">
           <div>
             <div
               className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
               style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
             >
-              04 / writing
+              <ScrambleText text="04 / writing" />
             </div>
             <h2
               className="m-0"
               style={{
                 fontFamily: 'var(--font-space-grotesk), sans-serif',
-                fontSize: 'clamp(30px, 4.4vw, 46px)',
-                letterSpacing: '-0.035em',
+                fontSize: 'clamp(32px, 5vw, 56px)',
+                letterSpacing: '-0.04em',
                 fontWeight: 600,
                 color: 'var(--text)',
               }}
@@ -42,59 +43,63 @@ export function BlogPreviewSection({ posts }: { posts: BlogPreviewItem[] }) {
               Notes from the build
             </h2>
           </div>
-          <Link
+          <SquiggleLink
             href="/blog"
-            className="inline-flex items-center gap-1.5 text-[13px] border-b border-[rgba(255,107,107,0.4)] pb-[3px]"
+            className="text-[13px]"
             style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
           >
-            <span>read the blog</span>
+            <span>all writing</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          </SquiggleLink>
         </div>
 
-        <div className="border-t border-border">
+        {/* Pure editorial hairline list — no cards */}
+        <div className="group/posts border-t border-border">
           {posts.map((p, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              <Link
+            <div key={p.slug} className="reveal-item">
+              <TransitionLink
                 href={`/blog/${p.slug}`}
-                className="grid items-center gap-3 sm:gap-6 py-[22px] px-3 border-b border-border transition-colors duration-200 grid-cols-[1fr_auto] sm:grid-cols-[110px_1fr_auto]"
+                className="group/row grid items-center gap-3 sm:gap-6 py-7 sm:py-8 px-1 sm:px-3 border-b border-border transition-[opacity,padding,background-color] duration-250 grid-cols-[1fr_auto] sm:grid-cols-[44px_120px_1fr_auto_24px] group-hover/posts:opacity-40 hover:!opacity-100 hover:sm:pl-5"
                 style={{ color: 'inherit' }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--hover-bg-subtle)'; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 <span
-                  className="hidden sm:block text-[12px]"
+                  className="hidden sm:block text-[11.5px] tabular-nums"
                   style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span
+                  className="hidden sm:block text-[12px]"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--dim)' }}
                 >
                   {p.date}
                 </span>
                 <span
-                  className="text-[18px] font-medium"
+                  className="text-[20px] sm:text-[26px] font-medium leading-[1.2] transition-colors duration-200 group-hover/row:text-[var(--accent-coral)]"
                   style={{
                     fontFamily: 'var(--font-space-grotesk), sans-serif',
-                    letterSpacing: '-0.015em',
+                    letterSpacing: '-0.025em',
                     color: 'var(--text)',
                   }}
                 >
                   {p.title}
                 </span>
                 <span
-                  className="text-[11.5px]"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
+                  className="text-[11.5px] whitespace-nowrap"
+                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
                 >
                   {p.readTime}
                 </span>
-              </Link>
-            </motion.div>
+                <ArrowUpRight
+                  className="hidden sm:block h-4 w-4 transition-transform duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
+                  style={{ color: 'var(--accent-coral)' }}
+                  aria-hidden="true"
+                />
+              </TransitionLink>
+            </div>
           ))}
         </div>
-      </motion.div>
+      </ScrollReveal>
     </section>
   );
 }

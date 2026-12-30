@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import type { Project } from "../../types/project";
+import { TransitionLink } from "../motion/MotionShell";
 
 export function ProjectCard({
   p,
@@ -18,14 +18,14 @@ export function ProjectCard({
     coverHeight > 0;
 
   return (
-    <Link
+    <TransitionLink
       href={`/projects/${p.slug}`}
-      className={`flex flex-col rounded-[18px] overflow-hidden border border-border transition-all duration-[0.35s]${hasCustomHeight ? "" : " h-full"}`}
+      className={`group/card flex flex-col rounded-[18px] overflow-hidden border border-border transition-[border-color,box-shadow,transform] duration-300${hasCustomHeight ? "" : " h-full"}`}
       style={{ background: "var(--surface)", color: "inherit" }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLElement;
-        el.style.borderColor = `${accent}55`;
-        el.style.boxShadow = `0 28px 64px -32px ${accent}44`;
+        el.style.borderColor = `${accent}66`;
+        el.style.boxShadow = `0 28px 64px -32px ${accent}40`;
       }}
       onMouseLeave={(e) => {
         const el = e.currentTarget as HTMLElement;
@@ -33,7 +33,7 @@ export function ProjectCard({
         el.style.boxShadow = "none";
       }}
     >
-      {/* Cover */}
+      {/* Cover with subtle hover zoom */}
       <div
         className={`relative w-full shrink-0 overflow-hidden border-b border-border${hasCustomHeight ? "" : " aspect-[16/10]"}`}
         style={{
@@ -47,19 +47,18 @@ export function ProjectCard({
             src={p.coverImage}
             alt={p.title}
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.05]"
           />
         ) : (
           <div
             className="absolute inset-0 flex flex-col justify-between p-5"
             style={{
-              backgroundImage:
-                "radial-gradient(var(--dot-grid) 1px, transparent 1px)",
+              backgroundImage: "radial-gradient(var(--dot-grid) 1px, transparent 1px)",
               backgroundSize: "18px 18px",
             }}
           >
             <div
-              className="pointer-events-none absolute -top-10 left-[18%] h-44 w-44 rounded-full blur-3xl opacity-30"
+              className="pointer-events-none absolute -top-10 left-[18%] h-44 w-44 rounded-full blur-3xl opacity-30 transition-transform duration-500 group-hover/card:scale-125"
               style={{ background: accent }}
             />
             <span
@@ -94,7 +93,11 @@ export function ProjectCard({
           >
             {p.title}
           </h3>
-          <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: accent }} aria-hidden="true" />
+          <ArrowUpRight
+            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5"
+            style={{ color: accent }}
+            aria-hidden="true"
+          />
         </div>
         {p.blurb && (
           <p
@@ -122,6 +125,6 @@ export function ProjectCard({
           </div>
         )}
       </div>
-    </Link>
+    </TransitionLink>
   );
 }

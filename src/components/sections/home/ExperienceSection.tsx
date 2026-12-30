@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { ScrambleText, ScrollReveal } from '../../motion/primitives';
 
 interface ExperienceItem {
   period: string;
@@ -13,25 +13,20 @@ interface ExperienceItem {
 export function ExperienceSection({ items: experience }: { items: ExperienceItem[] }) {
   if (experience.length === 0) return null;
   return (
-    <section className="max-w-[1180px] mx-auto px-7 pt-[96px]">
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-      >
+    <section data-tone="base" className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[96px] sm:pt-[124px]">
+      <ScrollReveal staggerSelector=".reveal-item" y={22}>
         <div
-          className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
+          className="reveal-item text-[12px] uppercase tracking-[0.14em] mb-[14px]"
           style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
         >
-          02 / experience
+          <ScrambleText text="02 / experience" />
         </div>
         <h2
-          className="mb-[38px]"
+          className="reveal-item mb-[38px]"
           style={{
             fontFamily: 'var(--font-space-grotesk), sans-serif',
-            fontSize: 'clamp(30px, 4.4vw, 46px)',
-            letterSpacing: '-0.035em',
+            fontSize: 'clamp(32px, 5vw, 56px)',
+            letterSpacing: '-0.04em',
             fontWeight: 600,
             color: 'var(--text)',
             margin: '0 0 38px',
@@ -40,17 +35,17 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
           Where I&apos;ve worked
         </h2>
 
-        <div className="flex flex-col">
+        <div className="group/exp flex flex-col border-b border-border">
           {experience.map((e, i) => (
-            <motion.div
+            <div
               key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.5, delay: i * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-              className="grid gap-4 sm:gap-8 py-[30px] border-t border-border transition-colors duration-200 grid-cols-1 sm:grid-cols-[minmax(140px,200px)_1fr]"
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--hover-bg-subtle)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
+              className="reveal-item grid gap-4 sm:gap-8 py-8 sm:py-9 px-2 sm:px-3 border-t border-border transition-[background-color,opacity] duration-200 grid-cols-1 sm:grid-cols-[minmax(150px,220px)_1fr] group-hover/exp:opacity-55 hover:!opacity-100"
+              onMouseEnter={(ev) => {
+                (ev.currentTarget as HTMLElement).style.background = 'var(--hover-bg-subtle)';
+              }}
+              onMouseLeave={(ev) => {
+                (ev.currentTarget as HTMLElement).style.background = 'transparent';
+              }}
             >
               <div>
                 <div
@@ -69,26 +64,26 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
 
               <div>
                 <h3
-                  className="m-0 text-[22px] font-semibold"
+                  className="m-0 text-[22px] sm:text-[25px] font-semibold"
                   style={{
                     fontFamily: 'var(--font-space-grotesk), sans-serif',
-                    letterSpacing: '-0.02em',
+                    letterSpacing: '-0.025em',
                     color: 'var(--text)',
                   }}
                 >
                   {e.role}{' '}
                   <span style={{ color: 'var(--subtle)', fontWeight: 400 }}>/ {e.company}</span>
                 </h3>
-                <ul className="mt-[14px] pl-[18px] text-[14.5px] leading-[1.75]" style={{ color: 'var(--dim)' }}>
+                <ul className="mt-4 pl-[18px] text-[14.5px] leading-[1.75]" style={{ color: 'var(--dim)' }}>
                   {e.points.map((pt, j) => (
-                    <li key={j} className="mb-[6px]">{pt}</li>
+                    <li key={j} className="mb-1.5">{pt}</li>
                   ))}
                 </ul>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
-      </motion.div>
+      </ScrollReveal>
     </section>
   );
 }

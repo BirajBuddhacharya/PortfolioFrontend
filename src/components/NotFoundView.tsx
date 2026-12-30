@@ -28,7 +28,7 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
 
       <main className="flex-1 flex flex-col justify-center max-w-[1180px] w-full mx-auto px-7 py-[80px]">
         <h1
-          className="m-0 max-w-[16ch]"
+          className="relative m-0 max-w-[16ch] select-none"
           style={{
             fontFamily: heading,
             fontSize: "clamp(80px, 6.4vw, 108px)",
@@ -37,7 +37,21 @@ export function NotFoundView({ withHeader = false }: { withHeader?: boolean }) {
             fontWeight: 600,
           }}
         >
-          404
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-45"
+            style={{ color: "#FF6B6B", transform: "translate(-2px, 0)" }}
+          >
+            404
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-35"
+            style={{ color: "#38BDF8", transform: "translate(2px, 0)" }}
+          >
+            404
+          </span>
+          <span className="relative">404</span>
         </h1>
         <p
           className="mt-[22px] mb-0 max-w-[52ch] text-[16px] leading-[1.7]"

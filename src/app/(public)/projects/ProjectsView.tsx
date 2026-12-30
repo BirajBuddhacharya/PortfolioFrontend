@@ -1,33 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { Project } from "../../../types/project";
 import { ProjectCard } from "../../../components/projects/ProjectCard";
 import { useTags } from "../../../services/tagsService";
 import { usePublicProjectsByTag } from "../../../services/projectsService";
 import { Skeleton } from "@/components/components/ui/skeleton";
 import { TagsOrderByEnum } from "src/services/common/enum/TagsOrderByEnum";
+import { MaskRise, ScrambleText } from "../../../components/motion/primitives";
 
 const MAX_TAGS_LENGTH = 8;
-
-function ProjectCardItem({ p, index }: { p: Project; index: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{
-        duration: 0.45,
-        delay: index * 0.05,
-        ease: [0.2, 0.8, 0.2, 1],
-      }}
-      className="mb-5 break-inside-avoid"
-    >
-      <ProjectCard p={p} coverHeight={p.coverHeight} />
-    </motion.div>
-  );
-}
 
 export function ProjectsView({
   projects: initialProjects,
@@ -35,6 +18,8 @@ export function ProjectsView({
   projects: Project[];
 }) {
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const { data: tags = [], isLoading } = useTags({
     orderBy: TagsOrderByEnum.PROJECT,
@@ -47,94 +32,56 @@ export function ProjectsView({
     : initialProjects;
 
   return (
-    <div
-      style={{ background: "var(--bg)", color: "var(--text)", minHeight: "100vh" }}
-    >
-      <main className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-7 pt-[120px] sm:pt-[160px]">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div
-            className="text-[12px] uppercase tracking-[0.14em] mb-4"
-            style={{
-              fontFamily: "var(--font-jetbrains-mono), monospace",
-              color: "var(--accent-coral)",
-            }}
-          >
-            projects
-          </div>
-          <h1
-            className="mb-5"
-            style={{
-              fontFamily: "var(--font-space-grotesk), sans-serif",
-              fontSize: "clamp(38px, 6.4vw, 78px)",
-              lineHeight: 1,
-              letterSpacing: "-0.04em",
-              fontWeight: 600,
-              color: "var(--text)",
-              margin: "0 0 20px",
-            }}
-          >
-            Work, in detail<span style={{ color: "var(--accent-coral)" }}>.</span>
-          </h1>
-        </motion.div>
-
-        {initialProjects.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="py-32 flex flex-col items-center gap-5"
-          >
-            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
-              <rect
-                x="4"
-                y="28"
-                width="24"
-                height="24"
-                rx="4"
-                stroke="var(--border-color)"
-                strokeWidth="1.5"
-              />
-              <rect
-                x="32"
-                y="16"
-                width="20"
-                height="36"
-                rx="4"
-                stroke="var(--border-color)"
-                strokeWidth="1.5"
-              />
-              <rect
-                x="18"
-                y="8"
-                width="16"
-                height="16"
-                rx="3"
-                stroke="var(--border-color)"
-                strokeWidth="1.5"
-              />
-              <circle
-                cx="44"
-                cy="44"
-                r="10"
-                fill="var(--surface)"
-                stroke="rgba(255,107,107,0.3)"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M41 44h6M44 41v6"
-                stroke="var(--accent-coral)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="text-center">
+    <div style={{ color: "var(--text)", minHeight: "100vh" }}>
+      <main className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-7 pt-[130px] sm:pt-[165px]">
+        <section data-tone="ink">
+          <div className="flex items-end justify-between gap-6 flex-wrap mb-10">
+            <div>
               <div
-                className="text-[15px] font-medium mb-2"
+                className="text-[12px] uppercase tracking-[0.14em] mb-4"
+                style={{
+                  fontFamily: "var(--font-jetbrains-mono), monospace",
+                  color: "var(--accent-coral)",
+                }}
+              >
+                <ScrambleText text="projects" />
+              </div>
+              <h1
+                style={{
+                  fontFamily: "var(--font-space-grotesk), sans-serif",
+                  fontSize: "clamp(40px, 6.8vw, 84px)",
+                  lineHeight: 0.98,
+                  letterSpacing: "-0.045em",
+                  fontWeight: 600,
+                  color: "var(--text)",
+                  margin: 0,
+                }}
+              >
+                <MaskRise delay={0.05} duration={0.72}>
+                  Work, in detail<span style={{ color: "var(--accent-coral)" }}>.</span>
+                </MaskRise>
+              </h1>
+            </div>
+            <div
+              className="text-[12.5px] tabular-nums"
+              style={{
+                fontFamily: "var(--font-jetbrains-mono), monospace",
+                color: "var(--subtle)",
+              }}
+            >
+              {String(visible.length).padStart(2, "0")} shipped
+            </div>
+          </div>
+
+          {initialProjects.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="py-32 flex flex-col items-center gap-5"
+            >
+              <div
+                className="text-[15px] font-medium"
                 style={{
                   fontFamily: "var(--font-space-grotesk), sans-serif",
                   color: "var(--text)",
@@ -151,87 +98,160 @@ export function ProjectsView({
               >
                 New projects will appear here.
               </div>
-            </div>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
 
-        {/* Tag filters */}
-        {isLoading ? (
-          <div className="flex gap-2 flex-wrap mb-[40px]">
-            {Array.from({ length: MAX_TAGS_LENGTH }).map((_, i) => (
-              <Skeleton
-                key={i}
-                className="h-[38px] rounded-full"
-                style={{ width: `${60 + i * 14}px` }}
-              />
-            ))}
-          </div>
-        ) : (
-          initialProjects.length > 0 &&
-          tags.length > 0 && (
-            <div className="flex gap-2 flex-wrap mb-[40px]">
-              {[
-                { id: null, label: "All" },
-                ...tags
-                  .slice(0, MAX_TAGS_LENGTH)
-                  .map((t) => ({ id: t.id, label: t.name })),
-              ].map((f) => {
-                const isActive = activeTagId === f.id;
-                return (
-                  <button
-                    key={f.id ?? "all"}
-                    onClick={() => setActiveTagId(f.id)}
-                    aria-pressed={isActive}
-                    className="px-4 py-[9px] rounded-full text-[12.5px] border transition-all duration-200 cursor-pointer"
-                    style={{
-                      fontFamily: "var(--font-jetbrains-mono), monospace",
-                      background: isActive
-                        ? "rgba(255,107,107,0.12)"
-                        : "transparent",
-                      borderColor: isActive
-                        ? "rgba(255,107,107,0.5)"
-                        : "var(--border-color)",
-                      color: isActive ? "var(--accent-coral)" : "var(--subtle)",
-                      transform: isActive ? "scale(1.02)" : "scale(1)",
-                      opacity: isFetching && f.id === activeTagId ? 0.6 : 1,
-                    }}
-                  >
-                    {f.label}
-                  </button>
-                );
-              })}
-            </div>
-          )
-        )}
-
-        {/* Masonry columns */}
-        {initialProjects.length > 0 && (
-          <div className="columns-1 gap-5 pb-10 sm:columns-2 lg:columns-3">
-            <AnimatePresence>
-              {visible.map((p, i) => (
-                <ProjectCardItem key={p.id} p={p} index={i} />
+          {/* Filter pills with shared layoutId highlight */}
+          {isLoading ? (
+            <div className="flex gap-2 flex-wrap mb-10">
+              {Array.from({ length: MAX_TAGS_LENGTH }).map((_, i) => (
+                <Skeleton
+                  key={i}
+                  className="h-[40px] rounded-full"
+                  style={{ width: `${64 + i * 12}px` }}
+                />
               ))}
-            </AnimatePresence>
-          </div>
-        )}
-
-        {initialProjects.length > 0 && visible.length === 0 && !isFetching && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="py-24 text-center"
-          >
-            <div
-              className="text-[13px]"
-              style={{
-                fontFamily: "var(--font-jetbrains-mono), monospace",
-                color: "var(--subtle)",
-              }}
-            >
-              no projects with this tag yet
             </div>
-          </motion.div>
-        )}
+          ) : (
+            initialProjects.length > 0 &&
+            tags.length > 0 && (
+              <div
+                className="flex gap-1.5 flex-wrap mb-12 pb-5 border-b border-border"
+                role="tablist"
+                aria-label="Filter projects by tag"
+              >
+                {[
+                  { id: null, label: "All" },
+                  ...tags
+                    .slice(0, MAX_TAGS_LENGTH)
+                    .map((t) => ({ id: t.id, label: t.name })),
+                ].map((f) => {
+                  const isActive = activeTagId === f.id;
+                  return (
+                    <button
+                      key={f.id ?? "all"}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setActiveTagId(f.id);
+                        setHoveredId(null);
+                      }}
+                      className="relative min-h-[40px] px-4 py-2 rounded-full text-[12.5px] transition-colors duration-150 cursor-pointer"
+                      style={{
+                        fontFamily: "var(--font-jetbrains-mono), monospace",
+                        color: isActive ? "var(--accent-coral)" : "var(--dim)",
+                        opacity: isFetching && isActive ? 0.65 : 1,
+                      }}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="projects-filter-pill"
+                          transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                          className="absolute inset-0 rounded-full border -z-10"
+                          style={{
+                            background: "rgba(255,107,107,0.12)",
+                            borderColor: "rgba(255,107,107,0.48)",
+                          }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )
+          )}
+
+          {/* Masonry grid with staggered bottom-to-top wipe and hover sibling dimming */}
+          {initialProjects.length > 0 && (
+            <div
+              className="columns-1 gap-6 pb-12 sm:columns-2 lg:columns-3"
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              <AnimatePresence mode="popLayout">
+                {visible.map((p, i) => {
+                  const isHovered = hoveredId === p.id;
+                  const isDimmed = hoveredId !== null && !isHovered;
+
+                  return (
+                    <motion.div
+                      key={p.id}
+                      layout
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : {
+                              clipPath: "inset(100% 0% 0% 0% round 18px)",
+                              y: 28,
+                            }
+                      }
+                      animate={
+                        prefersReducedMotion
+                          ? { clipPath: "none", y: 0 }
+                          : {
+                              clipPath: "inset(0% 0% 0% 0% round 18px)",
+                              y: 0,
+                              transitionEnd: { clipPath: "none" },
+                            }
+                      }
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.96 }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : {
+                              duration: 0.62,
+                              delay: Math.min(i * 0.07, 0.42),
+                              ease: [0.22, 1, 0.36, 1],
+                            }
+                      }
+                      className="mb-6 break-inside-avoid"
+                      onMouseEnter={() => setHoveredId(p.id)}
+                      onMouseLeave={() =>
+                        setHoveredId((cur) => (cur === p.id ? null : cur))
+                      }
+                    >
+                      <div
+                        className="transition-[opacity,transform] duration-300 ease-out will-change-[opacity,transform]"
+                        style={{
+                          opacity: isDimmed ? 0.38 : 1,
+                          transform: prefersReducedMotion
+                            ? undefined
+                            : isHovered
+                              ? "translateY(-4px)"
+                              : isDimmed
+                                ? "scale(0.985)"
+                                : "none",
+                        }}
+                      >
+                        <ProjectCard p={p} coverHeight={p.coverHeight} />
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {initialProjects.length > 0 && visible.length === 0 && !isFetching && (
+            <div className="py-24 text-center">
+              <div
+                className="text-[13px]"
+                style={{
+                  fontFamily: "var(--font-jetbrains-mono), monospace",
+                  color: "var(--subtle)",
+                }}
+              >
+                no projects with this tag yet
+              </div>
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );

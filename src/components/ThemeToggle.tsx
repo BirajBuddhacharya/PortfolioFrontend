@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { AnimatePresence, motion } from "framer-motion";
 import { Monitor, Moon, Sun, Check } from "lucide-react";
+import { BlurIconSwap } from "./motion/primitives";
 
 const THEME_OPTIONS = [
   { value: "dark", label: "Dark", icon: Moon },
@@ -75,14 +77,21 @@ export function ThemeToggle({
           (e.currentTarget as HTMLElement).style.color = "var(--dim)";
         }}
       >
-        <ActiveIcon className="h-[16px] w-[16px]" aria-hidden="true" />
+        <BlurIconSwap iconKey={mounted ? resolvedTheme ?? "dark" : "dark"}>
+          <ActiveIcon className="h-[16px] w-[16px]" aria-hidden="true" />
+        </BlurIconSwap>
       </button>
 
+      <AnimatePresence>
       {open && (
-        <div
+        <motion.div
           role="menu"
           aria-label="Theme options"
-          className="absolute right-0 mt-2 w-36 rounded-xl border p-1.5 z-50"
+          initial={{ opacity: 0, y: -6, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.96 }}
+          transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute right-0 mt-2 w-36 rounded-xl border p-1.5 z-50 origin-top-right"
           style={{
             background: "var(--surface-glass-strong)",
             borderColor: "var(--border-strong)",
@@ -137,8 +146,9 @@ export function ThemeToggle({
               </button>
             );
           })}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }
