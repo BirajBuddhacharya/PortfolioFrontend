@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, useRef } from 'react';
+import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -59,12 +59,6 @@ export function CTASection() {
             { scaleY: 1.15, transformOrigin: 'bottom center' },
             { scaleY: 0, duration: 0.35, ease: 'power3.in', immediateRender: false },
             0.65,
-          )
-          .fromTo(
-            sheet,
-            { '--cta-morph': 0 },
-            { '--cta-morph': 1, duration: 1, ease: 'power1.inOut' },
-            0,
           );
       });
 
@@ -83,13 +77,7 @@ export function CTASection() {
         ref={sheetRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 origin-center will-change-transform"
-        style={
-          {
-            '--cta-bg':
-              'color-mix(in srgb, var(--bg) calc(var(--cta-morph, 1) * 100%), var(--tone-warm))',
-            backgroundColor: 'var(--cta-bg)',
-          } as CSSProperties
-        }
+        style={{ backgroundColor: 'var(--bg)' }}
       >
         <svg
           ref={archRef}
@@ -97,7 +85,7 @@ export function CTASection() {
           preserveAspectRatio="none"
           className="pointer-events-none absolute bottom-[calc(100%-1px)] left-0 z-[1] block h-[130px] sm:h-[160px] w-full origin-bottom will-change-transform"
         >
-          <path d={`${DOME_PATH} Z`} fill="var(--cta-bg)" />
+          <path d={`${DOME_PATH} Z`} fill="var(--bg)" />
         </svg>
       </div>
       <div className="flex min-h-[85vh] md:min-h-screen items-center justify-center">
