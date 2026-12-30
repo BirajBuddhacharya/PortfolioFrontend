@@ -18,7 +18,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const PREFETCH_ROUTES = ['/', '/about', '/projects', '/blog', '/resume', '/contact'];
-const PRELOAD_KEY = 'portfolio-preloaded-v2';
 const PRELOAD_MIN_MS = 700;
 const PRELOAD_MAX_MS = 2200;
 
@@ -123,7 +122,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // First-visit preloader state (synced to <html data-preloading="1"> set before first paint)
+  // Page-load preloader state (synced to <html data-preloading="1"> set before first paint)
   const [preloaderStage, setPreloaderStage] = useState<PreloaderStage>('idle');
   const [loadPct, setLoadPct] = useState(0);
   const [preloadStatus, setPreloadStatus] = useState('loading fonts');
@@ -135,7 +134,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
   const settleTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
 
-  // Prefetch all public routes on mount for snappy transitions (repeat visits)
+  // Prefetch all public routes on mount for snappy transitions (when preloader is skipped)
   useEffect(() => {
     if (document.documentElement.dataset.preloading === '1') return;
     for (const route of PREFETCH_ROUTES) {
@@ -225,11 +224,6 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
           setPreloadStatus('ready');
           exitTimer = window.setTimeout(() => {
             if (cancelled) return;
-            try {
-              sessionStorage.setItem(PRELOAD_KEY, '1');
-            } catch {
-              // ignore storage errors
-            }
             delete document.documentElement.dataset.preloading;
             setPreloaderStage('exiting');
           }, 140);
@@ -401,7 +395,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
 
-        {/* First-visit editorial preloader */}
+        {/* Page-load editorial preloader */}
         {preloaderStage !== 'done' && (
           <div
             key="preloader"
