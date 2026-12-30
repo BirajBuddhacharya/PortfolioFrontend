@@ -128,10 +128,10 @@ export function ProjectsView({
                         setActiveTagId(f.id);
                         setHoveredId(null);
                       }}
-                      className="relative min-h-[40px] px-4 py-2 rounded-full text-[12.5px] transition-colors duration-150 cursor-pointer"
+                      className="relative min-h-[40px] px-4 py-2 rounded-full text-[12.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
                       style={{
                         fontFamily: "var(--font-jetbrains-mono), monospace",
-                        color: isActive ? "var(--accent-coral)" : "var(--dim)",
+                        color: isActive ? "var(--text)" : "var(--dim)",
                         opacity: isFetching && isActive ? 0.65 : 1,
                       }}
                     >
@@ -141,8 +141,8 @@ export function ProjectsView({
                           transition={{ type: "spring", stiffness: 400, damping: 32 }}
                           className="absolute inset-0 rounded-full border -z-10"
                           style={{
-                            background: "rgba(255,107,107,0.12)",
-                            borderColor: "rgba(255,107,107,0.48)",
+                            background: "var(--hover-bg)",
+                            borderColor: "var(--border-strong)",
                           }}
                           aria-hidden="true"
                         />
