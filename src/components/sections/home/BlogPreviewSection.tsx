@@ -2,7 +2,7 @@
 
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { TransitionLink } from '../../motion/MotionShell';
-import { ScrollReveal, SquiggleLink, WipeReveal } from '../../motion/primitives';
+import { SquiggleLink, WipeReveal } from '../../motion/primitives';
 
 interface BlogPreviewItem {
   slug: string;
@@ -33,63 +33,63 @@ export function BlogPreviewSection({ posts }: { posts: BlogPreviewItem[] }) {
             Notes from the build
           </h2>
         </WipeReveal>
-        <SquiggleLink
-          href="/blog"
-          className="text-[13px]"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-        >
-          <span>all writing</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </SquiggleLink>
+        <WipeReveal delay={0.08}>
+          <SquiggleLink
+            href="/blog"
+            className="text-[13px]"
+            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
+          >
+            <span>all writing</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </SquiggleLink>
+        </WipeReveal>
       </div>
 
-      <ScrollReveal staggerSelector=".reveal-item" y={22} stagger={0.08}>
-        {/* Pure editorial hairline list — no cards */}
-        <div className="group/posts border-t border-border">
-          {posts.map((p, i) => (
-            <div key={p.slug} className="reveal-item">
-              <TransitionLink
-                href={`/blog/${p.slug}`}
-                className="group/row grid items-center gap-3 sm:gap-6 py-7 sm:py-8 px-1 sm:px-3 border-b border-border transition-[opacity,padding,background-color] duration-250 grid-cols-[1fr_auto] sm:grid-cols-[44px_120px_1fr_auto_24px] group-hover/posts:opacity-40 hover:!opacity-100 hover:sm:pl-5"
-                style={{ color: 'inherit' }}
+      {/* Pure editorial hairline list — no cards */}
+      <div className="group/posts">
+        {posts.map((p, i) => (
+          <WipeReveal key={p.slug} delay={i * 0.06} duration={0.8}>
+            <TransitionLink
+              href={`/blog/${p.slug}`}
+              className={`group/row grid items-center gap-3 sm:gap-6 py-7 sm:py-8 px-1 sm:px-3 border-b border-border transition-[opacity,padding,background-color] duration-250 grid-cols-[1fr_auto] sm:grid-cols-[44px_120px_1fr_auto_24px] group-hover/posts:opacity-40 hover:!opacity-100 hover:sm:pl-5${i === 0 ? ' border-t border-border' : ''}`}
+              style={{ color: 'inherit' }}
+            >
+              <span
+                className="hidden sm:block text-[11.5px] tabular-nums"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
               >
-                <span
-                  className="hidden sm:block text-[11.5px] tabular-nums"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span
-                  className="hidden sm:block text-[12px]"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--dim)' }}
-                >
-                  {p.date}
-                </span>
-                <span
-                  className="text-[20px] sm:text-[26px] font-medium leading-[1.2] transition-colors duration-200 group-hover/row:text-[var(--accent-coral)]"
-                  style={{
-                    fontFamily: 'var(--font-space-grotesk), sans-serif',
-                    letterSpacing: '-0.025em',
-                    color: 'var(--text)',
-                  }}
-                >
-                  {p.title}
-                </span>
-                <span
-                  className="text-[11.5px] whitespace-nowrap"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
-                >
-                  {p.readTime}
-                </span>
-                <ArrowUpRight
-                  className="hidden sm:block h-4 w-4 text-[var(--subtle)] transition-[transform,color] duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-[var(--accent-coral)]"
-                  aria-hidden="true"
-                />
-              </TransitionLink>
-            </div>
-          ))}
-        </div>
-      </ScrollReveal>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span
+                className="hidden sm:block text-[12px]"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--dim)' }}
+              >
+                {p.date}
+              </span>
+              <span
+                className="text-[20px] sm:text-[26px] font-medium leading-[1.2] transition-colors duration-200 group-hover/row:text-[var(--accent-coral)]"
+                style={{
+                  fontFamily: 'var(--font-space-grotesk), sans-serif',
+                  letterSpacing: '-0.025em',
+                  color: 'var(--text)',
+                }}
+              >
+                {p.title}
+              </span>
+              <span
+                className="text-[11.5px] whitespace-nowrap"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
+              >
+                {p.readTime}
+              </span>
+              <ArrowUpRight
+                className="hidden sm:block h-4 w-4 text-[var(--subtle)] transition-[transform,color] duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-[var(--accent-coral)]"
+                aria-hidden="true"
+              />
+            </TransitionLink>
+          </WipeReveal>
+        ))}
+      </div>
     </section>
   );
 }
