@@ -156,6 +156,7 @@ export function AboutView({
         const sheet1 = sheet1Ref.current;
         const sheet2 = sheet2Ref.current;
         const sheet3 = sheet3Ref.current;
+        const getPinHoldDist = () => Math.round(window.innerHeight * 0.32);
 
         if (sheet2) {
           const colophonRows = Array.from(sheet2.querySelectorAll<HTMLElement>('[data-colophon-row]'));
@@ -167,7 +168,7 @@ export function AboutView({
               pin: true,
               pinSpacing: true,
               start: 'top top',
-              end: () => `+=${getColophonRevealDist() + (sheet3 ? window.innerHeight : 0)}`,
+              end: () => `+=${getColophonRevealDist() + getPinHoldDist() + (sheet3 ? window.innerHeight : 0)}`,
               invalidateOnRefresh: true,
             });
 
@@ -215,14 +216,24 @@ export function AboutView({
         if (sheet3) {
           const chapterRows = Array.from(sheet3.querySelectorAll<HTMLElement>('[data-chapter-row]'));
           if (chapterRows.length > 0) {
+            const getChapterRevealDist = () => Math.max(420, chapterRows.length * 150);
+
+            ScrollTrigger.create({
+              trigger: sheet3,
+              pin: true,
+              pinSpacing: true,
+              start: 'top top',
+              end: () => `+=${getChapterRevealDist() + getPinHoldDist()}`,
+              invalidateOnRefresh: true,
+            });
+
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: sheet3,
-                pin: true,
-                pinSpacing: true,
                 scrub: 0.5,
                 start: 'top top',
-                end: () => `+=${Math.max(420, chapterRows.length * 150)}`,
+                end: () => `+=${getChapterRevealDist()}`,
+                refreshPriority: -1,
                 invalidateOnRefresh: true,
               },
             });

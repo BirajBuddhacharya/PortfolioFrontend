@@ -4,7 +4,7 @@ These pages provide biographical background, a structured resume with PDF downlo
 
 ## Sub-features
 
-* `about-view`: Displays profile bio and background sections on `/about`.
+* `about-view`: Displays profile bio, sticky `Background` sheet, and GSAP-pinned `Colophon` and `Next chapters` sheets on `/about` (desktop `>= 1024px`), each with a `0.32 * innerHeight` pin hold after its row reveals finish before transitioning to the next section or footer.
 * `resume-view`: Renders grouped resume sections on `/resume` along an alternating zig-zag timeline with scroll-driven accent progress, scroll-reveal text (including directly rendered highlight bullet lists), and section jump links.
 * `resume-download`: Downloads the resume PDF from `/cv/download` via the `Download PDF` link.
 * `contact-validation`: Validates name, email format, subject, and message client-side, rendering `role="alert"` errors and focusing the first invalid field.
