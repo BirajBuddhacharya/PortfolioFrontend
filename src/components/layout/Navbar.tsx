@@ -57,8 +57,8 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
         style={{
           background: "var(--surface-glass)",
           borderColor: "var(--border-strong)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          backdropFilter: "blur(24px) saturate(1.6)",
+          WebkitBackdropFilter: "blur(24px) saturate(1.6)",
           boxShadow: "var(--nav-shadow)",
         }}
       >
@@ -113,7 +113,7 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
         {/* Desktop CTA */}
         <TransitionLink
           href="/contact"
-          className="hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] whitespace-nowrap"
+          className="hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
           style={{
             fontFamily: "var(--font-jetbrains-mono), monospace",
             background: "var(--accent-coral)",
