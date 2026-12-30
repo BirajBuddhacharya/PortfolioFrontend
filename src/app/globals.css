@@ -8,7 +8,6 @@
   --success-foreground: 0 0% 100%;
   --font-heading: "Space Grotesk", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --font-body: "Sora", system-ui, sans-serif;
   --radius: 0.625rem;
 }
 
@@ -29,7 +28,7 @@
   --faint: #a1a1aa;
   --border-color: rgba(0, 0, 0, 0.09);
   --border-strong: rgba(0, 0, 0, 0.16);
-  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass: rgba(255, 255, 255, 0.48);
   --surface-glass-strong: rgba(255, 255, 255, 0.96);
   --hover-bg: rgba(0, 0, 0, 0.05);
   --hover-bg-subtle: rgba(0, 0, 0, 0.025);
@@ -46,7 +45,7 @@
   --selection-text: #111114;
   --tone-base: #fafafa;
   --tone-elevated: #f3f3f5;
-  --tone-warm: #f8f2f2;
+  --tone-warm: #f6ebeb;
   --tone-ink: #f1f2f5;
   --outline-stroke: rgba(17, 17, 20, 0.22);
 
@@ -95,7 +94,7 @@
   --faint: #4a4a52;
   --border-color: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
-  --surface-glass: rgba(12, 12, 15, 0.92);
+  --surface-glass: rgba(12, 12, 15, 0.42);
   --surface-glass-strong: rgba(12, 12, 15, 0.96);
   --hover-bg: rgba(255, 255, 255, 0.06);
   --hover-bg-subtle: rgba(255, 255, 255, 0.03);
@@ -112,7 +111,7 @@
   --selection-text: #ffffff;
   --tone-base: #09090b;
   --tone-elevated: #0e0e13;
-  --tone-warm: #120c0d;
+  --tone-warm: #160e10;
   --tone-ink: #0a0b10;
   --outline-stroke: rgba(237, 237, 239, 0.22);
 
@@ -145,6 +144,7 @@
 }
 
 @theme inline {
+  --font-body: var(--font-sora), system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface2: var(--surface2);
@@ -189,6 +189,21 @@ html {
    each key repeat and causes jitter. */
 html:has(.cm-editor) {
   scroll-behavior: auto;
+}
+
+/* First-visit preloader: cover frame 0 before React hydrates to prevent hero flash */
+html[data-preloading="1"]:has([data-preloader-cover]) body {
+  overflow: hidden;
+}
+
+[data-preloader-cover] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-preloading="1"] [data-preloader-cover],
+[data-preloader-cover="active"] {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

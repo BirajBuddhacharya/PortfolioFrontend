@@ -12,7 +12,8 @@ import {
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { TransitionLink } from './MotionShell';
+import { ArrowRight } from 'lucide-react';
+import { TransitionLink, usePageTransition } from './MotionShell';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -25,26 +26,36 @@ export function MaskRise({
   delay = 0,
   duration = 0.72,
   onScroll = false,
+  ready = true,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
   duration?: number;
   onScroll?: boolean;
+  ready?: boolean;
 }) {
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(wrapperRef, { once: true, amount: 0.1 });
   const prefersReducedMotion = useReducedMotion();
+  const { phase } = usePageTransition();
 
-  const shouldShow = prefersReducedMotion || !onScroll || inView;
+  const shouldShow = prefersReducedMotion || (ready && (!onScroll || inView));
+  const isExiting = phase === 'exiting' && !prefersReducedMotion;
 
   return (
     <span ref={wrapperRef} className={`block overflow-hidden pb-[0.06em] ${className}`}>
       <motion.span
         className="block will-change-transform"
         initial={prefersReducedMotion ? false : { y: '108%' }}
-        animate={{ y: shouldShow ? '0%' : '108%' }}
-        transition={{ duration, delay, ease: EASE }}
+        animate={{ y: isExiting ? '-108%' : shouldShow ? '0%' : '108%' }}
+        transition={
+          isExiting
+            ? { duration: 0.2, delay: 0, ease: [0.4, 0, 1, 1] }
+            : shouldShow
+              ? { duration, delay, ease: EASE }
+              : { duration: 0 }
+        }
       >
         {children}
       </motion.span>
@@ -57,12 +68,16 @@ export function WordStagger({
   className = '',
   delay = 0.2,
   stagger = 0.028,
+  ready = true,
 }: {
   text: string;
   className?: string;
   delay?: number;
   stagger?: number;
+  ready?: boolean;
 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const shouldShow = prefersReducedMotion || ready;
   const words = text.split(/\s+/).filter(Boolean);
   return (
     <span className={className}>
@@ -73,9 +88,13 @@ export function WordStagger({
         >
           <motion.span
             className="inline-block will-change-transform"
-            initial={{ y: '105%', opacity: 0 }}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{ duration: 0.52, delay: delay + i * stagger, ease: EASE }}
+            initial={prefersReducedMotion ? false : { y: '105%', opacity: 0 }}
+            animate={shouldShow ? { y: '0%', opacity: 1 } : { y: '105%', opacity: 0 }}
+            transition={
+              shouldShow
+                ? { duration: 0.52, delay: delay + i * stagger, ease: EASE }
+                : { duration: 0 }
+            }
           >
             {word}
           </motion.span>
@@ -326,17 +345,74 @@ export function MarkerHighlight({
   );
 }
 
+export function WipeReveal({
+  children,
+  className = '',
+  delay = 0,
+  duration = 0.95,
+  withRule = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  duration?: number;
+  withRule?: boolean;
+}) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  // Observe the untranslated outer wrapper so clipPath/y never block intersection.
+  const inView = useInView(wrapperRef, { once: true, margin: '0px 0px -30% 0px', amount: 'some' });
+  const prefersReducedMotion = useReducedMotion();
+  const show = prefersReducedMotion || inView;
+
+  return (
+    <div ref={wrapperRef} className={className}>
+      {withRule && (
+        <motion.div
+          aria-hidden="true"
+          className="h-px w-full mb-5 origin-left bg-[var(--border-strong)]"
+          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: show ? 1 : 0 }}
+          transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.8, delay, ease: EASE }}
+        />
+      )}
+      <motion.div
+        className="will-change-[clip-path,transform,opacity]"
+        initial={
+          prefersReducedMotion
+            ? false
+            : { clipPath: 'inset(0% 100% 0% 0%)', y: 28, opacity: 0.15 }
+        }
+        animate={
+          show
+            ? {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                y: 0,
+                opacity: 1,
+                transitionEnd: { clipPath: 'none' },
+              }
+            : { clipPath: 'inset(0% 100% 0% 0%)', y: 28, opacity: 0.15 }
+        }
+        transition={prefersReducedMotion ? { duration: 0 } : { duration, delay, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
 export function ScrollReveal({
   children,
   className = '',
   staggerSelector = '.reveal-item',
   y = 24,
+  stagger = 0.06,
   tone,
 }: {
   children: React.ReactNode;
   className?: string;
   staggerSelector?: string;
   y?: number;
+  stagger?: number;
   tone?: 'base' | 'elevated' | 'warm' | 'ink';
 }) {
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -361,7 +437,7 @@ export function ScrollReveal({
             y: 0,
             opacity: 1,
             duration: 0.6,
-            stagger: items.length > 0 ? 0.06 : 0,
+            stagger: items.length > 0 ? stagger : 0,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
             ...(alreadyVisible
@@ -386,5 +462,54 @@ export function ScrollReveal({
     <div ref={scopeRef} data-tone={tone} className={className}>
       {children}
     </div>
+  );
+}
+
+const ARROW_CTA_SLIDE =
+  'transition-[translate,transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+
+const ARROW_CTA_SIZES = {
+  sm: {
+    button: 'min-h-[44px] px-6 py-[13px] text-[13px]',
+    lead: 'left-6 h-3.5 w-3.5 -translate-x-10',
+    label: 'group-hover:translate-x-5',
+    trail: 'ml-1.5 h-3.5 w-3.5 group-hover:translate-x-10',
+  },
+  md: {
+    button: 'min-h-[48px] px-8 py-4 text-[13.5px]',
+    lead: 'left-8 h-4 w-4 -translate-x-12',
+    label: 'group-hover:translate-x-6',
+    trail: 'ml-2 h-4 w-4 group-hover:translate-x-12',
+  },
+} as const;
+
+export function ArrowCtaButton({
+  href,
+  children,
+  size = 'md',
+  className = '',
+}: {
+  href: string;
+  children: React.ReactNode;
+  size?: keyof typeof ARROW_CTA_SIZES;
+  className?: string;
+}) {
+  const s = ARROW_CTA_SIZES[size];
+  return (
+    <TransitionLink
+      href={href}
+      className={`group relative inline-flex items-center overflow-hidden rounded-[12px] font-semibold bg-[var(--accent-coral)] text-[var(--accent-coral-fg)] transition-transform duration-150 active:scale-[0.97] ${s.button} ${className}`}
+      style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+    >
+      <ArrowRight
+        aria-hidden="true"
+        className={`absolute shrink-0 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 ${s.lead} ${ARROW_CTA_SLIDE}`}
+      />
+      <span className={`${s.label} ${ARROW_CTA_SLIDE}`}>{children}</span>
+      <ArrowRight
+        aria-hidden="true"
+        className={`shrink-0 group-hover:opacity-0 ${s.trail} ${ARROW_CTA_SLIDE}`}
+      />
+    </TransitionLink>
   );
 }
