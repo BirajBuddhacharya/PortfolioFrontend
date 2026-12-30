@@ -2,7 +2,7 @@
 
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { TransitionLink } from '../../motion/MotionShell';
-import { ScrambleText, ScrollReveal, SquiggleLink } from '../../motion/primitives';
+import { ScrollReveal, SquiggleLink, WipeReveal } from '../../motion/primitives';
 
 interface BlogPreviewItem {
   slug: string;
@@ -17,42 +17,33 @@ export function BlogPreviewSection({ posts }: { posts: BlogPreviewItem[] }) {
   if (posts.length === 0) return null;
 
   return (
-    <section
-      data-tone="base"
-      className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[96px] sm:pt-[128px]"
-    >
-      <ScrollReveal staggerSelector=".reveal-item" y={22}>
-        <div className="reveal-item flex items-end justify-between gap-6 flex-wrap mb-10">
-          <div>
-            <div
-              className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
-              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-            >
-              <ScrambleText text="04 / writing" />
-            </div>
-            <h2
-              className="m-0"
-              style={{
-                fontFamily: 'var(--font-space-grotesk), sans-serif',
-                fontSize: 'clamp(32px, 5vw, 56px)',
-                letterSpacing: '-0.04em',
-                fontWeight: 600,
-                color: 'var(--text)',
-              }}
-            >
-              Notes from the build
-            </h2>
-          </div>
-          <SquiggleLink
-            href="/blog"
-            className="text-[13px]"
-            style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
+    <section className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-16 sm:pt-20 lg:pt-24">
+      <div className="flex items-end justify-between gap-6 flex-wrap mb-10">
+        <WipeReveal className="min-w-0 flex-1 basis-[260px]">
+          <h2
+            className="m-0"
+            style={{
+              fontFamily: 'var(--font-space-grotesk), sans-serif',
+              fontSize: 'clamp(32px, 5vw, 56px)',
+              letterSpacing: '-0.04em',
+              fontWeight: 600,
+              color: 'var(--text)',
+            }}
           >
-            <span>all writing</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </SquiggleLink>
-        </div>
+            Notes from the build
+          </h2>
+        </WipeReveal>
+        <SquiggleLink
+          href="/blog"
+          className="text-[13px]"
+          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
+        >
+          <span>all writing</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </SquiggleLink>
+      </div>
 
+      <ScrollReveal staggerSelector=".reveal-item" y={22} stagger={0.08}>
         {/* Pure editorial hairline list — no cards */}
         <div className="group/posts border-t border-border">
           {posts.map((p, i) => (
@@ -91,8 +82,7 @@ export function BlogPreviewSection({ posts }: { posts: BlogPreviewItem[] }) {
                   {p.readTime}
                 </span>
                 <ArrowUpRight
-                  className="hidden sm:block h-4 w-4 transition-transform duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
-                  style={{ color: 'var(--accent-coral)' }}
+                  className="hidden sm:block h-4 w-4 text-[var(--subtle)] transition-[transform,color] duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-[var(--accent-coral)]"
                   aria-hidden="true"
                 />
               </TransitionLink>
