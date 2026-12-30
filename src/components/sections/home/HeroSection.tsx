@@ -6,16 +6,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { TransitionLink, usePageTransition } from "../../motion/MotionShell";
-import { ArrowCtaButton, MaskRise, RotatingWord, WordStagger } from "../../motion/primitives";
+import { ArrowCtaButton, MaskRise, WordStagger } from "../../motion/primitives";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-const ROLES = [
-  "ML Engineer",
-  "Full-stack Developer",
-  "RAG Systems Builder",
-  "Product Engineer",
-];
 
 export function HeroSection({ heroDescription }: { heroDescription?: string }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -142,23 +135,6 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
         ref={contentRef}
         className="relative z-10 w-full max-w-[1180px] mx-auto px-6 sm:px-7 pt-[160px] pb-[76px] sm:pb-[88px] will-change-transform"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={
-            heroReady
-              ? { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
-              : { duration: 0 }
-          }
-          className="inline-flex items-center gap-2.5 text-[11.5px] sm:text-[12px] uppercase tracking-[0.16em] mb-5"
-          style={{
-            fontFamily: "var(--font-jetbrains-mono), monospace",
-            color: "var(--accent-coral)",
-          }}
-        >
-          <RotatingWord words={ROLES} />
-        </motion.div>
-
         <h1
           className="mb-[28px] max-w-[15ch]"
           style={{
