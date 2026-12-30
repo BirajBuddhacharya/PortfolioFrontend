@@ -8,6 +8,21 @@ import { ArrowCtaButton, MaskRise, ScrollReveal } from '../../motion/primitives'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+const SCROLL_LOCK_KEYS = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Space',
+  ' ',
+  'Home',
+  'End',
+]);
+const SNAP_DURATION_S = 0.72;
+const HOLD_AFTER_SNAP_S = 0.4;
+
+type CtaLockPhase = 'idle' | 'animating' | 'settled';
+
 export function CTASection() {
   const sectionRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -25,7 +40,7 @@ export function CTASection() {
             trigger: section,
             start: 'top 95%',
             end: 'top top',
-            scrub: 0.35,
+            scrub: 0.2,
             refreshPriority: -1,
             invalidateOnRefresh: true,
           },
@@ -54,33 +69,62 @@ export function CTASection() {
         );
 
         const st = tl.scrollTrigger;
-        const cancelKeys = new Set([
-          'ArrowUp',
-          'ArrowDown',
-          'PageUp',
-          'PageDown',
-          'Space',
-          ' ',
-          'Home',
-          'End',
-        ]);
+        let phase: CtaLockPhase = 'idle';
         let scrollTween: gsap.core.Tween | null = null;
-        let skipped = false;
+        let unlockTimer: gsap.core.Tween | null = null;
+        let lockedY = 0;
+        let listenersAttached = false;
 
-        const cancelSkip = () => {
+        const blockEvent = (e: Event) => {
+          e.preventDefault();
+        };
+
+        const blockScrollKey = (e: KeyboardEvent) => {
+          if (SCROLL_LOCK_KEYS.has(e.key) || SCROLL_LOCK_KEYS.has(e.code)) {
+            e.preventDefault();
+          }
+        };
+
+        const holdScrollPosition = () => {
+          if (phase !== 'animating' || scrollTween) return;
+          if (Math.abs(window.scrollY - lockedY) > 1) {
+            window.scrollTo({ top: lockedY, behavior: 'instant' });
+          }
+        };
+
+        const lockScroll = () => {
+          if (listenersAttached) return;
+          listenersAttached = true;
+          window.addEventListener('wheel', blockEvent, { passive: false, capture: true });
+          window.addEventListener('touchmove', blockEvent, { passive: false, capture: true });
+          window.addEventListener('keydown', blockScrollKey, { passive: false, capture: true });
+          window.addEventListener('scroll', holdScrollPosition, { passive: true });
+        };
+
+        const unlockScroll = () => {
+          if (!listenersAttached) return;
+          listenersAttached = false;
+          window.removeEventListener('wheel', blockEvent, { capture: true });
+          window.removeEventListener('touchmove', blockEvent, { capture: true });
+          window.removeEventListener('keydown', blockScrollKey, { capture: true });
+          window.removeEventListener('scroll', holdScrollPosition);
+        };
+
+        const clearTimers = () => {
           if (scrollTween) {
             scrollTween.kill();
             scrollTween = null;
           }
-          window.removeEventListener('wheel', cancelSkip);
-          window.removeEventListener('touchstart', cancelSkip);
-          window.removeEventListener('keydown', onKeyDown);
+          if (unlockTimer) {
+            unlockTimer.kill();
+            unlockTimer = null;
+          }
         };
 
-        const onKeyDown = (e: KeyboardEvent) => {
-          if (cancelKeys.has(e.key) || cancelKeys.has(e.code)) {
-            cancelSkip();
-          }
+        const releaseLock = (nextPhase: CtaLockPhase) => {
+          clearTimers();
+          unlockScroll();
+          phase = nextPhase;
         };
 
         const snapTrigger = ScrollTrigger.create({
@@ -89,35 +133,40 @@ export function CTASection() {
           refreshPriority: -1,
           invalidateOnRefresh: true,
           onEnter: (self) => {
-            if (self.direction !== 1 || skipped) return;
+            if (self.direction !== 1 || phase !== 'idle') return;
             const targetY = st
               ? st.end
               : Math.round(window.scrollY + section.getBoundingClientRect().top);
             if (targetY <= window.scrollY + 8) {
-              skipped = true;
+              phase = 'settled';
               return;
             }
-            skipped = true;
+            phase = 'animating';
+            lockedY = targetY;
             const proxy = { y: window.scrollY };
-            window.addEventListener('wheel', cancelSkip, { passive: true });
-            window.addEventListener('touchstart', cancelSkip, { passive: true });
-            window.addEventListener('keydown', onKeyDown, { passive: true });
+            lockScroll();
             scrollTween = gsap.to(proxy, {
               y: targetY,
-              duration: 0.68,
+              duration: SNAP_DURATION_S,
               ease: 'power3.inOut',
               onUpdate: () => window.scrollTo({ top: proxy.y, behavior: 'instant' }),
-              onComplete: cancelSkip,
+              onComplete: () => {
+                scrollTween = null;
+                window.scrollTo({ top: targetY, behavior: 'instant' });
+                // Wait for scrub lag and absorb trailing wheel momentum before unlocking scroll.
+                unlockTimer = gsap.delayedCall(HOLD_AFTER_SNAP_S, () => {
+                  releaseLock('settled');
+                });
+              },
             });
           },
           onLeaveBack: () => {
-            cancelSkip();
-            skipped = false;
+            releaseLock('idle');
           },
         });
 
         return () => {
-          cancelSkip();
+          releaseLock('idle');
           snapTrigger.kill();
         };
       });

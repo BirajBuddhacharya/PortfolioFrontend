@@ -5,6 +5,7 @@ The public landing page and global chrome let visitors browse the portfolio sect
 ## Sub-features
 
 * `home-sections`: Renders hero, ticker, stats, featured projects, experience, skills, blog preview, and CTA sections on `/`.
+* `cta-snap-lock`: Snaps the CTA section to center and expands its rounded background sheet to fill the viewport when scrolled downward past `top 52%`, temporarily locking scroll input (`wheel`, `touchmove`, scroll keys) during the animation and a brief settle hold so users cannot scroll straight to the footer.
 * `nav-desktop`: Navigates via the floating pill navbar links (`Home`, `About`, `Projects`, `Blog`, `Résumé`, and the `Contact Me` CTA).
 * `nav-scroll-hide`: Hides the navbar when scrolling down past `96px` and restores it on upward scroll.
 * `nav-mobile`: Opens and closes the mobile drawer below `sm` breakpoint and dismisses it after selecting a link.
@@ -30,6 +31,7 @@ Preconditions: App is reachable at `http://127.0.0.1:3000` with profile, resume,
 * Return home: Click link with accessible name `Home` via `browser_click` → URL updates to `/`.
 * Mobile drawer: Resize to `390x844` with `browser_resize`, click the navbar menu button via `browser_click`, click `Blog` → Drawer opens, navigates to `/blog`, and closes automatically.
 * Footer links: Scroll to footer and inspect with `browser_snapshot` → `Pages` links point to `/about`, `/projects`, `/blog`, `/resume`, and `/contact`.
+* CTA snap and scroll lock: Scroll down on `/` until the CTA section top crosses `52%` of the viewport → Section snaps smoothly to viewport top, the background `clip-path` expands to `inset(0px 0% 0px 0% round 0px)`, and wheel/scroll input is blocked during the ~`1.12s` animation and settle hold before unlocking to scroll to the footer. Scrolling back above `top 52%` resets the trigger.
 * Switch theme: Click button `Theme preference` (`aria-haspopup="menu"`), then click menuitemradio `Light` (or `Dark` / `System`) → Theme menu closes and `aria-checked="true"` tracks the chosen option on reopen.
 * 404 route: `browser_navigate` to `http://127.0.0.1:3000/does-not-exist` and `browser_snapshot` → Custom 404 view is displayed instead of a framework crash.
 
@@ -39,3 +41,4 @@ Preconditions: App is reachable at `http://127.0.0.1:3000` with profile, resume,
 * Navbar hides on downward scroll past `96px`; wait or scroll up before clicking links after scrolling down the page.
 * Home page uses `revalidate = 60`; recently edited backend content may take up to 60 seconds to appear unless rebuilt or revalidated.
 * `ThemeToggle` defaults to `system` before client mount, so avoid asserting the icon or checked state immediately before hydration finishes.
+* CTA snap and scroll lock are disabled under `prefers-reduced-motion: reduce`; the section renders at full width without locking scroll.
