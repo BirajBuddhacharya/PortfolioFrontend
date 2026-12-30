@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -11,6 +10,8 @@ import {
   AvatarImage,
 } from "@/components/components/ui/avatar";
 import type { Profile } from "../../types/profile";
+import { TransitionLink } from "../motion/MotionShell";
+import { BlurIconSwap } from "../motion/primitives";
 
 const navItems = [
   { id: "about", label: "About", href: "/about" },
@@ -44,95 +45,107 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
   const fallbackInitial = profile?.name?.trim()?.[0]?.toUpperCase() || "B";
 
   return (
-    <div data-pdf-hide="true" className="fixed top-[22px] left-0 right-0 z-[60] flex justify-center px-4 pointer-events-none">
+    <div
+      data-pdf-hide="true"
+      className="fixed top-[22px] left-0 right-0 z-[60] flex justify-center px-4 pointer-events-none"
+    >
       <motion.nav
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: hidden ? -96 : 0 }}
-        transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-auto flex items-center gap-1 px-[7px] py-[4px] rounded-full border max-w-full"
         style={{
           background: "var(--surface-glass)",
           borderColor: "var(--border-strong)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          backdropFilter: "blur(24px) saturate(1.6)",
+          WebkitBackdropFilter: "blur(24px) saturate(1.6)",
           boxShadow: "var(--nav-shadow)",
         }}
       >
-        <Link
+        <TransitionLink
           href="/"
           aria-label="Home"
           className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full"
         >
           <Avatar>
-            <AvatarImage src={profile?.avatarImage || "/img/avatar.png"} className="object-cover object-center" />
+            <AvatarImage
+              src={profile?.avatarImage || "/img/avatar.png"}
+              className="object-cover object-center"
+            />
             <AvatarFallback>{fallbackInitial}</AvatarFallback>
           </Avatar>
-        </Link>
+        </TransitionLink>
 
-        {/* Desktop nav links */}
+        {/* Desktop nav links with shared layoutId active pill */}
         <div className="hidden sm:flex items-center gap-0.5">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href || pathname?.startsWith(`${item.href}/`);
             return (
-              <Link
+              <TransitionLink
                 key={item.id}
                 href={item.href}
-                className="inline-flex min-h-[40px] items-center px-3 py-[8px] rounded-full text-[13px] transition-colors duration-200"
+                className={`relative inline-flex min-h-[40px] items-center px-3 py-[8px] rounded-full text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)] ${
+                  isActive
+                    ? "text-[var(--text)]"
+                    : "text-[var(--dim)] hover:text-[var(--text)] hover:bg-[var(--hover-bg-subtle)]"
+                }`}
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: isActive ? "var(--text)" : "var(--dim)",
-                  background: isActive ? "var(--hover-bg)" : "transparent",
                   letterSpacing: "-0.01em",
                 }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    (e.target as HTMLElement).style.color = "var(--text)";
-                    (e.target as HTMLElement).style.background = "var(--hover-bg)";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    (e.target as HTMLElement).style.color = "var(--dim)";
-                    (e.target as HTMLElement).style.background = "transparent";
-                  }
-                }}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full -z-10"
+                    style={{ background: "var(--hover-bg)" }}
+                    aria-hidden="true"
+                  />
+                )}
                 {item.label}
-              </Link>
+              </TransitionLink>
             );
           })}
         </div>
 
         {/* Desktop CTA */}
-        <Link
+        <TransitionLink
           href="/contact"
-          className="hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] font-semibold transition-colors duration-200 whitespace-nowrap"
+          className="hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
           style={{
             fontFamily: "var(--font-jetbrains-mono), monospace",
             background: "var(--accent-coral)",
             color: "var(--accent-coral-fg)",
             letterSpacing: "-0.1px",
           }}
-          onMouseEnter={(e) => { (e.target as HTMLElement).style.background = "var(--accent-coral-hover)"; }}
-          onMouseLeave={(e) => { (e.target as HTMLElement).style.background = "var(--accent-coral)"; }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.background = "var(--accent-coral-hover)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.background = "var(--accent-coral)";
+          }}
         >
           {ctaLabel}
-        </Link>
+        </TransitionLink>
 
         {/* Mobile hamburger (44x44 minimum tap target) */}
         <button
           type="button"
-          className="sm:hidden ml-1 w-11 h-11 flex items-center justify-center rounded-full text-[16px] transition-colors duration-200"
+          className="sm:hidden ml-1 w-11 h-11 flex items-center justify-center rounded-full text-[16px] transition-colors duration-150"
           style={{ color: "var(--dim)", background: "transparent" }}
           onClick={() => setMobileOpen((o) => !o)}
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? (
-            <X className="h-[18px] w-[18px]" aria-hidden="true" />
-          ) : (
-            <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
-          )}
+          <BlurIconSwap iconKey={mobileOpen ? "close" : "menu"}>
+            {mobileOpen ? (
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
+            ) : (
+              <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
+            )}
+          </BlurIconSwap>
         </button>
       </motion.nav>
 
@@ -140,10 +153,10 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-auto absolute top-[68px] left-4 right-4 rounded-2xl border p-3 flex flex-col gap-1"
             style={{
               background: "var(--surface-glass-strong)",
@@ -153,13 +166,14 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
             }}
           >
             {navItems.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive =
+                pathname === item.href || pathname?.startsWith(`${item.href}/`);
               return (
-                <Link
+                <TransitionLink
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="px-4 py-3 rounded-xl text-[14px] transition-colors duration-200"
+                  className="px-4 py-3 min-h-[44px] flex items-center rounded-xl text-[14px] transition-colors duration-150"
                   style={{
                     fontFamily: "var(--font-jetbrains-mono), monospace",
                     color: isActive ? "var(--text)" : "var(--dim)",
@@ -167,13 +181,13 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
                   }}
                 >
                   {item.label}
-                </Link>
+                </TransitionLink>
               );
             })}
-            <Link
+            <TransitionLink
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="mt-1 px-4 py-3 rounded-xl text-[14px] font-semibold text-center"
+              className="mt-1 px-4 py-3 min-h-[44px] flex items-center justify-center rounded-xl text-[14px] font-semibold"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
                 background: "var(--accent-coral)",
@@ -181,7 +195,7 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
               }}
             >
               {ctaLabel}
-            </Link>
+            </TransitionLink>
           </motion.div>
         )}
       </AnimatePresence>

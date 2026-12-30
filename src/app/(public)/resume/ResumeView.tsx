@@ -20,6 +20,7 @@ import {
 import type { ResumeSection } from "../../../types/resume";
 import { ScrollReveal } from "./ScrollReveal";
 import { ZigZagConnector } from "./ZigZagConnector";
+import { MaskRise } from "../../../components/motion/primitives";
 
 export interface ResumeRow {
   id: string;
@@ -374,37 +375,25 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
       }}
     >
       <main className="relative z-10 max-w-[960px] mx-auto px-4 sm:px-7 pt-[120px] sm:pt-[156px] pb-16">
-        {/* Header */}
-        <motion.header
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55 }}
-          className="mb-12 sm:mb-16 border-b border-border pb-8"
-        >
+        {/* Header — matches /about, /projects, /blog, /contact appear animation */}
+        <header className="mb-12 sm:mb-16 border-b border-border pb-8">
           <div className="flex items-end justify-between gap-5 flex-wrap">
             <div className="min-w-0">
-              <div
-                className="text-[12px] uppercase tracking-[0.14em] mb-4"
-                style={{
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "var(--accent-coral)",
-                }}
-              >
-                résumé
-              </div>
               <h1
                 className="m-0"
                 style={{
                   fontFamily: "var(--font-space-grotesk), sans-serif",
-                  fontSize: "clamp(36px, 5.6vw, 62px)",
-                  lineHeight: 1,
-                  letterSpacing: "-0.04em",
+                  fontSize: "clamp(40px, 6.8vw, 84px)",
+                  lineHeight: 0.98,
+                  letterSpacing: "-0.045em",
                   fontWeight: 600,
                   color: "var(--text)",
                 }}
               >
-                The short version
-                <span style={{ color: "var(--accent-coral)" }}>.</span>
+                <MaskRise delay={0.05} duration={0.72}>
+                  The short version
+                  <span style={{ color: "var(--accent-coral)" }}>.</span>
+                </MaskRise>
               </h1>
             </div>
 
@@ -457,7 +446,7 @@ export function ResumeView({ blocks }: { blocks: ResumeBlock[] }) {
               })}
             </nav>
           )}
-        </motion.header>
+        </header>
 
         {/* Progressive Zig-Zag Timeline */}
         {blocks.length === 0 ? (

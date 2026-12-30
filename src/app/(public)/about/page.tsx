@@ -1,5 +1,6 @@
 import { getProfile, getResume } from "../../../lib/serverApi";
 import { pageMetadata, toDescription, SITE_URL } from "../../../lib/seo";
+import { formatPeriod } from "../../../lib/formatPeriod";
 import { AboutView } from "./AboutView";
 
 export const revalidate = 60;
@@ -10,13 +11,25 @@ export default async function AboutPage() {
   const [profile, resume] = await Promise.all([getProfile(), getResume()]);
 
   const education = [
-    ...(resume?.education ?? []),
-    ...(resume?.certifications ?? []),
-  ].map((e) => ({
-    period: e.period ?? "",
-    title: e.title,
-    place: e.organization ?? "",
-  }));
+    ...(resume?.education ?? []).map((e) => ({
+      kind: "Education" as const,
+      period: formatPeriod(e.period),
+      title: e.title,
+      place: e.organization ?? "",
+      location: e.location ?? "",
+      body: e.body ?? "",
+      points: e.points ?? [],
+    })),
+    ...(resume?.certifications ?? []).map((e) => ({
+      kind: "Certification" as const,
+      period: formatPeriod(e.period),
+      title: e.title,
+      place: e.organization ?? "",
+      location: e.location ?? "",
+      body: e.body ?? "",
+      points: e.points ?? [],
+    })),
+  ];
 
   return (
     <AboutView

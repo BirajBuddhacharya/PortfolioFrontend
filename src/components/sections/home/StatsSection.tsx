@@ -1,49 +1,43 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { CountUp, ScrollReveal } from '../../motion/primitives';
 
 export function StatsSection({ stats }: { stats: { value: string; label: string }[] }) {
   if (stats.length === 0) return null;
   return (
-    <section className="max-w-[1180px] mx-auto px-7 pt-[80px]">
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-        className="grid gap-[1px] border border-border rounded-[18px] overflow-hidden"
-        style={{
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          background: 'var(--border-color)',
-        }}
-      >
-        {stats.map((s, i) => (
-          <div
-            key={i}
-            className="px-[26px] py-[30px] transition-colors duration-200"
-            style={{ background: 'var(--surface)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface2)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface)'; }}
-          >
+    <section className="max-w-[1180px] mx-auto px-6 sm:px-7 pt-[72px] sm:pt-[92px]">
+      <ScrollReveal staggerSelector=".stat-cell" y={20}>
+        <div
+          className="group/stats grid border-t border-b border-border"
+          style={{
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          }}
+        >
+          {stats.map((s, i) => (
             <div
-              className="text-[40px] font-semibold leading-none"
-              style={{
-                fontFamily: 'var(--font-space-grotesk), sans-serif',
-                letterSpacing: '-0.04em',
-                color: 'var(--accent-coral)',
-              }}
+              key={i}
+              className="stat-cell px-4 sm:px-7 py-8 sm:py-10 transition-opacity duration-200 group-hover/stats:opacity-45 hover:!opacity-100 border-b sm:border-b-0 sm:border-r last:border-b-0 last:border-r-0 border-border"
             >
-              {s.value}
+              <CountUp
+                value={s.value}
+                className="block font-semibold leading-none tabular-nums"
+                style={{
+                  fontFamily: 'var(--font-space-grotesk), sans-serif',
+                  fontSize: 'clamp(42px, 5vw, 60px)',
+                  letterSpacing: '-0.045em',
+                  color: 'var(--accent-coral)',
+                }}
+              />
+              <div
+                className="text-[11.5px] mt-3 tracking-[0.08em] uppercase"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--dim)' }}
+              >
+                {s.label}
+              </div>
             </div>
-            <div
-              className="text-[11.5px] mt-2 tracking-[0.04em] uppercase"
-              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--dim)' }}
-            >
-              {s.label}
-            </div>
-          </div>
-        ))}
-      </motion.div>
+          ))}
+        </div>
+      </ScrollReveal>
     </section>
   );
 }

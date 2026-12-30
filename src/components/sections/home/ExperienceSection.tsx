@@ -1,6 +1,14 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useId, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Plus } from 'lucide-react';
+import { MaskRise, ScrollReveal, SquiggleLink } from '../../motion/primitives';
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface ExperienceItem {
   period: string;
@@ -10,85 +18,225 @@ interface ExperienceItem {
   points: string[];
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 export function ExperienceSection({ items: experience }: { items: ExperienceItem[] }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const lastIdxRef = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
+  const baseId = useId();
+
+  useGSAP(
+    () => {
+      const pin = pinRef.current;
+      const bar = barRef.current;
+      if (!pin || experience.length === 0) return;
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        ScrollTrigger.create({
+          trigger: pin,
+          pin: true,
+          pinSpacing: true,
+          scrub: 0.6,
+          start: 'top top',
+          end: () => `+=${Math.max(480, experience.length * 420)}`,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (bar) {
+              bar.style.transform = `scaleY(${self.progress})`;
+            }
+            const nextIdx = Math.min(
+              experience.length - 1,
+              Math.floor(self.progress * experience.length),
+            );
+            if (nextIdx !== lastIdxRef.current) {
+              lastIdxRef.current = nextIdx;
+              setOpenIndex(nextIdx);
+              setActiveIndex(nextIdx);
+            }
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [experience.length] },
+  );
+
   if (experience.length === 0) return null;
+
+  const handleToggle = (i: number) => {
+    const next = openIndex === i ? null : i;
+    setOpenIndex(next);
+    if (next !== null) {
+      lastIdxRef.current = next;
+      setActiveIndex(next);
+    }
+  };
+
   return (
-    <section className="max-w-[1180px] mx-auto px-7 pt-[96px]">
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-      >
-        <div
-          className="text-[12px] uppercase tracking-[0.14em] mb-[14px]"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-        >
-          02 / experience
-        </div>
-        <h2
-          className="mb-[38px]"
-          style={{
-            fontFamily: 'var(--font-space-grotesk), sans-serif',
-            fontSize: 'clamp(30px, 4.4vw, 46px)',
-            letterSpacing: '-0.035em',
-            fontWeight: 600,
-            color: 'var(--text)',
-            margin: '0 0 38px',
-          }}
-        >
-          Where I&apos;ve worked
-        </h2>
-
-        <div className="flex flex-col">
-          {experience.map((e, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.5, delay: i * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-              className="grid gap-4 sm:gap-8 py-[30px] border-t border-border transition-colors duration-200 grid-cols-1 sm:grid-cols-[minmax(140px,200px)_1fr]"
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--hover-bg-subtle)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
+    <section ref={sectionRef} className="relative z-10 overflow-x-clip pt-[96px] sm:pt-[124px] lg:pt-0 pb-8 sm:pb-12">
+      <div ref={pinRef} className="w-full lg:min-h-screen lg:flex lg:items-start lg:pt-[124px] lg:pb-12">
+        <div className="max-w-[1180px] w-full mx-auto px-6 sm:px-7 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(260px,340px)_1fr] lg:gap-16">
+          <div className="lg:self-start">
+            <h2
+              className="m-0 mb-5"
+              style={{
+                fontFamily: 'var(--font-space-grotesk), sans-serif',
+                fontSize: 'clamp(34px, 4.6vw, 54px)',
+                lineHeight: 1.02,
+                letterSpacing: '-0.04em',
+                fontWeight: 600,
+                color: 'var(--text)',
+              }}
             >
-              <div>
-                <div
-                  className="text-[12px] tracking-[0.02em]"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
-                >
-                  {e.period}
-                </div>
-                <div
-                  className="text-[11px] mt-2"
-                  style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
-                >
-                  {e.location}
-                </div>
-              </div>
+              <MaskRise onScroll duration={0.72}>
+                Where I&apos;ve worked
+              </MaskRise>
+            </h2>
+            <p
+              className="m-0 mb-7 text-[12px] tabular-nums tracking-[0.06em]"
+              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
+            >
+              <span style={{ color: 'var(--text)' }}>{String(activeIndex + 1).padStart(2, '0')}</span>
+              <span aria-hidden="true"> — </span>
+              <span>{String(experience.length).padStart(2, '0')}</span>
+            </p>
+            <SquiggleLink
+              href="/resume"
+              className="text-[13px]"
+              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--accent-coral)' }}
+            >
+              <span>full résumé</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </SquiggleLink>
+          </div>
 
-              <div>
-                <h3
-                  className="m-0 text-[22px] font-semibold"
-                  style={{
-                    fontFamily: 'var(--font-space-grotesk), sans-serif',
-                    letterSpacing: '-0.02em',
-                    color: 'var(--text)',
-                  }}
-                >
-                  {e.role}{' '}
-                  <span style={{ color: 'var(--subtle)', fontWeight: 400 }}>/ {e.company}</span>
-                </h3>
-                <ul className="mt-[14px] pl-[18px] text-[14.5px] leading-[1.75]" style={{ color: 'var(--dim)' }}>
-                  {e.points.map((pt, j) => (
-                    <li key={j} className="mb-[6px]">{pt}</li>
-                  ))}
-                </ul>
+          {/* Keep ScrollReveal off the pinned wrapper so GSAP pin math stays exact. */}
+          <ScrollReveal staggerSelector=".reveal-item" y={20}>
+            <div className="relative lg:pl-12">
+              <div
+                aria-hidden="true"
+                className="hidden lg:block pointer-events-none absolute left-0 top-0 bottom-0 w-[2px] overflow-hidden rounded-full"
+                style={{ background: 'var(--border-strong)' }}
+              >
+                <div
+                  ref={barRef}
+                  className="h-full w-full origin-top will-change-transform"
+                  style={{ background: 'var(--accent-coral)', transform: 'scaleY(0)' }}
+                />
               </div>
-            </motion.div>
-          ))}
+              {experience.map((e, i) => {
+                  const isOpen = openIndex === i;
+                  const triggerId = `${baseId}-trigger-${i}`;
+                  const panelId = `${baseId}-panel-${i}`;
+                  const meta = [e.period, e.location].filter(Boolean).join(' · ');
+
+                  return (
+                    <div
+                      key={`${e.company}-${e.role}-${i}`}
+                      className={`reveal-item relative border-t border-border ${
+                        i === experience.length - 1 ? 'border-b' : ''
+                      }`}
+                    >
+                      <button
+                        id={triggerId}
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => handleToggle(i)}
+                        className="group w-full text-left py-7 sm:py-8 pr-1 grid grid-cols-[32px_1fr_auto] sm:grid-cols-[44px_1fr_auto] items-start gap-x-4 sm:gap-x-6 cursor-pointer bg-transparent border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+                      >
+                        <span
+                          className={`pt-[0.45em] text-[12px] tabular-nums transition-colors duration-200 motion-reduce:transition-none ${
+                            isOpen ? 'text-[var(--accent-coral)]' : 'text-[var(--subtle)]'
+                          }`}
+                          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+                        >
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+
+                        <span className="min-w-0 block">
+                          <span
+                            className="block font-semibold leading-[1.12]"
+                            style={{
+                              fontFamily: 'var(--font-space-grotesk), sans-serif',
+                              fontSize: 'clamp(22px, 2.4vw, 30px)',
+                              letterSpacing: '-0.03em',
+                              color: 'var(--text)',
+                            }}
+                          >
+                            {e.role}{' '}
+                            <span className="font-normal" style={{ color: 'var(--subtle)' }}>
+                              / {e.company}
+                            </span>
+                          </span>
+                          {meta && (
+                            <span
+                              className="block mt-2.5 text-[11.5px] tracking-[0.03em]"
+                              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
+                            >
+                              {meta}
+                            </span>
+                          )}
+                        </span>
+
+                        <Plus
+                          aria-hidden="true"
+                          className={`mt-[0.35em] h-5 w-5 shrink-0 transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                            isOpen
+                              ? 'rotate-45 text-[var(--accent-coral)]'
+                              : 'rotate-0 text-[var(--subtle)] group-hover:text-[var(--accent-coral)]'
+                          }`}
+                          strokeWidth={1.6}
+                        />
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && e.points.length > 0 && (
+                          <motion.div
+                            key="content"
+                            id={panelId}
+                            role="region"
+                            aria-labelledby={triggerId}
+                            initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: EASE }}
+                            className="overflow-hidden"
+                          >
+                            <div className="pb-8 sm:pb-9 pl-[calc(32px+1rem)] sm:pl-[calc(44px+1.5rem)] pr-6 sm:pr-12">
+                              <ul
+                                className="m-0 p-0 list-none space-y-3 text-[14.5px] sm:text-[15px] leading-[1.7] max-w-[62ch]"
+                                style={{ color: 'var(--dim)' }}
+                              >
+                                {e.points.map((pt, j) => (
+                                  <li key={j} className="flex items-start gap-3">
+                                    <ArrowRight
+                                      aria-hidden="true"
+                                      className="mt-[0.42em] h-3.5 w-3.5 shrink-0 text-[var(--subtle)]"
+                                      strokeWidth={1.75}
+                                    />
+                                    <span>{pt}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+              })}
+            </div>
+          </ScrollReveal>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

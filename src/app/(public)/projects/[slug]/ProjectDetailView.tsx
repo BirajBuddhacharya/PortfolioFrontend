@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Pencil, ZoomIn } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
 import { MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
+import { MaskRise } from '../../../../components/motion/primitives';
 import { parseHeadings } from '../../../../lib/markdown';
 import { handleNotionCopy } from '../../../../lib/notionCopy';
 import { recordProjectView } from '../../../../services/projectsService';
@@ -14,6 +15,7 @@ import type { Project } from '../../../../types/project';
 
 const mono = 'var(--font-jetbrains-mono), monospace';
 const heading = 'var(--font-space-grotesk), sans-serif';
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -35,6 +37,16 @@ export function ProjectDetailView({
   const hasHeadings = useMemo(() => parseHeadings(project.content ?? '').length > 0, [project.content]);
   const recordedRef = useRef(false);
   const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const rise = (delay: number, duration = 0.5) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration, delay, ease: EASE },
+        };
 
   useEffect(() => {
     if (!trackView || !project.slug || recordedRef.current) return;
@@ -49,17 +61,21 @@ export function ProjectDetailView({
   return (
     <div style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100vh', overflowX: 'clip' }}>
       <main className="relative z-10 max-w-[1220px] mx-auto px-7 pt-[150px]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        <div
           className={hasHeadings ? 'grid gap-12 lg:grid-cols-[200px_minmax(0,1000px)] lg:justify-center' : 'max-w-[1000px] mx-auto'}
         >
           {hasHeadings && (
-            <Toc content={project.content ?? ''} className="order-1 hidden lg:block" />
+            <motion.div
+              className="order-1 hidden lg:block h-full"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.45, delay: 0.16, ease: EASE }}
+            >
+              <Toc content={project.content ?? ''} />
+            </motion.div>
           )}
           <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
-          <div className="flex items-center justify-between gap-4">
+          <motion.div {...rise(0, 0.42)} className="flex items-center justify-between gap-4">
             <Link
               href="/projects"
               className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--dim)] hover:text-[var(--accent-coral)] transition-colors duration-200"
@@ -80,7 +96,7 @@ export function ProjectDetailView({
                 <span>Edit project</span>
               </Link>
             )}
-          </div>
+          </motion.div>
 
           <div onCopy={handleNotionCopy}>
           <h1
@@ -94,11 +110,13 @@ export function ProjectDetailView({
               color: 'var(--text)',
             }}
           >
-            {project.title}
+            <MaskRise delay={0.05} duration={0.72}>
+              {project.title}
+            </MaskRise>
           </h1>
 
           {meta.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-[20px]">
+            <motion.div {...rise(0.1, 0.45)} className="flex flex-wrap gap-2 mb-[20px]">
               {meta.map((m) => (
                 <span
                   key={m}
@@ -108,20 +126,21 @@ export function ProjectDetailView({
                   {m}
                 </span>
               ))}
-            </div>
+            </motion.div>
           )}
 
           {project.summary && (
-            <p
+            <motion.p
+              {...rise(0.14, 0.48)}
               className="text-[18px] leading-[1.7] mb-[26px] max-w-[60ch]"
               style={{ color: 'var(--text-muted)', textWrap: 'pretty' } as React.CSSProperties}
             >
               {project.summary}
-            </p>
+            </motion.p>
           )}
 
           {(project.live || project.repo) && (
-            <div className="flex gap-[10px] flex-wrap mb-[34px]">
+            <motion.div {...rise(0.18, 0.45)} className="flex gap-[10px] flex-wrap mb-[34px]">
               {project.live && (
                 <a
                   href={project.live}
@@ -146,11 +165,26 @@ export function ProjectDetailView({
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
-            </div>
+            </motion.div>
           )}
 
           {project.coverImage && (
-            <div
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { clipPath: 'inset(100% 0% 0% 0% round 18px)', opacity: 0.4 }
+              }
+              animate={
+                prefersReducedMotion
+                  ? { clipPath: 'none', opacity: 1 }
+                  : {
+                      clipPath: 'inset(0% 0% 0% 0% round 18px)',
+                      opacity: 1,
+                      transitionEnd: { clipPath: 'none' },
+                    }
+              }
+              transition={{ duration: 0.72, delay: 0.18, ease: EASE }}
               role="button"
               tabIndex={0}
               aria-label={`Preview cover image: ${project.title}`}
@@ -179,18 +213,18 @@ export function ProjectDetailView({
                 <ZoomIn className="h-3 w-3" />
                 <span>Zoom</span>
               </span>
-            </div>
+            </motion.div>
           )}
 
           {project.content && (
-            <div className="mb-[56px]">
+            <motion.div {...rise(0.22, 0.45)} className="mb-[56px]">
               <Prose>{project.content}</Prose>
-            </div>
+            </motion.div>
           )}
           </div>
 
           {project.tags?.length > 0 && (
-            <div className="mb-[56px]">
+            <motion.div {...rise(0.26, 0.45)} className="mb-[56px]">
               <SectionLabel>tags</SectionLabel>
               <div className="flex flex-wrap gap-2">
                 {project.tags.map((t) => (
@@ -203,11 +237,11 @@ export function ProjectDetailView({
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {project.gallery.length > 0 && (
-            <div className="pb-5">
+            <motion.div {...rise(0.28, 0.45)} className="pb-5">
               <SectionLabel>gallery</SectionLabel>
               <div className="grid gap-[14px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
                 {project.gallery.map((g, i) => {
@@ -241,10 +275,10 @@ export function ProjectDetailView({
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           )}
           </div>
-        </motion.div>
+        </div>
       </main>
       <MediaPreviewModal
         open={previewMedia !== null}

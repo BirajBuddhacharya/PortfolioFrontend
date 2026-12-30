@@ -82,13 +82,17 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('portfolio-preloaded-v2'))document.documentElement.dataset.preloading='1'}catch(e){}`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
       <body
         className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${sora.variable}`}
-        style={{ fontFamily: "var(--font-sora), system-ui, sans-serif" }}
       >
         <ThemeProvider>
           <QueryProvider>

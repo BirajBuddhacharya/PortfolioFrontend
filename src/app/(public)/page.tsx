@@ -36,7 +36,6 @@ export default async function HomePage() {
   const liveProjects = projects.filter(
     (p) => p.status === ProjectStatus.ACTIVE,
   );
-  const featuredProjects = liveProjects.slice(0, 3);
 
   const experience = (resume?.experiences ?? []).map((e) => ({
     period: formatPeriod(e.period),
@@ -54,9 +53,11 @@ export default async function HomePage() {
       .filter(Boolean),
   }));
 
-  const blogPreview = posts.slice(0, 3).map((p) => ({
+  const blogPreview = posts.slice(0, 6).map((p) => ({
     slug: p.slug,
     title: p.title,
+    excerpt: p.excerpt ?? null,
+    coverImage: p.coverImage ?? null,
     date: p.publishedAt
       ? new Date(p.publishedAt).toLocaleDateString("en-US", {
           month: "short",
@@ -70,7 +71,6 @@ export default async function HomePage() {
   return (
     <div
       style={{
-        background: "var(--bg)",
         color: "var(--text)",
         minHeight: "100vh",
         position: "relative",
@@ -81,13 +81,15 @@ export default async function HomePage() {
         <TickerSection items={profile?.ticker ?? []} />
         <StatsSection stats={profile?.stats ?? []} />
         <FeaturedProjectsSection
-          projects={featuredProjects}
+          projects={liveProjects}
           total={liveProjects.length}
         />
-        <ExperienceSection items={experience} />
-        <SkillsSection groups={skills} />
-        <BlogPreviewSection posts={blogPreview} />
-        <CTASection />
+        <div data-tone="elevated">
+          <ExperienceSection items={experience} />
+          <SkillsSection groups={skills} />
+          <BlogPreviewSection posts={blogPreview} />
+          <CTASection />
+        </div>
       </main>
     </div>
   );
