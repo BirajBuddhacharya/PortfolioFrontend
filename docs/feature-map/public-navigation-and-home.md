@@ -6,7 +6,7 @@ The public landing page and global chrome let visitors browse the portfolio sect
 
 * `home-sections`: Renders hero, ticker, stats, featured projects, experience, skills, blog preview, and CTA sections on `/`.
 * `cta-snap-lock`: Snaps the CTA section to center and expands its rounded background sheet to fill the viewport when scrolled downward past `top 52%`, temporarily locking scroll input (`wheel`, `touchmove`, scroll keys) during the animation and a brief settle hold so users cannot scroll straight to the footer.
-* `nav-desktop`: Navigates via the floating pill navbar links (`Home`, `About`, `Projects`, `Blog`, `Résumé`, and the `Contact Me` CTA).
+* `nav-desktop`: Navigates via the floating pill navbar links (`Home`, `About`, `Projects`, `Blog`, `Résumé`, and the `Contact Me` CTA). On `/contact`, the `Contact Me` button switches from coral to the neutral active nav pill style (desktop and mobile).
 * `nav-scroll-hide`: Hides the navbar when scrolling down past `96px` and restores it on upward scroll.
 * `nav-mobile`: Opens and closes the mobile drawer below `sm` breakpoint and dismisses it after selecting a link.
 * `footer-links`: Renders internal page links, external `Elsewhere` links, location, email, and copyright line.
@@ -27,7 +27,7 @@ The public landing page and global chrome let visitors browse the portfolio sect
 Preconditions: App is reachable at `http://127.0.0.1:3000` with profile, resume, projects, and blog data available from the backend API.
 
 * Load home: `browser_navigate` to `http://127.0.0.1:3000/` and `browser_snapshot` → Hero, ticker, stats, featured projects (up to 3 active), experience, skills, blog preview (up to 3 posts), and CTA sections are visible with no error boundary.
-* Desktop nav: Click link `Projects` via `browser_click`, then `browser_snapshot` → URL updates to `/projects` and the active nav item reflects the current route.
+* Desktop nav: Click link `Projects` via `browser_click`, then `browser_snapshot` → URL updates to `/projects` and the active nav item reflects the current route. Click `Contact Me` → URL updates to `/contact` and the `Contact Me` nav button switches from coral to the neutral active pill (`aria-current="page"`).
 * Return home: Click link with accessible name `Home` via `browser_click` → URL updates to `/`.
 * Mobile drawer: Resize to `390x844` with `browser_resize`, click the navbar menu button via `browser_click`, click `Blog` → Drawer opens, navigates to `/blog`, and closes automatically.
 * Footer links: Scroll to footer and inspect with `browser_snapshot` → `Pages` links point to `/about`, `/projects`, `/blog`, `/resume`, and `/contact`.

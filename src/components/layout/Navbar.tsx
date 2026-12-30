@@ -43,6 +43,8 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
 
   const ctaLabel = profile?.ctaLabel || "Contact Me";
   const fallbackInitial = profile?.name?.trim()?.[0]?.toUpperCase() || "B";
+  const isContact =
+    pathname === "/contact" || pathname?.startsWith("/contact/");
 
   return (
     <div
@@ -113,20 +115,26 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
         {/* Desktop CTA */}
         <TransitionLink
           href="/contact"
-          className="hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
+          aria-current={isContact ? "page" : undefined}
+          className={`relative hidden sm:inline-flex min-h-[40px] items-center ml-[6px] px-4 py-[9px] rounded-full text-[12.5px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)] ${
+            isContact
+              ? "font-normal text-[var(--text)]"
+              : "font-semibold bg-[var(--accent-coral)] hover:bg-[var(--accent-coral-hover)] text-[var(--accent-coral-fg)]"
+          }`}
           style={{
             fontFamily: "var(--font-jetbrains-mono), monospace",
-            background: "var(--accent-coral)",
-            color: "var(--accent-coral-fg)",
             letterSpacing: "-0.1px",
           }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.background = "var(--accent-coral-hover)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.background = "var(--accent-coral)";
-          }}
         >
+          {isContact && (
+            <motion.span
+              layoutId="nav-active-pill"
+              transition={{ type: "spring", stiffness: 400, damping: 32 }}
+              className="absolute inset-0 rounded-full -z-10"
+              style={{ background: "var(--hover-bg)" }}
+              aria-hidden="true"
+            />
+          )}
           {ctaLabel}
         </TransitionLink>
 
@@ -186,12 +194,15 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
             })}
             <TransitionLink
               href="/contact"
+              aria-current={isContact ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
-              className="mt-1 px-4 py-3 min-h-[44px] flex items-center justify-center rounded-xl text-[14px] font-semibold"
+              className={`mt-1 px-4 py-3 min-h-[44px] flex items-center justify-center rounded-xl text-[14px] transition-colors duration-150 ${
+                isContact
+                  ? "font-normal text-[var(--text)] bg-[var(--hover-bg)]"
+                  : "font-semibold text-[var(--accent-coral-fg)] bg-[var(--accent-coral)]"
+              }`}
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
-                background: "var(--accent-coral)",
-                color: "var(--accent-coral-fg)",
               }}
             >
               {ctaLabel}
