@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Check, Copy, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { useSubmitContact } from "../../../services/contactService";
@@ -13,8 +13,201 @@ import { BlurIconSwap, MaskRise } from "../../../components/motion/primitives";
 
 type FieldName = "name" | "email" | "subject" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
+type SubmitPhase = "idle" | "sending" | "success";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const BACK_WAVE_PATH = "M0 0 Q13 -4 26 0 T52 0 T78 0 T104 0 L104 70 L0 70 Z";
+const FRONT_WAVE_PATH = "M0 0 Q13 3.8 26 0 T52 0 T78 0 T104 0 L104 70 L0 70 Z";
+
+function SendLiquidButton({ phase }: { phase: SubmitPhase }) {
+  const clipId = `send-liquid-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const prefersReducedMotion = useReducedMotion();
+  const isIdle = phase === "idle";
+  const ariaLabel =
+    phase === "sending"
+      ? "Sending message"
+      : phase === "success"
+        ? "Message sent"
+        : undefined;
+
+  if (prefersReducedMotion) {
+    return (
+      <button
+        type="submit"
+        disabled={!isIdle}
+        aria-label={ariaLabel}
+        className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-[11px] border-none text-[13px] font-semibold transition-colors duration-150 ${
+          isIdle
+            ? "cursor-pointer bg-[var(--accent-coral)] text-[var(--accent-coral-fg)] hover:bg-[var(--accent-coral-hover)]"
+            : phase === "success"
+              ? "cursor-default bg-[var(--accent-coral)] text-[var(--accent-coral-fg)]"
+              : "cursor-default bg-[var(--accent-coral)] text-[var(--accent-coral-fg)] opacity-75"
+        }`}
+        style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
+      >
+        {isIdle && (
+          <>
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span>Send message</span>
+          </>
+        )}
+        {phase === "sending" && <span>Sending…</span>}
+        {phase === "success" && (
+          <>
+            <Check className="h-4 w-4" aria-hidden="true" />
+            <span>Message sent</span>
+          </>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <motion.button
+      type="submit"
+      disabled={!isIdle}
+      aria-label={ariaLabel}
+      initial={false}
+      whileTap={isIdle ? { scale: 0.97 } : undefined}
+      animate={
+        isIdle
+          ? { width: "100%", height: 48, borderRadius: 11, x: 0, rotate: 0 }
+          : phase === "sending"
+            ? { width: 52, height: 52, borderRadius: 9999, x: 0, rotate: 0 }
+            : {
+                width: 52,
+                height: 52,
+                borderRadius: 9999,
+                x: [0, -5, 5, -3.5, 3.5, -1.5, 1.5, 0],
+                rotate: [0, -7, 7, -4.5, 4.5, 0],
+              }
+      }
+      transition={{
+        width: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+        height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+        borderRadius: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+        x:
+          phase === "success"
+            ? { duration: 0.46, delay: 0.56, ease: "easeInOut" }
+            : { duration: 0.2 },
+        rotate:
+          phase === "success"
+            ? { duration: 0.46, delay: 0.56, ease: "easeInOut" }
+            : { duration: 0.2 },
+      }}
+      className={`relative inline-flex items-center justify-center overflow-hidden border-[1.5px] text-[13px] font-semibold transition-[background-color,border-color] duration-300 ease-out ${
+        isIdle
+          ? "cursor-pointer border-transparent bg-[var(--accent-coral)] text-[var(--accent-coral-fg)] hover:bg-[var(--accent-coral-hover)]"
+          : phase === "sending"
+            ? "cursor-default border-[color-mix(in_srgb,var(--accent-coral)_40%,transparent)] bg-transparent"
+            : "cursor-default border-[var(--accent-coral)] bg-transparent"
+      }`}
+      style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
+    >
+      <AnimatePresence initial={false}>
+        {isIdle ? (
+          <motion.span
+            key="idle-content"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Send message</span>
+          </motion.span>
+        ) : (
+          <motion.span
+            key="liquid-content"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          >
+            <svg
+              viewBox="0 0 52 52"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden="true"
+            >
+              <defs>
+                <clipPath id={clipId}>
+                  <circle cx="26" cy="26" r="24.5" />
+                </clipPath>
+              </defs>
+              <g clipPath={`url(#${clipId})`}>
+                <motion.g
+                  initial={{ y: 52 }}
+                  animate={{ y: phase === "success" ? -8 : 16 }}
+                  transition={
+                    phase === "success"
+                      ? { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 1.1, ease: "easeOut" }
+                  }
+                >
+                  <motion.path
+                    d={BACK_WAVE_PATH}
+                    fill="color-mix(in srgb, var(--accent-coral) 42%, transparent)"
+                    animate={{ x: [0, -52] }}
+                    transition={{ repeat: Infinity, duration: 1.6, ease: "linear" }}
+                  />
+                </motion.g>
+                <motion.g
+                  initial={{ y: 52 }}
+                  animate={{ y: phase === "success" ? -8 : 20 }}
+                  transition={
+                    phase === "success"
+                      ? { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 1.1, ease: "easeOut" }
+                  }
+                >
+                  <motion.path
+                    d={FRONT_WAVE_PATH}
+                    fill="var(--accent-coral)"
+                    animate={{ x: [-52, 0] }}
+                    transition={{ repeat: Infinity, duration: 1.25, ease: "linear" }}
+                  />
+                </motion.g>
+              </g>
+              {phase === "success" && (
+                <motion.path
+                  d="M16.5 26.5 L23 33 L36 19.5"
+                  fill="none"
+                  stroke="var(--accent-coral-fg)"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{
+                    pathLength: { duration: 0.34, delay: 0.28, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.08, delay: 0.28 },
+                  }}
+                />
+              )}
+            </svg>
+            {phase === "sending" && (
+              <motion.span
+                initial={{ opacity: 0, x: -4, y: 4, scale: 0.7 }}
+                animate={{
+                  opacity: [0, 1, 1, 0.2],
+                  x: [-4, 0, 5, 10],
+                  y: [4, 0, -5, -10],
+                  scale: [0.7, 1, 0.9, 0.5],
+                }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 inline-flex items-center justify-center text-[var(--accent-coral)]"
+              >
+                <Send className="h-[18px] w-[18px]" aria-hidden="true" />
+              </motion.span>
+            )}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  );
+}
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -33,6 +226,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function ContactView({ links }: { links: ContactLink[] }) {
   const { mutate: submit, isPending } = useSubmitContact();
   const turnstileRef = useRef<TurnstileInstance>(null);
+  const resetTimerRef = useRef<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "",
@@ -42,8 +236,16 @@ export function ContactView({ links }: { links: ContactLink[] }) {
     turnstileToken: "",
   });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [statusMessage, setStatusMessage] = useState("");
+  const [submitPhase, setSubmitPhase] = useState<SubmitPhase>("idle");
   const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   const ignoreTurnstile = process.env.NEXT_PUBLIC_IGNORE_TURNSTILE === "true";
 
@@ -78,7 +280,6 @@ export function ContactView({ links }: { links: ContactLink[] }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMessage("");
     setFormError("");
 
     const nextErrors = validate();
@@ -96,6 +297,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
       return;
     }
 
+    setSubmitPhase("sending");
     submit(
       {
         ...form,
@@ -104,13 +306,21 @@ export function ContactView({ links }: { links: ContactLink[] }) {
       {
         onSuccess: () => {
           const message = "Message sent! I'll get back to you soon.";
-          setStatusMessage(message);
           toast.success(message);
           setForm({ name: "", email: "", subject: "", message: "", turnstileToken: "" });
           setErrors({});
           turnstileRef.current?.reset();
+          setSubmitPhase("success");
+          if (resetTimerRef.current !== null) {
+            window.clearTimeout(resetTimerRef.current);
+          }
+          resetTimerRef.current = window.setTimeout(() => {
+            setSubmitPhase("idle");
+            resetTimerRef.current = null;
+          }, 2400);
         },
         onError: (error) => {
+          setSubmitPhase("idle");
           const response = (
             error as unknown as {
               response?: { status?: number; headers?: Record<string, string> };
@@ -158,7 +368,7 @@ export function ContactView({ links }: { links: ContactLink[] }) {
   return (
     <div style={{ color: "var(--text)", minHeight: "100vh", overflowX: "clip" }}>
       <main className="relative z-10 max-w-[1080px] mx-auto px-6 sm:px-7 pt-[130px] sm:pt-[165px]">
-        <section data-tone="warm">
+        <section data-tone="base">
           <h1
             className="mb-12"
             style={{
@@ -327,38 +537,20 @@ export function ContactView({ links }: { links: ContactLink[] }) {
                 />
               )}
 
-              {(statusMessage || formError) && (
+              {formError && (
                 <p
-                  role={formError ? "alert" : "status"}
+                  role="alert"
                   aria-live="polite"
                   className="text-[12.5px] leading-[1.55] m-0"
-                  style={{ color: formError ? "var(--accent-coral)" : "#10B981" }}
+                  style={{ color: "var(--accent-coral)" }}
                 >
-                  {formError || statusMessage}
+                  {formError}
                 </p>
               )}
 
-              <motion.button
-                type="submit"
-                disabled={isPending}
-                whileTap={isPending ? undefined : { scale: 0.97 }}
-                animate={statusMessage ? { scale: [1, 1.03, 1] } : { scale: 1 }}
-                transition={{ duration: 0.22 }}
-                className="mt-1 min-h-[48px] py-[14px] border-none rounded-[11px] text-[13px] font-semibold cursor-pointer transition-colors duration-150 disabled:opacity-60"
-                style={{
-                  background: "var(--accent-coral)",
-                  color: "var(--accent-coral-fg)",
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isPending) (e.currentTarget as HTMLElement).style.background = "var(--accent-coral-hover)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.background = "var(--accent-coral)";
-                }}
-              >
-                {isPending ? "Sending…" : "Send message"}
-              </motion.button>
+              <div className="mt-1 flex min-h-[52px] items-center justify-center">
+                <SendLiquidButton phase={submitPhase} />
+              </div>
             </motion.form>
           </div>
         </section>
