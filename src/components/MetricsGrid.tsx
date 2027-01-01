@@ -121,7 +121,7 @@ export function MetricsGrid({ code }: { code: string }) {
               style={{
                 fontFamily: 'var(--font-space-grotesk), sans-serif',
                 letterSpacing: '-0.03em',
-                color: 'var(--accent-coral)',
+                color: 'var(--text)',
               }}
             >
               {m.value}

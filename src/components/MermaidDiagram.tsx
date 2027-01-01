@@ -205,7 +205,7 @@ async function loadMermaidWithRetry(retries = 2): Promise<Mermaid> {
         darkTextColor: "#09090b",
         titleColor: "#ededef",
         lineColor: "#71717a",
-        arrowheadColor: "#ff6b6b",
+        arrowheadColor: "#71717a",
         defaultLinkColor: "#71717a",
         border1: "#32323c",
         border2: "#272730",
