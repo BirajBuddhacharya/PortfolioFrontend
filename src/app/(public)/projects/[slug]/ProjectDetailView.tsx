@@ -8,6 +8,7 @@ import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
 import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { MaskRise } from '../../../../components/motion/primitives';
+import { TransitionLink } from '../../../../components/motion/MotionShell';
 import { parseHeadings } from '../../../../lib/markdown';
 import { handleNotionCopy } from '../../../../lib/notionCopy';
 import { recordProjectView } from '../../../../services/projectsService';
@@ -237,15 +238,26 @@ export function ProjectDetailView({
             <motion.div {...rise(0.26, 0.45)} className="mb-[56px]">
               <SectionLabel>tags</SectionLabel>
               <div className="flex flex-wrap gap-2">
-                {project.tags.map((t) => (
-                  <span
-                    key={t.id}
-                    className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-border"
-                    style={{ fontFamily: mono, color: 'var(--text-secondary)', background: 'var(--hover-bg-subtle)' }}
-                  >
-                    {t.name}
-                  </span>
-                ))}
+                {project.tags.map((t) =>
+                  t.slug ? (
+                    <TransitionLink
+                      key={t.id}
+                      href={`/tags/${encodeURIComponent(t.slug)}`}
+                      className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-border transition-colors duration-200 hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
+                      style={{ fontFamily: mono, color: 'var(--text-secondary)', background: 'var(--hover-bg-subtle)' }}
+                    >
+                      {t.name}
+                    </TransitionLink>
+                  ) : (
+                    <span
+                      key={t.id}
+                      className="text-[12.5px] px-[14px] py-2 rounded-[8px] border border-border"
+                      style={{ fontFamily: mono, color: 'var(--text-secondary)', background: 'var(--hover-bg-subtle)' }}
+                    >
+                      {t.name}
+                    </span>
+                  ),
+                )}
               </div>
             </motion.div>
           )}

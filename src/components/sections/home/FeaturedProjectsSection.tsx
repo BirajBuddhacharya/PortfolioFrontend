@@ -164,8 +164,8 @@ export function FeaturedProjectsSection({
                 >
                   {String(i + 1).padStart(2, "0")} {p.year ? `/ ${p.year}` : ""}
                 </div>
-                {/* [&>a]:flex-1 stretches ProjectCard when coverHeight disables its h-full */}
-                <div className="flex-1 flex flex-col min-h-[540px] sm:min-h-[560px] [&>a]:flex-1">
+                {/* [&>article]:flex-1 stretches ProjectCard when coverHeight disables its h-full */}
+                <div className="flex-1 flex flex-col min-h-[540px] sm:min-h-[560px] [&>article]:flex-1">
                   <ProjectCard p={p} coverHeight={320} />
                 </div>
               </div>

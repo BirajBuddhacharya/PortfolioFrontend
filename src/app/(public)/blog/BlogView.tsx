@@ -53,11 +53,16 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
           <div className="group/posts">
             {/* Open editorial featured entry — no heavy boxed card */}
             {featured && (
-              <TransitionLink
-                href={`/blog/${featured.slug}`}
-                className="group/feat peer/feat grid gap-8 sm:gap-12 py-10 border-t border-b border-border mb-14 items-center transition-opacity duration-250 group-has-[.archive-row:hover]/posts:opacity-40"
+              <article
+                className="group/feat peer/feat relative grid gap-8 sm:gap-12 py-10 border-t border-b border-border mb-14 items-center transition-opacity duration-250 group-has-[.archive-row:hover]/posts:opacity-40"
                 style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', color: 'inherit' }}
               >
+                <TransitionLink
+                  href={`/blog/${featured.slug}`}
+                  className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
+                >
+                  <span className="sr-only">{featured.title}</span>
+                </TransitionLink>
                 {featured.coverImage && (
                   <motion.div
                     initial={{ clipPath: 'inset(100% 0% 0% 0% round 16px)', opacity: 0.4 }}
@@ -100,7 +105,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                       {featured.excerpt}
                     </p>
                   )}
-                  {featured.tags.length > 0 && <TagList tags={featured.tags} className="mb-5" />}
+                  {featured.tags.length > 0 && <TagList tags={featured.tags} className="relative z-[2] mb-5" />}
                   <div
                     className="flex flex-wrap items-center gap-3 text-[12px]"
                     style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
@@ -114,7 +119,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                     />
                   </div>
                 </div>
-              </TransitionLink>
+              </article>
             )}
 
             {posts.length === 0 && (
@@ -141,11 +146,16 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                   <div className="group/archive pb-8">
                     {rest.map((p, i) => (
                       <div key={p.slug} className="reveal-item">
-                        <TransitionLink
-                          href={`/blog/${p.slug}`}
-                          className="archive-row group/row grid items-center gap-3 sm:gap-6 py-7 px-1 sm:px-3 border-b border-border transition-[opacity,padding] duration-250 grid-cols-[1fr_auto] sm:grid-cols-[44px_115px_1fr_auto_22px] group-hover/archive:opacity-40 hover:!opacity-100 hover:sm:pl-5"
+                        <div
+                          className="archive-row group/row relative grid items-center gap-3 sm:gap-6 py-7 px-1 sm:px-3 border-b border-border transition-[opacity,padding] duration-250 grid-cols-[1fr_auto] sm:grid-cols-[44px_115px_1fr_auto_22px] group-hover/archive:opacity-40 hover:!opacity-100 hover:sm:pl-5"
                           style={{ color: 'inherit' }}
                         >
+                          <TransitionLink
+                            href={`/blog/${p.slug}`}
+                            className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
+                          >
+                            <span className="sr-only">{p.title}</span>
+                          </TransitionLink>
                           <span
                             className="hidden sm:block text-[11.5px] tabular-nums"
                             style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
@@ -170,7 +180,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                               {p.title}
                             </span>
                             {p.tags.length > 0 && (
-                              <div className="hidden sm:flex mt-2.5">
+                              <div className="relative z-[2] hidden sm:flex mt-2.5">
                                 <TagList tags={p.tags} />
                               </div>
                             )}
@@ -185,7 +195,7 @@ export function BlogView({ posts }: { posts: BlogListItem[] }) {
                             className="hidden sm:block h-4 w-4 text-[var(--subtle)] transition-[transform,color] duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-[var(--accent-coral)]"
                             aria-hidden="true"
                           />
-                        </TransitionLink>
+                        </div>
                       </div>
                     ))}
                   </div>
