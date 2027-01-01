@@ -135,7 +135,6 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
                   const isOpen = openIndex === i;
                   const triggerId = `${baseId}-trigger-${i}`;
                   const panelId = `${baseId}-panel-${i}`;
-                  const meta = [e.period, e.location].filter(Boolean).join(' · ');
 
                   return (
                     <div
@@ -150,18 +149,18 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() => handleToggle(i)}
-                        className="group w-full text-left py-7 sm:py-8 pr-1 grid grid-cols-[32px_1fr_auto] sm:grid-cols-[44px_1fr_auto] items-start gap-x-4 sm:gap-x-6 cursor-pointer bg-transparent border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+                        className="group w-full text-left py-7 sm:py-8 pr-1 grid grid-cols-[1fr_auto] sm:grid-cols-[136px_1fr_auto] items-start gap-x-4 sm:gap-x-6 cursor-pointer bg-transparent border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
                       >
                         <span
-                          className={`pt-[0.45em] text-[12px] tabular-nums transition-colors duration-200 motion-reduce:transition-none ${
+                          className={`col-start-1 row-start-1 mb-2 sm:mb-0 empty:hidden sm:empty:block sm:pt-[0.45em] text-[12px] tabular-nums leading-[1.4] transition-colors duration-200 motion-reduce:transition-none ${
                             isOpen ? 'text-[var(--accent-coral)]' : 'text-[var(--subtle)]'
                           }`}
                           style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
                         >
-                          {String(i + 1).padStart(2, '0')}
+                          {e.period}
                         </span>
 
-                        <span className="min-w-0 block">
+                        <span className="col-start-1 row-start-2 sm:col-start-2 sm:row-start-1 min-w-0 block">
                           <span
                             className="block font-semibold leading-[1.12]"
                             style={{
@@ -176,19 +175,19 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
                               / {e.company}
                             </span>
                           </span>
-                          {meta && (
+                          {e.location && (
                             <span
                               className="block mt-2.5 text-[11.5px] tracking-[0.03em]"
                               style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
                             >
-                              {meta}
+                              {e.location}
                             </span>
                           )}
                         </span>
 
                         <Plus
                           aria-hidden="true"
-                          className={`mt-[0.35em] h-5 w-5 shrink-0 transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                          className={`col-start-2 row-start-1 row-span-2 sm:col-start-3 sm:row-span-1 mt-[0.15em] sm:mt-[0.35em] h-5 w-5 shrink-0 transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                             isOpen
                               ? 'rotate-45 text-[var(--accent-coral)]'
                               : 'rotate-0 text-[var(--subtle)] group-hover:text-[var(--accent-coral)]'
@@ -210,7 +209,7 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
                             transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: EASE }}
                             className="overflow-hidden"
                           >
-                            <div className="pb-8 sm:pb-9 pl-[calc(32px+1rem)] sm:pl-[calc(44px+1.5rem)] pr-6 sm:pr-12">
+                            <div className="pb-8 sm:pb-9 pl-0 sm:pl-[calc(136px+1.5rem)] pr-6 sm:pr-12">
                               <ul
                                 className="m-0 p-0 list-none space-y-3 text-[14.5px] sm:text-[15px] leading-[1.7] max-w-[62ch]"
                                 style={{ color: 'var(--dim)' }}
