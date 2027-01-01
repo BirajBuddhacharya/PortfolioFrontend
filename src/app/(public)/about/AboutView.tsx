@@ -277,28 +277,28 @@ export function AboutView({
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: row,
-              start: 'top 90%',
-              end: 'top 58%',
-              scrub: 0.5,
+              start: 'top 95%',
+              once: true,
               refreshPriority: -1,
               invalidateOnRefresh: true,
             },
           });
           animateColophonRow(tl, row, 0);
+          tl.timeScale(2.1);
         });
 
         stack.querySelectorAll<HTMLElement>('[data-chapter-row]').forEach((row) => {
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: row,
-              start: 'top 90%',
-              end: 'top 58%',
-              scrub: 0.5,
+              start: 'top 95%',
+              once: true,
               refreshPriority: -1,
               invalidateOnRefresh: true,
             },
           });
           animateChapterRow(tl, row, 0);
+          tl.timeScale(2.1);
         });
       });
 

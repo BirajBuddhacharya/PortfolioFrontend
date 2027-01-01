@@ -145,7 +145,7 @@ export function FeaturedProjectsSection({
         </div>
 
         {/* Horizontal track — scroll-pinned on md+, native snap carousel on mobile */}
-        <div className="w-full overflow-x-auto md:overflow-x-clip md:overflow-y-visible py-4 md:py-6 snap-x snap-mandatory md:snap-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="w-full overflow-x-auto md:overflow-x-clip md:overflow-y-visible py-4 md:py-6 snap-x snap-mandatory md:snap-none scroll-px-6 sm:scroll-px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div
             ref={trackRef}
             className="group/track flex gap-5 sm:gap-7 w-max px-6 sm:px-7 md:pl-[max(28px,calc((100vw-1180px)/2+28px))] md:pr-16 will-change-transform"

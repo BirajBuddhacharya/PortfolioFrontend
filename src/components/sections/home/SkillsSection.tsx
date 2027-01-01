@@ -63,21 +63,6 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
         tl.to({}, { duration: 0.25 });
       });
 
-      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: container,
-            start: 'top 80%',
-            end: 'bottom 60%',
-            scrub: 0.5,
-            refreshPriority: -1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        buildRevealTimeline(tl);
-      });
-
       return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [groups.length] },
@@ -119,7 +104,7 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
               >
                 <div
                   className={`skill-row border-b border-border transition-[background-color] duration-700 ease-out ${
-                    i === 0 ? 'border-t' : 'will-change-transform'
+                    i === 0 ? 'border-t' : 'lg:will-change-transform'
                   }`}
                   style={{ backgroundColor: 'var(--active-tone, var(--tone-elevated))' }}
                 >

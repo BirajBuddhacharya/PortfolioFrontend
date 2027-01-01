@@ -34,7 +34,7 @@ export function CTASection() {
       if (!section || !sheet) return;
 
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
@@ -180,16 +180,16 @@ export function CTASection() {
     <section
       ref={sectionRef}
       // -mb-[110px] cancels Footer's mt-[110px] so solid --bg meets Footer flush without changing other routes
-      className="relative isolate overflow-x-clip mt-[180px] sm:mt-[240px] lg:mt-[280px] -mb-[110px] pb-[110px]"
+      className="relative isolate overflow-x-clip mt-16 sm:mt-20 md:mt-[200px] lg:mt-[260px] -mb-[110px] pb-[110px]"
     >
       <div
         ref={sheetRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 will-change-[clip-path]"
+        className="pointer-events-none absolute inset-0 -z-10 border-t border-border md:border-t-0 md:will-change-[clip-path]"
         style={{ backgroundColor: 'var(--bg)' }}
       />
-      <div className="flex min-h-[100svh] items-center justify-center">
-        <div className="w-full max-w-[1180px] mx-auto px-6 sm:px-7 py-24 text-center">
+      <div className="flex min-h-[56svh] md:min-h-[100svh] items-center justify-center">
+        <div className="w-full max-w-[1180px] mx-auto px-6 sm:px-7 py-16 sm:py-20 md:py-24 text-center">
           <ScrollReveal y={26}>
             <h2
               className="mx-auto mb-6 max-w-[14ch]"
