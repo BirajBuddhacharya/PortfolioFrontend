@@ -18,7 +18,6 @@ export function ProjectsView({
   projects: Project[];
 }) {
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const { data: tags = [], isLoading } = useTags({
@@ -124,10 +123,7 @@ export function ProjectsView({
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => {
-                        setActiveTagId(f.id);
-                        setHoveredId(null);
-                      }}
+                      onClick={() => setActiveTagId(f.id)}
                       className="relative min-h-[40px] px-4 py-2 rounded-full text-[12.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
                       style={{
                         fontFamily: "var(--font-jetbrains-mono), monospace",
@@ -155,76 +151,52 @@ export function ProjectsView({
             )
           )}
 
-          {/* Masonry grid with staggered bottom-to-top wipe and hover sibling dimming */}
+          {/* Masonry grid with staggered bottom-to-top wipe */}
           {initialProjects.length > 0 && (
-            <div
-              className="columns-1 gap-6 pb-12 sm:columns-2 lg:columns-3"
-              onMouseLeave={() => setHoveredId(null)}
-            >
+            <div className="columns-1 gap-6 pb-12 sm:columns-2 lg:columns-3">
               <AnimatePresence mode="popLayout">
-                {visible.map((p, i) => {
-                  const isHovered = hoveredId === p.id;
-                  const isDimmed = hoveredId !== null && !isHovered;
-
-                  return (
-                    <motion.div
-                      key={p.id}
-                      layout
-                      initial={
-                        prefersReducedMotion
-                          ? false
-                          : {
-                              clipPath: "inset(100% 0% 0% 0% round 18px)",
-                              y: 28,
-                            }
-                      }
-                      animate={
-                        prefersReducedMotion
-                          ? { clipPath: "none", y: 0 }
-                          : {
-                              clipPath: "inset(0% 0% 0% 0% round 18px)",
-                              y: 0,
-                              transitionEnd: { clipPath: "none" },
-                            }
-                      }
-                      exit={
-                        prefersReducedMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.96 }
-                      }
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : {
-                              duration: 0.62,
-                              delay: Math.min(i * 0.07, 0.42),
-                              ease: [0.22, 1, 0.36, 1],
-                            }
-                      }
-                      className="mb-6 break-inside-avoid"
-                      onMouseEnter={() => setHoveredId(p.id)}
-                      onMouseLeave={() =>
-                        setHoveredId((cur) => (cur === p.id ? null : cur))
-                      }
-                    >
-                      <div
-                        className="transition-[opacity,transform] duration-300 ease-out will-change-[opacity,transform]"
-                        style={{
-                          opacity: isDimmed ? 0.38 : 1,
-                          transform: prefersReducedMotion
-                            ? undefined
-                            : isHovered
-                              ? "translateY(-4px)"
-                              : isDimmed
-                                ? "scale(0.985)"
-                                : "none",
-                        }}
-                      >
-                        <ProjectCard p={p} coverHeight={p.coverHeight} />
-                      </div>
-                    </motion.div>
-                  );
-                })}
+                {visible.map((p, i) => (
+                  <motion.div
+                    key={p.id}
+                    layout
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : {
+                            clipPath: "inset(100% 0% 0% 0% round 18px)",
+                            y: 28,
+                          }
+                    }
+                    animate={
+                      prefersReducedMotion
+                        ? { clipPath: "none", y: 0 }
+                        : {
+                            clipPath: "inset(0% 0% 0% 0% round 18px)",
+                            y: 0,
+                            transitionEnd: { clipPath: "none" },
+                          }
+                    }
+                    exit={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.96 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            duration: 0.62,
+                            delay: Math.min(i * 0.07, 0.42),
+                            ease: [0.22, 1, 0.36, 1],
+                          }
+                    }
+                    className="mb-6 break-inside-avoid"
+                  >
+                    <div className="transition-transform duration-300 ease-out motion-safe:hover:-translate-y-1">
+                      <ProjectCard p={p} coverHeight={p.coverHeight} />
+                    </div>
+                  </motion.div>
+                ))}
               </AnimatePresence>
             </div>
           )}
