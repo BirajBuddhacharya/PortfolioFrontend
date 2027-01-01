@@ -18,9 +18,8 @@ export function ProjectCard({
     coverHeight > 0;
 
   return (
-    <TransitionLink
-      href={`/projects/${p.slug}`}
-      className={`group/card flex flex-col rounded-[18px] overflow-hidden border border-border transition-[border-color,box-shadow,transform] duration-300${hasCustomHeight ? "" : " h-full"}`}
+    <article
+      className={`relative group/card flex flex-col rounded-[18px] overflow-hidden border border-border transition-[border-color,box-shadow,transform] duration-300${hasCustomHeight ? "" : " h-full"}`}
       style={{ background: "var(--surface)", color: "inherit" }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLElement;
@@ -33,6 +32,13 @@ export function ProjectCard({
         el.style.boxShadow = "none";
       }}
     >
+      <TransitionLink
+        href={`/projects/${p.slug}`}
+        className="absolute inset-0 z-[1] rounded-[18px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-coral)]"
+      >
+        <span className="sr-only">{p.title}</span>
+      </TransitionLink>
+
       {/* Cover with subtle hover zoom */}
       <div
         className={`relative w-full shrink-0 overflow-hidden border-b border-border${hasCustomHeight ? "" : " aspect-[16/10]"}`}
@@ -108,23 +114,38 @@ export function ProjectCard({
           </p>
         )}
         {p.tags?.length > 0 && (
-          <div className="mt-auto flex flex-wrap gap-[6px] pt-1">
-            {p.tags.map((t) => (
-              <span
-                key={t.id}
-                className="text-[11px] px-[9px] py-1 rounded-[6px] border border-border"
-                style={{
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "var(--text-muted)",
-                  background: "var(--hover-bg-subtle)",
-                }}
-              >
-                {t.name}
-              </span>
-            ))}
+          <div className="relative z-[2] mt-auto flex flex-wrap gap-[6px] pt-1">
+            {p.tags.map((t) =>
+              t.slug ? (
+                <TransitionLink
+                  key={t.id}
+                  href={`/tags/${encodeURIComponent(t.slug)}`}
+                  className="text-[11px] px-[9px] py-1 rounded-[6px] border border-border transition-colors duration-200 hover:border-[var(--accent-coral)] hover:text-[var(--accent-coral)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-coral)]"
+                  style={{
+                    fontFamily: "var(--font-jetbrains-mono), monospace",
+                    color: "var(--text-muted)",
+                    background: "var(--hover-bg-subtle)",
+                  }}
+                >
+                  {t.name}
+                </TransitionLink>
+              ) : (
+                <span
+                  key={t.id}
+                  className="text-[11px] px-[9px] py-1 rounded-[6px] border border-border"
+                  style={{
+                    fontFamily: "var(--font-jetbrains-mono), monospace",
+                    color: "var(--text-muted)",
+                    background: "var(--hover-bg-subtle)",
+                  }}
+                >
+                  {t.name}
+                </span>
+              ),
+            )}
           </div>
         )}
       </div>
-    </TransitionLink>
+    </article>
   );
 }

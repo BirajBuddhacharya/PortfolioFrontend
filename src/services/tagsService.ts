@@ -9,7 +9,7 @@ import { TagsOrderByEnum } from "./common/enum/TagsOrderByEnum";
 
 export const useTags = ({ orderBy }: { orderBy?: TagsOrderByEnum } = {}) =>
   useQuery({
-    queryKey: [QueryKeys.TAGS],
+    queryKey: [QueryKeys.TAGS, orderBy],
     queryFn: async () => {
       const { data } = await api.get<ApiResponse<Tag[]>>(ApiUrls.PUBLIC_TAGS, {
         params: { orderBy },

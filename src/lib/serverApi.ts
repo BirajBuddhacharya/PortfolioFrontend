@@ -86,10 +86,18 @@ const list = async <T>(path: string): Promise<T[]> =>
   (await get<Paginated<T>>(path))?.result ?? [];
 
 export const getProjects = () => list<Project>(ApiUrls.PUBLIC_PROJECTS_LIST);
+export const getProjectsByTagSlug = (slug: string) =>
+  list<Project>(
+    `${ApiUrls.PUBLIC_PROJECTS_LIST}?tagSlug=${encodeURIComponent(slug)}`,
+  );
 export const getProject = (id: string) =>
   get<Project>(ApiUrls.PUBLIC_PROJECTS_LIST + `/${id}`);
 
 export const getBlogs = () => list<BlogPost>(ApiUrls.PUBLIC_BLOG_POSTS);
+export const getBlogsByTagSlug = (slug: string) =>
+  list<BlogPost>(
+    `${ApiUrls.PUBLIC_BLOG_POSTS}?tagSlug=${encodeURIComponent(slug)}`,
+  );
 export const getBlog = (slug: string) =>
   get<BlogPost>(ApiUrls.PUBLIC_BLOG_POST_DETAIL.replace(":slug", slug));
 export const getSharedBlog = (token: string) =>
@@ -99,6 +107,8 @@ export const getSharedBlog = (token: string) =>
   );
 export const getBlogTags = async () =>
   (await get<Tag[]>(ApiUrls.PUBLIC_TAGS)) ?? [];
+export const getTagBySlug = (slug: string) =>
+  get<Tag>(ApiUrls.PUBLIC_TAG_DETAIL.replace(":slug", encodeURIComponent(slug)));
 
 export const getProfile = () => get<Profile>("/profile");
 export const getResume = () => get<ResumeGrouped>("/resume");
