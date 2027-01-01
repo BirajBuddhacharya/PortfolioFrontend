@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { AnalyticsSkeleton } from '../../../../../../components/admin/analyticsSkeleton';
 import { ContentAnalyticsDetailView } from '../../../../../../components/admin/ContentAnalyticsDetailView';
 
 export default async function BlogAnalyticsDetailPage({
@@ -6,5 +8,15 @@ export default async function BlogAnalyticsDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <ContentAnalyticsDetailView type="blog" id={id} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-[1280px]">
+          <AnalyticsSkeleton stats={6} charts={1} lists={2} />
+        </div>
+      }
+    >
+      <ContentAnalyticsDetailView type="blog" id={id} />
+    </Suspense>
+  );
 }

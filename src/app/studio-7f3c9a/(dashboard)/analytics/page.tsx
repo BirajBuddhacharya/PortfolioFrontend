@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Tabs,
   TabsContent,
@@ -77,7 +77,6 @@ function AnalyticsPageFallback() {
 
 function AnalyticsDashboard() {
   const filter = useAnalyticsRange();
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -88,16 +87,15 @@ function AnalyticsDashboard() {
 
   const handleTabChange = useCallback(
     (value: string) => {
-      if (!isAnalyticsTab(value)) return;
+      if (!isAnalyticsTab(value) || !pathname) return;
 
-      const params = new URLSearchParams(searchParams?.toString() ?? '');
+      // Read live location.search so rapid tab + range changes preserve each other.
+      const params = new URLSearchParams(window.location.search);
       params.set('activeTab', value);
 
-      // Soft navigation: update the URL without a full page reload so the
-      // selected tab survives refreshes and can be shared as a link.
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      window.history.replaceState(null, '', `${pathname}?${params.toString()}`);
     },
-    [pathname, router, searchParams],
+    [pathname],
   );
 
   return (
@@ -148,10 +146,18 @@ function AnalyticsDashboard() {
           <PerformanceTab range={filter.range} />
         </TabsContent>
         <TabsContent value="blog">
-          <ContentTab type="blog" range={filter.range} />
+          <ContentTab
+            type="blog"
+            range={filter.range}
+            rangeQuery={filter.rangeQuery}
+          />
         </TabsContent>
         <TabsContent value="projects">
-          <ContentTab type="project" range={filter.range} />
+          <ContentTab
+            type="project"
+            range={filter.range}
+            rangeQuery={filter.rangeQuery}
+          />
         </TabsContent>
       </Tabs>
     </div>
@@ -529,9 +535,11 @@ function PerformanceTab({ range }: { range: GaRange }) {
 function ContentTab({
   type,
   range,
+  rangeQuery,
 }: {
   type: ContentAnalyticsType;
   range: GaRange;
+  rangeQuery: string;
 }) {
   const { data, isLoading, error } = useContentAnalytics(type, range);
 
@@ -650,7 +658,7 @@ function ContentTab({
           rows={data.items.map((item) => ({
             title: (
               <Link
-                href={`/studio-7f3c9a/analytics/${routeSegment}/${item.id}`}
+                href={`/studio-7f3c9a/analytics/${routeSegment}/${item.id}${rangeQuery ? `?${rangeQuery}` : ''}`}
                 className="transition-colors hover:text-[var(--accent-coral)]"
               >
                 {item.title}

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { CalendarDays } from 'lucide-react';
 import {
   Select,
@@ -47,19 +48,106 @@ function presetRange(preset: RangePreset): { start: string; end: string } {
   return { start: toIso(addDays(today, -(days - 1))), end };
 }
 
+const DEFAULT_PRESET: RangePreset = '7d';
+const PRESET_VALUES = new Set<string>(PRESETS.map((item) => item.value));
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function parsePreset(value: string | null): RangePreset {
+  return value && PRESET_VALUES.has(value)
+    ? (value as RangePreset)
+    : DEFAULT_PRESET;
+}
+
+function isValidIsoDate(value: string | null): value is string {
+  if (!value || !DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  return toIso(new Date(y, m - 1, d)) === value;
+}
+
 export function useAnalyticsRange() {
-  const [preset, setPreset] = useState<RangePreset>('7d');
-  const initial = presetRange('30d');
-  const [customStart, setCustomStart] = useState(initial.start);
-  const [customEnd, setCustomEnd] = useState(initial.end);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const preset = parsePreset(searchParams?.get('range') ?? null);
+  const fallback = useMemo(() => presetRange('30d'), []);
+  const rawStart = searchParams?.get('start') ?? null;
+  const rawEnd = searchParams?.get('end') ?? null;
+  const customStart =
+    preset === 'custom' && isValidIsoDate(rawStart) ? rawStart : fallback.start;
+  const customEnd =
+    preset === 'custom' && isValidIsoDate(rawEnd) ? rawEnd : fallback.end;
+
+  const updateParams = useCallback(
+    (patch: { range?: RangePreset; start?: string; end?: string }) => {
+      if (!pathname) return;
+      // Read live location.search + replaceState synchronously so back-to-back
+      // updates (e.g. changing start then end, or tab then preset) never overwrite each other.
+      const params = new URLSearchParams(window.location.search);
+      const nextPreset = patch.range ?? parsePreset(params.get('range'));
+      if (nextPreset === DEFAULT_PRESET) {
+        params.delete('range');
+      } else {
+        params.set('range', nextPreset);
+      }
+      if (nextPreset === 'custom') {
+        const start =
+          patch.start ??
+          (isValidIsoDate(params.get('start')) ? params.get('start')! : customStart);
+        const end =
+          patch.end ??
+          (isValidIsoDate(params.get('end')) ? params.get('end')! : customEnd);
+        params.set('start', start);
+        params.set('end', end);
+      } else {
+        params.delete('start');
+        params.delete('end');
+      }
+      const qs = params.toString();
+      window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname);
+    },
+    [pathname, customStart, customEnd],
+  );
+
+  const setPreset = useCallback(
+    (nextPreset: RangePreset) => {
+      updateParams({ range: nextPreset });
+    },
+    [updateParams],
+  );
+
+  const setCustomStart = useCallback(
+    (value: string) => {
+      if (!isValidIsoDate(value)) return;
+      updateParams({ range: 'custom', start: value });
+    },
+    [updateParams],
+  );
+
+  const setCustomEnd = useCallback(
+    (value: string) => {
+      if (!isValidIsoDate(value)) return;
+      updateParams({ range: 'custom', end: value });
+    },
+    [updateParams],
+  );
+
+  const rangeQuery = useMemo(() => {
+    const params = new URLSearchParams();
+    if (preset !== DEFAULT_PRESET) {
+      params.set('range', preset);
+    }
+    if (preset === 'custom') {
+      params.set('start', customStart);
+      params.set('end', customEnd);
+    }
+    return params.toString();
+  }, [preset, customStart, customEnd]);
 
   const range = useMemo<GaRange>(() => {
     if (preset === 'custom') {
-      const start = customStart || toIso(addDays(new Date(), -6));
-      const end = customEnd || toIso(new Date());
-      return start > end
-        ? { startDate: end, endDate: start, granularity: 'day' }
-        : { startDate: start, endDate: end, granularity: 'day' };
+      return customStart > customEnd
+        ? { startDate: customEnd, endDate: customStart, granularity: 'day' }
+        : { startDate: customStart, endDate: customEnd, granularity: 'day' };
     }
 
     const { start, end } = presetRange(preset);
@@ -78,6 +166,7 @@ export function useAnalyticsRange() {
     customEnd,
     setCustomEnd,
     range,
+    rangeQuery,
   };
 }
 
