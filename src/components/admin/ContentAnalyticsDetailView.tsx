@@ -71,7 +71,7 @@ export function ContentAnalyticsDetailView({
       >
         <div className="min-w-0 flex flex-col gap-2">
           <Link
-            href={`/studio-7f3c9a/analytics?activeTab=${meta.tab}`}
+            href={`/studio-7f3c9a/analytics?activeTab=${meta.tab}${filter.rangeQuery ? `&${filter.rangeQuery}` : ''}`}
             className="inline-flex items-center gap-1.5 text-[12px] text-[var(--subtle)] hover:text-[var(--accent-coral)] transition-colors w-fit"
             style={{ fontFamily: mono }}
           >
