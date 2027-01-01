@@ -8,6 +8,13 @@ import {
 } from './authToken';
 import { ADMIN_LOGIN, buildLoginRedirectUrl } from './authRedirect';
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    /** Set true when the caller renders its own error toast. */
+    skipErrorToast?: boolean;
+  }
+}
+
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 /**
@@ -71,7 +78,9 @@ api.interceptors.response.use(
       }
     }
 
-    toast.error(apiErrorMessage(error));
+    if (!original?.skipErrorToast) {
+      toast.error(apiErrorMessage(error));
+    }
     return Promise.reject(error);
   },
 );
