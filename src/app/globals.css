@@ -398,14 +398,14 @@ body {
 }
 
 .prose-spew a {
-  color: var(--accent-coral);
+  color: var(--text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: color 0.15s;
 }
 .prose-spew a:hover {
-  color: var(--accent-coral-hover);
+  color: var(--dim);
 }
 
 .prose-spew strong {
@@ -457,7 +457,7 @@ body {
   top: 0.42em;
   width: 0.9em;
   height: 0.9em;
-  background-color: var(--accent-coral);
+  background-color: var(--text);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") no-repeat center / contain;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") no-repeat center / contain;
 }
@@ -476,7 +476,7 @@ body {
   list-style: decimal;
 }
 .prose-spew ol > li::marker {
-  color: var(--accent-coral);
+  color: var(--text);
   font-family: var(--font-jetbrains-mono), monospace;
   font-size: 0.8125rem;
 }
@@ -576,8 +576,8 @@ body {
 .prose-spew .mermaid-diagram svg marker[id*="pointEnd"] path,
 .prose-spew .mermaid-diagram svg marker[id*="pointStart"] path,
 .prose-spew .mermaid-diagram svg .arrowheadPath {
-  fill: var(--accent-coral) !important;
-  stroke: var(--accent-coral) !important;
+  fill: var(--subtle) !important;
+  stroke: var(--subtle) !important;
 }
 
 .prose-spew .mermaid-diagram svg[aria-roledescription="quadrantChart"] .data-points circle {
