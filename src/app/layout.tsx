@@ -6,8 +6,6 @@ import { ThemeProvider } from "../providers/ThemeProvider";
 import { getProfile, getContactLinks } from "../lib/serverApi";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
 import "./globals.css";
-import { GoogleTagManager } from "@next/third-parties/google";
-import { Env } from "src/utils/Env";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -100,7 +98,6 @@ export default async function RootLayout({
             <Toaster />
           </QueryProvider>
         </ThemeProvider>
-        <GoogleTagManager gtmId={Env.GOOGLE_ANALYTICS_ID} />
       </body>
     </html>
   );
