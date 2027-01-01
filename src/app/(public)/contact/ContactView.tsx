@@ -329,8 +329,8 @@ export function ContactView({ links }: { links: ContactLink[] }) {
             const wait =
               Number.isFinite(retryAfter) && retryAfter > 0
                 ? ` Please try again in about ${Math.max(1, Math.ceil(retryAfter / 60))} minute${retryAfter > 60 ? "s" : ""}.`
-                : " Please try again shortly.";
-            toast.error(`Too many messages have been sent from this connection.${wait}`);
+                : " Please wait about 1 minute before trying again.";
+            toast.error(`Too many messages sent (rate limit reached).${wait}`);
             return;
           }
           toast.error(apiErrorMessage(error));

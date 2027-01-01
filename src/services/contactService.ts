@@ -26,7 +26,11 @@ export const useContactLinks = () =>
 export const useSubmitContact = () =>
   useMutation({
     mutationFn: async (form: ContactFormData) => {
-      const { data } = await api.post<ApiResponse<unknown>>(ApiUrls.CONTACT_SUBMIT, form);
+      const { data } = await api.post<ApiResponse<unknown>>(
+        ApiUrls.CONTACT_SUBMIT,
+        form,
+        { skipErrorToast: true },
+      );
       return data;
     },
   });
