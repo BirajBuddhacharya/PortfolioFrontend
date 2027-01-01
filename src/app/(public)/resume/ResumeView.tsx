@@ -18,7 +18,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ResumeSection } from "../../../types/resume";
-import { ScrollReveal } from "./ScrollReveal";
+import {
+  ScrollReveal,
+  ScrollRevealBlock,
+  ScrollRevealChips,
+} from "./ScrollReveal";
 import { ZigZagConnector } from "./ZigZagConnector";
 import { MaskRise } from "../../../components/motion/primitives";
 
@@ -110,18 +114,18 @@ function TimelineEntry({
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
-            <h3
+            <ScrollReveal
+              text={row.title}
+              as="h3"
               className="m-0 text-[18px] sm:text-[20px] font-semibold leading-snug"
               style={{
                 fontFamily: "var(--font-space-grotesk), sans-serif",
                 letterSpacing: "-0.02em",
                 color: "var(--text)",
               }}
-            >
-              {row.title}
-            </h3>
+            />
             {(row.organization || row.location) && (
-              <div
+              <ScrollRevealBlock
                 className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px]"
                 style={{
                   fontFamily: "var(--font-jetbrains-mono), monospace",
@@ -140,13 +144,14 @@ function TimelineEntry({
                     <span>{row.location}</span>
                   </span>
                 )}
-              </div>
+              </ScrollRevealBlock>
             )}
           </div>
 
           {row.period && (
-            <span
-              className="shrink-0 rounded-full border px-3 py-1 text-[11px] leading-none tabular-nums"
+            <ScrollRevealBlock
+              as="span"
+              className="inline-block shrink-0 rounded-full border px-3 py-1 text-[11px] leading-none tabular-nums"
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
                 borderColor: "var(--border-strong)",
@@ -155,26 +160,21 @@ function TimelineEntry({
               }}
             >
               {row.period}
-            </span>
+            </ScrollRevealBlock>
           )}
         </div>
 
         {skillChips ? (
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            {skillChips.map((chip) => (
-              <span
-                key={chip}
-                className="rounded-lg border border-border px-2.5 py-1 text-[12px]"
-                style={{
-                  fontFamily: "var(--font-jetbrains-mono), monospace",
-                  color: "var(--text-secondary)",
-                  background: "var(--surface)",
-                }}
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
+          <ScrollRevealChips
+            items={skillChips}
+            className="mt-3.5 flex flex-wrap gap-2"
+            chipClassName="inline-block rounded-lg border border-border px-2.5 py-1 text-[12px]"
+            chipStyle={{
+              fontFamily: "var(--font-jetbrains-mono), monospace",
+              color: "var(--text-secondary)",
+              background: "var(--surface)",
+            }}
+          />
         ) : row.body ? (
           <ScrollReveal
             text={row.body}
