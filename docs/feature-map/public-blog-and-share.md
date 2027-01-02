@@ -40,3 +40,5 @@ Preconditions: App is reachable at `http://127.0.0.1:3000` with at least one pub
 * Reader search bar carries `data-pdf-hide="true"` so exported PDFs omit it.
 * Heading slugs must match `github-slugger` output; if a TOC link does not scroll, check duplicate or punctuated headings.
 * Wide markdown tables inside posts should scroll horizontally inside their container rather than overflowing the viewport.
+* Private share URLs use `/share/<shareToken>` (matching `PRIVATE_SHARED` blog posts); `shareToken` is never exposed on public `/blog` endpoints.
+* When `xychart-beta` category labels collide, `MermaidDiagram` rotates `.bottom-axis .label text` and expands `viewBox` height (and left origin if needed), plus shifts `.bottom-axis .title text` down so neither inline diagrams nor `MediaPreviewModal` previews clip labels.
