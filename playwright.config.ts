@@ -20,9 +20,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI
-      ? './node_modules/.bin/next build && ./node_modules/.bin/next start'
-      : './node_modules/.bin/next start',
+    command: './node_modules/.bin/next start',
     url: baseURL,
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,
