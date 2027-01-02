@@ -6,7 +6,7 @@ The blog presents published articles with a highlighted latest post and renders 
 
 * `blog-index`: Displays the newest post as a featured card (`latest`) and remaining posts below on `/blog`, or an empty state when none exist.
 * `blog-detail`: Renders `/blog/[slug]` with back link to `/blog`, metadata, cover image, `Prose` markdown, and desktop `Toc`.
-* `blog-rich-blocks`: Renders fenced `mermaid`, `katex`/`math`, and `metrics`/`stats` blocks plus syntax-highlighted code and GFM tables.
+* `blog-rich-blocks`: Renders fenced `mermaid`, `katex`/`math`, and `metrics`/`stats` blocks plus syntax-highlighted code and GFM tables. Crowded `xychart-beta` bottom-axis tick labels are rotated dynamically with expanded SVG `viewBox` padding so labels never collide or clip (short non-overlapping labels stay horizontal).
 * `media-preview-morph`: Clicking blog cover images, inline `Prose` images, or `MermaidDiagram` charts opens `MediaPreviewModal` with a FLIP origin-morph transition from the clicked element into the centered preview stage and back on close (fade-only under `prefers-reduced-motion: reduce`), with zoom, rotate, pan, reset, expand, and download controls.
 * `share-view`: Renders a post privately at `/share/[token]` without requiring public listing status.
 * `share-copy`: Copies rich markdown content from the private share toolbar (`Copy` → `Copied`).
@@ -36,3 +36,5 @@ Preconditions: App is reachable at `http://127.0.0.1:3000` with at least one pub
 * `Toc` is hidden below `lg` (`1024px`) viewports.
 * Heading slugs must match `github-slugger` output; if a TOC link does not scroll, check duplicate or punctuated headings.
 * Wide markdown tables inside posts should scroll horizontally inside their container rather than overflowing the viewport.
+* Private share URLs use `/share/<shareToken>` (matching `PRIVATE_SHARED` blog posts); `shareToken` is never exposed on public `/blog` endpoints.
+* When `xychart-beta` category labels collide, `MermaidDiagram` rotates `.bottom-axis .label text` and expands `viewBox` height (and left origin if needed), plus shifts `.bottom-axis .title text` down so neither inline diagrams nor `MediaPreviewModal` previews clip labels.
