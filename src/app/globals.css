@@ -1073,3 +1073,30 @@ body {
     display: table-header-group;
   }
 }
+
+/* ── Reader Vim search highlights ────────────────────────────────────────── */
+
+mark[data-reader-match] {
+  background: rgba(229, 72, 77, 0.22);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 0 1px;
+  scroll-margin-top: 120px;
+}
+
+.dark mark[data-reader-match] {
+  background: rgba(255, 107, 107, 0.28);
+  color: #ffffff;
+}
+
+mark[data-reader-match-active="true"] {
+  background: var(--accent-coral);
+  color: var(--accent-coral-fg);
+  box-shadow: 0 0 0 1px var(--accent-coral);
+}
+
+.dark mark[data-reader-match-active="true"] {
+  background: var(--accent-coral);
+  color: var(--accent-coral-fg);
+  box-shadow: 0 0 0 1px var(--accent-coral);
+}

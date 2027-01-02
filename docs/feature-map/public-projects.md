@@ -7,7 +7,8 @@ The projects section displays published portfolio work in a responsive grid with
 * `projects-grid`: Lists projects on `/projects` across responsive columns (1 on mobile, 2 on `sm`, 3 on `lg`).
 * `projects-filter`: Filters visible projects by tag pill buttons, starting with `All`.
 * `projects-empty`: Shows `No projects yet` when there are no projects, or `no projects with this tag yet` when a selected tag returns zero matches.
-* `project-detail`: Renders full project metadata, cover/gallery media, `Prose` markdown content, and desktop `Toc` on `/projects/[slug]`.
+* `project-detail`: Renders full project metadata, cover/gallery media, `Prose` markdown content, desktop `Toc`, and Vim reading motions on `/projects/[slug]`.
+* `reader-vim-motions`: Supports `j`/`k` scroll, `gg`/`G` top/bottom jumps, `Space+e` TOC focus toggle (`lg+` with headings), and `/` top-right regex smartcase search bar (`Enter`/`Shift+Enter` and blurred `n`/`N` cycling, `Esc` clears) on `/projects/[slug]`.
 * `project-external-links`: Links to `Live site` and `GitHub` when configured on the project.
 
 ## How to get to it (user POV)
@@ -26,9 +27,11 @@ Preconditions: App is reachable at `http://127.0.0.1:3000` with at least one pub
 * Open detail: Click a project card link via `browser_click`, then `browser_snapshot` → URL matches `/projects/<slug>`, markdown content renders, and back link returns to `/projects`.
 * External links: Inspect links named `Live site` and `GitHub` via `browser_snapshot` → Present with valid `href` targets when configured on that project.
 * Desktop TOC: At desktop width (`>= 1024px`), click a heading link in the table of contents → Viewport scrolls to the matching `#slug` heading.
+* Vim motions and search: On `/projects/<slug>`, press `j`/`k` and `gg`/`G` to scroll, `Space` then `e` (`>= 1024px`) to focus the `Toc` sidebar (`j`/`k` move focus ring, `Enter` jumps and returns to article), and `/` to open the top-right `Search article` bar (`Enter`/`Shift+Enter` and blurred `n`/`N` cycle regex smartcase matches, `Escape` clears).
 
 ## Gotchas
 
-* The `Toc` sidebar on project detail pages is hidden below `lg` (`1024px`).
+* The `Toc` sidebar on project detail pages is hidden below `lg` (`1024px`); `Space+e` is ignored when `Toc` is hidden or a project has no headings.
+* Regex search scopes to project title and `Prose` body (skipping meta, summary, external links, tags, and gallery).
 * Tag pills only render when `initialProjects.length > 0` and tags finish loading; during loading, skeleton pills are shown.
 * On `/projects`, clicking a tag triggers a query fetch and briefly dims the active button (`opacity: 0.6`).

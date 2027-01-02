@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { useReaderVim } from '../../../../components/ReaderVim';
 import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { MaskRise } from '../../../../components/motion/primitives';
 import { TransitionLink } from '../../../../components/motion/MotionShell';
@@ -51,6 +52,11 @@ export function PostView({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const vim = useReaderVim({
+    content: post.content ?? '',
+    searchRootRef: articleRef,
+    disabled: previewMedia !== null,
+  });
 
   const rise = (delay: number, duration = 0.5) =>
     prefersReducedMotion
@@ -115,7 +121,13 @@ export function PostView({
               animate={{ opacity: 1 }}
               transition={{ duration: 0.45, delay: 0.16, ease: EASE }}
             >
-              <Toc content={post.content ?? ''} hideFromPdf />
+              <Toc
+                content={post.content ?? ''}
+                hideFromPdf
+                focused={vim.tocFocused}
+                focusedSlug={vim.tocFocusSlug}
+                onLinkClick={vim.clearTocFocus}
+              />
             </motion.div>
           )}
           <div className={hasHeadings ? "order-2 min-w-0" : "min-w-0"}>
@@ -207,6 +219,7 @@ export function PostView({
             <motion.div
               {...rise(0.05, 0.45)}
               data-pdf-meta
+              data-reader-search-ignore="true"
               className="flex flex-wrap gap-[14px] text-[12px] mt-[26px] mb-[14px]"
               style={{ fontFamily: mono, color: 'var(--subtle)' }}
             >
@@ -282,6 +295,7 @@ export function PostView({
               />
               <span
                 data-pdf-hide="true"
+                data-reader-search-ignore="true"
                 aria-hidden="true"
                 className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--surface-glass-strong)] px-2 py-1 font-mono text-[10.5px] text-[var(--dim)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
@@ -298,7 +312,7 @@ export function PostView({
           )}
 
           {post.tags.length > 0 && (
-            <motion.div {...rise(0.22, 0.45)} className="mb-[56px]">
+            <motion.div {...rise(0.22, 0.45)} data-reader-search-ignore="true" className="mb-[56px]">
               <div
                 className="text-[12px] uppercase tracking-[0.1em] mb-4"
                 style={{ fontFamily: mono, color: 'var(--accent-coral)' }}
@@ -332,7 +346,7 @@ export function PostView({
             </motion.div>
           )}
 
-          <motion.div {...rise(0.24, 0.45)} data-pdf-hide="true" className="border-t border-border mt-9 pt-8 pb-5 flex items-center gap-4">
+          <motion.div {...rise(0.24, 0.45)} data-pdf-hide="true" data-reader-search-ignore="true" className="border-t border-border mt-9 pt-8 pb-5 flex items-center gap-4">
             <div className="w-[46px] h-[46px] rounded-full flex-shrink-0 overflow-hidden">
               {post.author?.avatarImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -362,6 +376,7 @@ export function PostView({
           </div>
         </div>
       </main>
+      {vim.searchBar}
       <MediaPreviewModal
         open={previewMedia !== null}
         onOpenChange={(open) => {

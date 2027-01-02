@@ -17,10 +17,16 @@ export function Toc({
   content,
   className = '',
   hideFromPdf = false,
+  focused = false,
+  focusedSlug,
+  onLinkClick,
 }: {
   content: string;
   className?: string;
   hideFromPdf?: boolean;
+  focused?: boolean;
+  focusedSlug?: string;
+  onLinkClick?: () => void;
 }) {
   const headings = useMemo(() => parseHeadings(content), [content]);
   const [activeSlug, setActiveSlug] = useState<string>();
@@ -78,32 +84,51 @@ export function Toc({
     };
   }, [headings]);
 
+  // Keep keyboard-focused TOC item visible inside tall/sticky sidebars.
+  useEffect(() => {
+    if (!focused || !focusedSlug) return;
+    const el = asideRef.current?.querySelector(`a[data-slug="${CSS.escape(focusedSlug)}"]`);
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  }, [focused, focusedSlug]);
+
   if (!headings.length) return null;
 
   return (
     <aside
       ref={asideRef}
+      data-reader-toc="true"
+      data-focused={focused ? 'true' : undefined}
       data-pdf-hide={hideFromPdf ? 'true' : undefined}
       className={className ? `h-full ${className}` : 'h-full'}
     >
       <div className={inContainer ? 'sticky top-12' : 'sticky top-[120px]'}>
         <p
           className="mb-4 text-[11px] font-bold uppercase tracking-[0.12em]"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
+          style={{
+            fontFamily: 'var(--font-jetbrains-mono), monospace',
+            color: focused ? 'var(--accent-coral)' : 'var(--subtle)',
+          }}
         >
           On this page
         </p>
-        <nav>
-          <ol className="flex flex-col border-l" style={{ borderColor: 'var(--border-color)' }}>
+        <nav aria-label="On this page">
+          <ol className="flex flex-col border-l" style={{ borderColor: focused ? 'var(--border-strong)' : 'var(--border-color)' }}>
             {headings.map((h) => {
               const active = h.slug === activeSlug;
+              const isKeyFocused = focused && h.slug === focusedSlug;
               return (
                 <li key={`${h.slug}-${h.offset}`}>
                   <a
                     href={`#${h.slug}`}
                     title={h.text}
+                    data-slug={h.slug}
+                    data-active={active ? 'true' : undefined}
+                    data-key-focused={isKeyFocused ? 'true' : undefined}
                     onClick={(e) => {
                       setActiveSlug(h.slug);
+                      onLinkClick?.();
                       if (scrollContainerRef.current) {
                         e.preventDefault();
                         document
@@ -111,12 +136,16 @@ export function Toc({
                           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }
                     }}
-                    className="-ml-px block truncate border-l py-1 pr-2 text-[12.5px] transition-colors duration-150"
+                    className={`-ml-px block truncate border-l py-1 pr-2 text-[12.5px] transition-colors duration-150 ${
+                      isKeyFocused
+                        ? 'rounded-r-[6px] bg-[var(--hover-bg)] ring-1 ring-inset ring-[var(--accent-coral)]'
+                        : ''
+                    }`}
                     style={{
                       fontFamily: 'var(--font-jetbrains-mono), monospace',
                       paddingLeft: 12 + (h.level - minLevel) * 12,
-                      borderColor: active ? 'var(--accent-coral)' : 'transparent',
-                      color: active ? 'var(--text)' : 'var(--dim)',
+                      borderColor: active || isKeyFocused ? 'var(--accent-coral)' : 'transparent',
+                      color: active || isKeyFocused ? 'var(--text)' : 'var(--dim)',
                     }}
                     onMouseEnter={(e) => {
                       const el = e.currentTarget;
@@ -125,8 +154,8 @@ export function Toc({
                     }}
                     onMouseLeave={(e) => {
                       const el = e.currentTarget;
-                      el.style.color = active ? 'var(--text)' : 'var(--dim)';
-                      el.style.borderColor = active ? 'var(--accent-coral)' : 'transparent';
+                      el.style.color = active || isKeyFocused ? 'var(--text)' : 'var(--dim)';
+                      el.style.borderColor = active || isKeyFocused ? 'var(--accent-coral)' : 'transparent';
                     }}
                   >
                     {h.text}
