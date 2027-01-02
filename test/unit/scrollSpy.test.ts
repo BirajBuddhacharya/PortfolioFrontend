@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it } from 'vitest';
 import {
   ACTIVE_THRESHOLD_RATIO,
   getHeadingThresholdScrollTop,
   pickActiveHeadingSlug,
-} from './scrollSpy.ts';
+} from '../../src/lib/scrollSpy.ts';
 
 describe('getHeadingThresholdScrollTop', () => {
   it('places a heading at the exact active threshold so scroll spy selects it', () => {

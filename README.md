@@ -50,12 +50,22 @@ pnpm dev             # start development server
 pnpm build           # build for production
 pnpm start           # start production server
 npx tsc --noEmit     # run TypeScript type-checking
+pnpm test            # run Vitest in watch mode
+pnpm test:unit       # run unit tests once
+pnpm test:e2e        # run Playwright E2E + SEO suite (requires pnpm build first)
+pnpm test:seo        # run Playwright SEO/AEO SSR checks only
 ```
 
 ## Project Structure
 
 ```text
+├── .github/workflows/ci.yml    # PR CI: tsc → test:unit → build → test:e2e
 ├── components/components/ui/   # shadcn/ui primitives (mapped via @/components/*)
+├── test/                       # Test suite (not bundled in production)
+│   ├── setup.ts                # jest-dom matchers & RTL cleanup
+│   ├── render.tsx              # renderWithQueryClient() helper
+│   ├── unit/                   # Vitest unit tests
+│   └── e2e/                    # Playwright fixtures, pages, utils, and specs (incl. SEO)
 ├── src/
 │   ├── app/
 │   │   ├── (public)/           # Public routes (/, /about, /projects, /blog, /contact, /resume)
@@ -70,6 +80,8 @@ npx tsc --noEmit     # run TypeScript type-checking
 │   ├── services/               # React Query hooks & API calls
 │   ├── types/                  # TypeScript models
 │   └── middleware.ts           # Admin route protection
+├── vitest.config.mts           # Vitest config (jsdom, excludes test/e2e/)
+├── playwright.config.ts        # Playwright config (runs next start)
 ├── AGENT.md                    # Agent working guide
-└── CLAUDE.md                   # Legacy Claude guide
+└── CLAUDE.md                   # Symlink to AGENT.md
 ```

@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:seo": "node scripts/test-seo-curl.mjs"
+    "test": "vitest",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:seo": "playwright test test/e2e/specs/seo.spec.ts",
+    "test:bombadil": "CHROME=\"$PWD/test/bombadil/chrome-wrapper.sh\" bombadil browser test --no-screenshots --exit-on-violation --time-limit 30s http://127.0.0.1:3000 test/bombadil/portfolio.spec.ts"
   },
   "dependencies": {
     "@codemirror/lang-markdown": "^6.5.2",
@@ -65,7 +69,12 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.9.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/katex": "^0.16.8",
@@ -74,9 +83,12 @@
     "@types/react-dom": "^19",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.3.8",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

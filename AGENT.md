@@ -8,10 +8,34 @@ Guidance for AI coding agents working in `PortfolioFrontend`.
 pnpm dev             # start Next.js dev server
 pnpm build           # production build
 pnpm start           # serve production build
-npx tsc --noEmit     # TypeScript check (no test runner is configured)
+npx tsc --noEmit     # TypeScript check (also checks test/)
+pnpm test            # Vitest watch mode (test/unit/)
+pnpm test:unit       # Vitest single run
+pnpm test:e2e        # Playwright E2E + SEO suite (expects .next/ build; runs next start)
+pnpm test:seo        # Playwright SEO/AEO checks only (test/e2e/specs/seo.spec.ts)
+pnpm test:bombadil   # Bombadil headed check via chrome-wrapper.sh (pass --headless in CI; expects server on 127.0.0.1:3000)
 ```
 
 > Note: `npm run lint` (`next lint`) currently fails with a circular JSON config issue between `eslint-config-next` and ESLint 9 in `.eslintrc.json`; always run `npx tsc --noEmit` to verify changes.
+
+## Testing
+
+All tests, fixtures, and setup live under `test/` (never under `src/`) so test code stays out of the production bundle. CI runs `tsc --noEmit` → `test:unit` → `pnpm build` → `test:e2e` on every PR (`.github/workflows/ci.yml`).
+
+- **Unit & client component tests (`test/unit/`, Vitest + jsdom + RTL)**:
+  - Config: `vitest.config.mts` (kept as `.mts` because `tsconfig.json` uses `moduleResolution: "node"`, which breaks on `@vitejs/plugin-react`'s ESM exports; uses Vite's native `resolve.tsconfigPaths: true`).
+  - Helpers: `test/setup.ts` (`@testing-library/jest-dom/vitest` + RTL `cleanup()`), `test/render.tsx` (`createTestQueryClient` + `renderWithQueryClient` with `retry: false`, `gcTime: 0`).
+  - Use relative imports into `../../src/...` (not `@/src/...`), since `tsconfig.json` only maps `@/components/*` and `@/styles/*`.
+  - Do **not** unit-test async Server Components in Vitest/jsdom; test those in Playwright.
+- **E2E & SEO tests (`test/e2e/`, Playwright)**:
+  - Config: `playwright.config.ts` (`testDir: './test/e2e/specs'`, starts `./node_modules/.bin/next start` and reuses an existing server outside CI). Run `pnpm build` first locally before `pnpm test:e2e`.
+  - Layout: `fixtures/test.ts` (injects lightweight page objects), `pages/` (ARIA-based locators and actions; keep assertions in specs), `utils/auth.ts` (unsigned test JWT + cookie/route constants re-exported from `src/lib/`), `specs/public/`, `specs/studio/`, and `specs/seo.spec.ts`.
+  - `page.route()` only intercepts browser requests, not SSR `fetch()` calls in `src/lib/serverApi.ts` (which returns `null` cleanly when `API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` is unset or unreachable).
+  - `test/e2e/specs/public/navigation.spec.ts` currently ignores offline/no-backend resource errors and the pre-existing `upgrade-insecure-requests` report-only CSP warning in `next.config.ts:29` (`shortcut:` comment).
+  - Run `pnpm test:seo` for SSR SEO/AEO checks (`/`, `/about`, `/projects`, `/blog`, `/resume`, `/contact`, dynamic sitemap entries if live, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and `/playground` `X-Robots-Tag: noindex`). Note that the SSR stat `aria-label` check matches leaf spans only (`([^<]*)`) to avoid false positives on `ScrollReveal` word spans in `/resume`.
+- **Property-based UI tests (`test/bombadil/`, `@antithesishq/bombadil`)**:
+  - Has its own `test/bombadil/tsconfig.json` (`moduleResolution: "bundler"`, excluded from root `tsconfig.json`). Typecheck with `npx tsc -p test/bombadil/tsconfig.json --noEmit`.
+  - Top-level exports in `test/bombadil/portfolio.spec.ts` must only be properties (`Formula`) and action generators (`ActionGenerator`). `publicActions` blocks `/studio-7f3c9a`, `/share/`, `/playground`, `/cv/download`, and `Send message` clicks.
 
 ## Feature Map
 

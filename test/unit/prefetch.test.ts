@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it } from 'vitest';
 import {
   isInternalPrefetchableHref,
   shouldPrefetchForConnection,
-} from './prefetch.ts';
+} from '../../src/lib/prefetch.ts';
 
 describe('shouldPrefetchForConnection', () => {
   it('allows prefetch when connection info is unavailable (Safari/Firefox)', () => {

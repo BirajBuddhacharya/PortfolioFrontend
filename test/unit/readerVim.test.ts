@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it } from 'vitest';
 import {
   INITIAL_READER_KEY_STATE,
   compileSmartCaseRegex,
@@ -8,7 +8,7 @@ import {
   stepMatchIndex,
   type ReaderKeyInput,
   type ReaderKeyState,
-} from './readerVim.ts';
+} from '../../src/lib/readerVim.ts';
 
 function keyInput(overrides: Partial<ReaderKeyInput> & { key: string }): ReaderKeyInput {
   return {

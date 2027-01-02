@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, unit, build, and E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_API_BASE_URL: https://api.birajbuddhacharya.com.np/api/v1
+      NEXT_PUBLIC_SITE_URL: https://birajbuddhacharya.com.np
+      NEXT_PUBLIC_IGNORE_TURNSTILE: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit && pnpm exec tsc -p test/bombadil/tsconfig.json --noEmit
+
+      - name: Unit tests
+        run: pnpm test:unit
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E tests (includes SEO checks)
+        run: pnpm test:e2e
+
+      - name: Bombadil property tests
+        run: |
+          mkdir -p test-results/bombadil
+          ./node_modules/.bin/next start -H 127.0.0.1 -p 3000 > test-results/bombadil/server.log 2>&1 &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000 >/dev/null && break; sleep 0.5; done
+          pnpm exec bombadil browser test --headless --no-screenshots --exit-on-violation --time-limit 30s --output-path test-results/bombadil/trace.bin --output-path-overwrite http://127.0.0.1:3000 test/bombadil/portfolio.spec.ts
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Bombadil trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bombadil-trace
+          path: test-results/bombadil/
+          if-no-files-found: ignore
+          retention-days: 7
