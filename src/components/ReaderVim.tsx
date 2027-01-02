@@ -58,6 +58,17 @@ export function useReaderVim({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const marksRef = useRef<HTMLElement[]>([]);
+  const scrollAnimRef = useRef<{
+    raf: number | null;
+    target: number;
+    current: number;
+    lastTime: number;
+  }>({
+    raf: null,
+    target: 0,
+    current: 0,
+    lastTime: 0,
+  });
 
   const [tocFocused, setTocFocused] = useState(false);
   const [tocFocusSlug, setTocFocusSlug] = useState<string | undefined>(undefined);
@@ -87,6 +98,58 @@ export function useReaderVim({
     (instant = false): ScrollBehavior =>
       instant || prefersReducedRef.current ? 'instant' : 'smooth',
     [],
+  );
+
+  const stopSmoothScroll = useCallback(() => {
+    const anim = scrollAnimRef.current;
+    if (anim.raf !== null) {
+      cancelAnimationFrame(anim.raf);
+      anim.raf = null;
+    }
+  }, []);
+
+  // Accumulates rapid/held j/k presses onto one rAF ease-out loop so CSS
+  // scroll-behavior never restarts or stutters mid-glide.
+  const smoothScrollBy = useCallback(
+    (deltaY: number) => {
+      if (prefersReducedRef.current) {
+        stopSmoothScroll();
+        window.scrollBy({ top: deltaY, behavior: 'instant' });
+        return;
+      }
+
+      const anim = scrollAnimRef.current;
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      if (anim.raf === null) {
+        anim.current = window.scrollY;
+        anim.target = window.scrollY;
+        anim.lastTime = performance.now();
+      }
+      anim.target = Math.min(Math.max(anim.target + deltaY, 0), maxScroll);
+
+      const tick = (now: number) => {
+        const dt = Math.min(Math.max((now - anim.lastTime) / 1000, 0.001), 0.1);
+        anim.lastTime = now;
+        const diff = anim.target - anim.current;
+        if (Math.abs(diff) < 0.8) {
+          window.scrollTo({ top: anim.target, behavior: 'instant' });
+          anim.raf = null;
+          return;
+        }
+        const factor = 1 - Math.exp(-16 * dt);
+        anim.current += diff * factor;
+        window.scrollTo({ top: anim.current, behavior: 'instant' });
+        anim.raf = requestAnimationFrame(tick);
+      };
+
+      if (anim.raf === null) {
+        anim.raf = requestAnimationFrame(tick);
+      }
+    },
+    [stopSmoothScroll],
   );
 
   const clearLeaderTimer = useCallback(() => {
@@ -170,14 +233,19 @@ export function useReaderVim({
     };
   }, [query, searchOpen, searchRootRef, scrollBehavior]);
 
-  // Clear pending highlights on unmount.
+  // Clear pending highlights and cancel active scroll glide on unmount or manual scroll input.
   useEffect(() => {
+    window.addEventListener('wheel', stopSmoothScroll, { passive: true });
+    window.addEventListener('touchstart', stopSmoothScroll, { passive: true });
     return () => {
+      window.removeEventListener('wheel', stopSmoothScroll);
+      window.removeEventListener('touchstart', stopSmoothScroll);
+      stopSmoothScroll();
       clearLeaderTimer();
       clearSearchHighlights(marksRef.current);
       marksRef.current = [];
     };
-  }, [clearLeaderTimer]);
+  }, [clearLeaderTimer, stopSmoothScroll]);
 
   // Focus the search input as soon as `/` opens the bar.
   useEffect(() => {
@@ -249,15 +317,14 @@ export function useReaderVim({
         case 'prevent':
           return;
         case 'scroll_by':
-          window.scrollBy({
-            top: action.deltaY,
-            behavior: scrollBehavior(e.repeat),
-          });
+          smoothScrollBy(action.deltaY);
           return;
         case 'scroll_top':
+          stopSmoothScroll();
           window.scrollTo({ top: 0, behavior: scrollBehavior() });
           return;
         case 'scroll_bottom':
+          stopSmoothScroll();
           window.scrollTo({
             top: document.documentElement.scrollHeight,
             behavior: scrollBehavior(),
@@ -310,7 +377,7 @@ export function useReaderVim({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [clearLeaderTimer, closeSearch, scrollBehavior, stepSearch]);
+  }, [clearLeaderTimer, closeSearch, scrollBehavior, smoothScrollBy, stepSearch, stopSmoothScroll]);
 
   const searchBar = searchOpen ? (
     <ReaderSearchBar
