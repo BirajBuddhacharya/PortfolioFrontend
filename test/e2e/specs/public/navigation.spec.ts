@@ -10,8 +10,37 @@ const TOP_LEVEL_ROUTES = [
 test.describe('Public navigation and SSR smoke', () => {
   test('renders home without console or page errors and navigates top-level routes', async ({
     page,
+    baseURL,
     publicNavPage,
   }) => {
+    // Prod API CORS only allows the deployed origin, not 127.0.0.1:3000;
+    // relay real responses through Playwright so local/CI runs test real data without CORS noise.
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+    if (apiBase && baseURL && new URL(apiBase).origin !== new URL(baseURL).origin) {
+      const apiOrigin = new URL(apiBase).origin;
+      await page.route(`${apiOrigin}/**`, async (route) => {
+        if (route.request().method() === 'OPTIONS') {
+          await route.fulfill({
+            status: 204,
+            headers: {
+              'access-control-allow-origin': new URL(baseURL).origin,
+              'access-control-allow-methods': 'GET,HEAD,OPTIONS',
+              'access-control-allow-headers': '*',
+            },
+          });
+          return;
+        }
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: {
+            ...response.headers(),
+            'access-control-allow-origin': new URL(baseURL).origin,
+          },
+        });
+      });
+    }
+
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
     page.on('console', (msg) => {

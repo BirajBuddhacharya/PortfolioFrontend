@@ -12,6 +12,10 @@ jobs:
     name: Typecheck, unit, build, and E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_API_BASE_URL: https://api.birajbuddhacharya.com.np/api/v1
+      NEXT_PUBLIC_SITE_URL: https://birajbuddhacharya.com.np
+      NEXT_PUBLIC_IGNORE_TURNSTILE: "true"
 
     steps:
       - uses: actions/checkout@v4
