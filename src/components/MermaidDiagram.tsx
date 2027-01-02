@@ -73,6 +73,136 @@ function colorizeSingleSeriesXyBars(svgEl: SVGSVGElement): void {
   });
 }
 
+function parseTranslate(transform: string | null): { x: number; y: number } | null {
+  if (!transform) return null;
+  const match = transform.match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/);
+  if (!match) return null;
+  const x = Number(match[1]);
+  const y = Number(match[2]);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
+
+/**
+ * Rotates overlapping Mermaid `xychart-beta` bottom-axis tick labels and expands
+ * the SVG viewBox so crowded category labels never collide or clip. Short labels
+ * that already fit horizontally are left untouched.
+ */
+function fixXyChartAxisLabelOverlap(svgEl: SVGSVGElement): void {
+  const role = (svgEl.getAttribute("aria-roledescription") ?? "").toLowerCase();
+  if (role !== "xychart") return;
+
+  const bottomAxis = svgEl.querySelector<SVGGElement>(".bottom-axis");
+  if (!bottomAxis) return;
+
+  const labels = Array.from(bottomAxis.querySelectorAll<SVGTextElement>(".label text"));
+  if (labels.length < 2) return;
+
+  const items = labels
+    .map((el) => {
+      const pos = parseTranslate(el.getAttribute("transform"));
+      if (!pos) return null;
+      const bbox = el.getBBox();
+      if (!bbox.width || !bbox.height) return null;
+      return {
+        el,
+        tx: pos.x,
+        ty: pos.y,
+        left: pos.x + bbox.x,
+        right: pos.x + bbox.x + bbox.width,
+        width: bbox.width,
+        height: bbox.height,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => a.tx - b.tx);
+
+  if (items.length < 2) return;
+
+  const MIN_GAP = 6;
+  let hasOverlap = false;
+  let minSpacing = Infinity;
+  let maxHeight = 0;
+
+  for (let i = 0; i < items.length; i++) {
+    maxHeight = Math.max(maxHeight, items[i].height);
+    if (i > 0) {
+      if (items[i].left - items[i - 1].right < MIN_GAP) hasOverlap = true;
+      minSpacing = Math.min(minSpacing, items[i].tx - items[i - 1].tx);
+    }
+  }
+
+  if (!hasOverlap) return;
+
+  const requiredSin = (maxHeight + 4) / Math.max(minSpacing, 1);
+  const angleDeg =
+    requiredSin > Math.sin((50 * Math.PI) / 180)
+      ? 60
+      : requiredSin > Math.sin((40 * Math.PI) / 180)
+        ? 50
+        : 40;
+  const rad = (angleDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const Y_OFFSET = 4;
+
+  let minX = Infinity;
+  let maxY = -Infinity;
+
+  for (const item of items) {
+    const anchorY = item.ty + Y_OFFSET;
+    item.el.setAttribute("x", "0");
+    item.el.setAttribute("y", "0");
+    item.el.setAttribute("text-anchor", "end");
+    item.el.setAttribute("dominant-baseline", "middle");
+    item.el.setAttribute(
+      "transform",
+      `translate(${item.tx}, ${anchorY}) rotate(${-angleDeg})`,
+    );
+
+    // Rotated box corners for text spanning [-width, 0] x [-height/2, height/2]
+    // under rotate(-angleDeg) in SVG coords (y grows downward).
+    const halfH = item.height / 2;
+    const xLeft = item.tx - item.width * cos - halfH * sin;
+    const yBottom = anchorY + item.width * sin + halfH * cos;
+    minX = Math.min(minX, xLeft);
+    maxY = Math.max(maxY, yBottom);
+  }
+
+  const rawViewBox = svgEl.getAttribute("viewBox");
+  if (!rawViewBox) return;
+  const [vbX, vbY, vbW, vbH] = rawViewBox.split(/[\s,]+/).map(Number);
+  if (![vbX, vbY, vbW, vbH].every(Number.isFinite)) return;
+
+  const EDGE_PAD = 16;
+  const extraLeft = Math.max(0, Math.ceil(vbX + EDGE_PAD - minX));
+  let extraBottom = Math.max(0, Math.ceil(maxY + EDGE_PAD - (vbY + vbH)));
+
+  const axisTitle = bottomAxis.querySelector<SVGTextElement>(".title text");
+  if (axisTitle && extraBottom > 0) {
+    const titlePos = parseTranslate(axisTitle.getAttribute("transform"));
+    if (titlePos) {
+      axisTitle.setAttribute("transform", `translate(${titlePos.x}, ${titlePos.y + extraBottom})`);
+    } else {
+      const y = Number(axisTitle.getAttribute("y") ?? "0");
+      axisTitle.setAttribute("y", String(y + extraBottom));
+    }
+    extraBottom += Math.ceil(axisTitle.getBBox().height || 0);
+  }
+
+  if (extraLeft === 0 && extraBottom === 0) return;
+
+  const newW = vbW + extraLeft;
+  const newH = vbH + extraBottom;
+  svgEl.setAttribute("viewBox", `${vbX - extraLeft} ${vbY} ${newW} ${newH}`);
+
+  if (extraLeft > 0) {
+    const existingMax = parseFloat(svgEl.style.maxWidth);
+    if (Number.isFinite(existingMax)) {
+      svgEl.style.maxWidth = `${Math.max(existingMax, newW)}px`;
+    }
+  }
+}
+
 const SKIP_LIGHT_REMAP_ROLES = new Set([
   "pie",
   "quadrantChart",
@@ -485,6 +615,7 @@ export function MermaidDiagram({ code }: { code: string }) {
     if (!(svgEl instanceof SVGSVGElement)) return;
     normalizeDarkDiagramNodes(svgEl);
     colorizeSingleSeriesXyBars(svgEl);
+    fixXyChartAxisLabelOverlap(svgEl);
     return attachChartHover(svgEl, code, setHover);
   }, [svg, showCode, error, code]);
 
