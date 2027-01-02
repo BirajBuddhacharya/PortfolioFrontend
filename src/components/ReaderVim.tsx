@@ -8,6 +8,7 @@ import {
   INITIAL_READER_KEY_STATE,
   LEADER_TIMEOUT_MS,
   compileSmartCaseRegex,
+  pickMatchFromViewport,
   reduceReaderKey,
   stepMatchIndex,
   type ReaderKeyState,
@@ -58,6 +59,7 @@ export function useReaderVim({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const marksRef = useRef<HTMLElement[]>([]);
+  const searchOriginRef = useRef<'match' | 'top' | 'bottom' | 'viewport'>('match');
   const scrollAnimRef = useRef<{
     raf: number | null;
     target: number;
@@ -168,6 +170,7 @@ export function useReaderVim({
   const closeSearch = useCallback(() => {
     clearSearchHighlights(marksRef.current);
     marksRef.current = [];
+    searchOriginRef.current = 'match';
     keyStateRef.current = { ...keyStateRef.current, mode: 'article', pending: null };
     setSearchOpen(false);
     setQuery('');
@@ -179,12 +182,29 @@ export function useReaderVim({
 
   const stepSearch = useCallback(
     (direction: 1 | -1) => {
-      const total = marksRef.current.length;
-      const next = stepMatchIndex(activeMatchRef.current, total, direction);
+      const marks = marksRef.current;
+      const origin = searchOriginRef.current;
+      searchOriginRef.current = 'match';
+      let next: number;
+      if (origin === 'bottom' && direction === -1) {
+        next = marks.length - 1;
+      } else if (origin === 'top' && direction === 1) {
+        next = marks.length > 0 ? 0 : -1;
+      } else if (origin === 'match') {
+        next = stepMatchIndex(activeMatchRef.current, marks.length, direction);
+      } else {
+        const tops = marks.map((m) => m.getBoundingClientRect().top);
+        next = pickMatchFromViewport(
+          tops,
+          activeMatchRef.current,
+          direction,
+          window.innerHeight,
+        );
+      }
       if (next < 0) return;
       activeMatchRef.current = next;
       setActiveMatch(next);
-      setActiveSearchHighlight(marksRef.current, next, scrollBehavior());
+      setActiveSearchHighlight(marks, next, scrollBehavior());
     },
     [scrollBehavior],
   );
@@ -235,11 +255,15 @@ export function useReaderVim({
 
   // Clear pending highlights and cancel active scroll glide on unmount or manual scroll input.
   useEffect(() => {
-    window.addEventListener('wheel', stopSmoothScroll, { passive: true });
-    window.addEventListener('touchstart', stopSmoothScroll, { passive: true });
+    const onManualScroll = () => {
+      searchOriginRef.current = 'viewport';
+      stopSmoothScroll();
+    };
+    window.addEventListener('wheel', onManualScroll, { passive: true });
+    window.addEventListener('touchstart', onManualScroll, { passive: true });
     return () => {
-      window.removeEventListener('wheel', stopSmoothScroll);
-      window.removeEventListener('touchstart', stopSmoothScroll);
+      window.removeEventListener('wheel', onManualScroll);
+      window.removeEventListener('touchstart', onManualScroll);
       stopSmoothScroll();
       clearLeaderTimer();
       clearSearchHighlights(marksRef.current);
@@ -314,13 +338,16 @@ export function useReaderVim({
         case 'prevent':
           return;
         case 'scroll_by':
+          searchOriginRef.current = 'viewport';
           smoothScrollBy(action.deltaY);
           return;
         case 'scroll_top':
+          searchOriginRef.current = 'top';
           stopSmoothScroll();
           window.scrollTo({ top: 0, behavior: scrollBehavior() });
           return;
         case 'scroll_bottom':
+          searchOriginRef.current = 'bottom';
           stopSmoothScroll();
           window.scrollTo({
             top: document.documentElement.scrollHeight,

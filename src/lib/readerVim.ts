@@ -266,3 +266,34 @@ export function stepMatchIndex(
   }
   return (current + direction + total) % total;
 }
+
+/**
+ * Steps from `current` while it remains visible in the viewport; once the user
+ * scrolls away (e.g. via `G`, `gg`, or wheel), picks the next match forward
+ * from the viewport top or backward from the viewport bottom.
+ */
+export function pickMatchFromViewport(
+  tops: number[],
+  current: number,
+  direction: 1 | -1,
+  viewportHeight: number,
+): number {
+  if (tops.length === 0) return -1;
+
+  if (current >= 0 && current < tops.length) {
+    const curTop = tops[current];
+    if (curTop >= 0 && curTop <= viewportHeight) {
+      return stepMatchIndex(current, tops.length, direction);
+    }
+  }
+
+  if (direction === 1) {
+    const idx = tops.findIndex((top) => top >= 0);
+    return idx >= 0 ? idx : 0;
+  }
+
+  for (let i = tops.length - 1; i >= 0; i--) {
+    if (tops[i] <= viewportHeight) return i;
+  }
+  return tops.length - 1;
+}

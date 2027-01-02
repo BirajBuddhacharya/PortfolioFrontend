@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   INITIAL_READER_KEY_STATE,
   compileSmartCaseRegex,
+  pickMatchFromViewport,
   reduceReaderKey,
   stepMatchIndex,
   type ReaderKeyInput,
@@ -245,5 +246,32 @@ describe('stepMatchIndex', () => {
     assert.equal(stepMatchIndex(2, 3, 1), 0);
     assert.equal(stepMatchIndex(0, 3, -1), 2);
     assert.equal(stepMatchIndex(1, 3, 1), 2);
+  });
+});
+
+describe('pickMatchFromViewport', () => {
+  it('returns -1 when there are no matches', () => {
+    assert.equal(pickMatchFromViewport([], 0, 1, 900), -1);
+  });
+
+  it('steps from current match when it is still visible in the viewport', () => {
+    const tops = [100, 350, 700, 1200];
+    assert.equal(pickMatchFromViewport(tops, 1, 1, 900), 2);
+    assert.equal(pickMatchFromViewport(tops, 1, -1, 900), 0);
+  });
+
+  it('picks the last match from the bottom on Shift+N after scrolling to G', () => {
+    const tops = [-1600, -1200, -800, -300, 220, 640];
+    assert.equal(pickMatchFromViewport(tops, 0, -1, 900), 5);
+  });
+
+  it('picks the first match from the top on n after scrolling to gg', () => {
+    const tops = [180, 420, 1100, 1500];
+    assert.equal(pickMatchFromViewport(tops, 3, 1, 900), 0);
+  });
+
+  it('wraps when no matches exist in the requested direction from the viewport', () => {
+    assert.equal(pickMatchFromViewport([-800, -400], 0, 1, 900), 0);
+    assert.equal(pickMatchFromViewport([1200, 1600], 0, -1, 900), 1);
   });
 });
