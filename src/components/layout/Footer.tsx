@@ -354,7 +354,21 @@ export function Footer({
   contactLinks?: ContactLink[];
 }) {
   const footerRef = useRef<HTMLElement>(null);
+  const dprRef = useRef(1);
   const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    const syncDpr = () => {
+      dprRef.current = window.devicePixelRatio || 1;
+    };
+    syncDpr();
+    window.addEventListener('resize', syncDpr);
+    return () => window.removeEventListener('resize', syncDpr);
+  }, []);
+
+  // Snap canvas parallax transforms to device pixels so 1-2px stipple dots do not shimmer.
+  const snapToDevicePixel = (value: number) =>
+    Math.round(value * dprRef.current) / dprRef.current;
 
   const { scrollYProgress } = useScroll({
     target: footerRef,
@@ -371,13 +385,17 @@ export function Footer({
   const smoothPointerX = useSpring(pointerX, { stiffness: 90, damping: 22 });
   const smoothPointerY = useSpring(pointerY, { stiffness: 90, damping: 22 });
 
-  const backY = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [24, -10]);
+  const backYRaw = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [24, -10]);
   const nameY = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [38, -8]);
-  const frontY = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [-12, 10]);
-  const backX = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [-5, 5]);
+  const frontYRaw = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [-12, 10]);
+  const backXRaw = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [-5, 5]);
   const nameX = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [-10, 10]);
-  const frontX = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [14, -14]);
+  const frontXRaw = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [14, -14]);
   const namePointerY = useTransform(smoothPointerY, [-1, 1], prefersReduced ? [0, 0] : [-5, 5]);
+  const backY = useTransform(backYRaw, snapToDevicePixel);
+  const frontY = useTransform(frontYRaw, snapToDevicePixel);
+  const backX = useTransform(backXRaw, snapToDevicePixel);
+  const frontX = useTransform(frontXRaw, snapToDevicePixel);
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReduced || e.pointerType !== 'mouse') return;
