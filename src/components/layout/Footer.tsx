@@ -94,35 +94,84 @@ function frontPeakProfile(x: number): number {
   return Math.max(0, Math.min(0.78, base + ridgeTeeth * Math.min(1, base * 2.8)));
 }
 
-/** Fast pixel stamp helper for stipple dots inside an ImageData byte buffer. */
+/** Anti-aliased radial stipple dot so subpixel parallax moves smoothly without shimmering. */
 function stampDot(
   data: Uint8ClampedArray,
   bufW: number,
   bufH: number,
-  x: number,
-  y: number,
-  size: number,
+  cx: number,
+  cy: number,
+  radius: number,
   r: number,
   g: number,
   b: number,
   a: number,
 ) {
-  const x0 = x | 0;
-  const y0 = y | 0;
-  const x1 = Math.min(bufW, x0 + size);
-  const y1 = Math.min(bufH, y0 + size);
-  const alpha = (a * 255) | 0;
-  for (let py = y0 < 0 ? 0 : y0; py < y1; py++) {
-    let idx = (py * bufW + (x0 < 0 ? 0 : x0)) * 4;
-    for (let px = x0 < 0 ? 0 : x0; px < x1; px++) {
-      // Max-blend alpha so overlapping stipple dots stay luminous without extra passes
-      if (alpha > data[idx + 3]) {
-        data[idx] = r;
-        data[idx + 1] = g;
-        data[idx + 2] = b;
-        data[idx + 3] = alpha;
+  const x0 = Math.max(0, Math.floor(cx - radius));
+  const y0 = Math.max(0, Math.floor(cy - radius));
+  const x1 = Math.min(bufW - 1, Math.ceil(cx + radius));
+  const y1 = Math.min(bufH - 1, Math.ceil(cy + radius));
+  const invR2 = 1 / Math.max(0.25, radius * radius);
+  for (let py = y0; py <= y1; py++) {
+    const dy = py + 0.5 - cy;
+    const dy2 = dy * dy;
+    let idx = (py * bufW + x0) * 4;
+    for (let px = x0; px <= x1; px++) {
+      const dx = px + 0.5 - cx;
+      const dist2 = (dx * dx + dy2) * invR2;
+      if (dist2 < 1) {
+        const falloff = 1 - dist2;
+        const alpha = (a * falloff * falloff * 255) | 0;
+        // Max-blend alpha so overlapping stipple dots stay luminous without extra passes
+        if (alpha > data[idx + 3]) {
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = alpha;
+        }
       }
       idx += 4;
+    }
+  }
+}
+
+/** Anti-aliased radial stipple dot blended directly over the obsidian mountain body. */
+function blendDotOver(
+  data: Uint8ClampedArray,
+  bufW: number,
+  bufH: number,
+  ridgeHeights: Float32Array,
+  h: number,
+  dpr: number,
+  cx: number,
+  cy: number,
+  radius: number,
+  r: number,
+  g: number,
+  b: number,
+  a: number,
+) {
+  const x0 = Math.max(0, Math.floor(cx - radius));
+  const y0 = Math.max(0, Math.floor(cy - radius));
+  const x1 = Math.min(bufW - 1, Math.ceil(cx + radius));
+  const y1 = Math.min(bufH - 1, Math.ceil(cy + radius));
+  const invR2 = 1 / Math.max(0.25, radius * radius);
+  for (let py = y0; py <= y1; py++) {
+    const dy = py + 0.5 - cy;
+    const dy2 = dy * dy;
+    for (let px = x0; px <= x1; px++) {
+      if (py < Math.round((h - ridgeHeights[px]) * dpr)) continue;
+      const dx = px + 0.5 - cx;
+      const dist2 = (dx * dx + dy2) * invR2;
+      if (dist2 < 1) {
+        const falloff = 1 - dist2;
+        const alpha = a * falloff * falloff;
+        const idx = (py * bufW + px) * 4;
+        data[idx] = (data[idx] * (1 - alpha) + r * alpha) | 0;
+        data[idx + 1] = (data[idx + 1] * (1 - alpha) + g * alpha) | 0;
+        data[idx + 2] = (data[idx + 2] * (1 - alpha) + b * alpha) | 0;
+        data[idx + 3] = 255;
+      }
     }
   }
 }
@@ -167,10 +216,10 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
         for (let i = 0; i < 1400; i++) {
           const sx = rand() * w;
           const sy = rand() * h;
-          const sz = Math.max(1, Math.round((rand() < 0.88 ? 1.0 : 1.55) * dpr));
+          const rad = (rand() < 0.88 ? 1.4 : 1.95) * dpr;
           const nearCenter = Math.exp(-Math.pow((sx / w - 0.5) / 0.24, 2));
           const alpha = Math.min(1, (0.08 + rand() * 0.22) * (0.4 + nearCenter * 1.1));
-          stampDot(data, cw, ch, sx * dpr, sy * dpr, sz, 239, 229, 212, alpha);
+          stampDot(data, cw, ch, sx * dpr, sy * dpr, rad, 239, 229, 212, alpha);
         }
 
         const cols = Math.max(220, Math.floor(w / 1.75));
@@ -186,8 +235,8 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
             const sy = topY - lift;
             if (sy < 0) continue;
             const alpha = Math.min(1, 0.28 + (1 - lift / (h * 0.28 + 26)) * 0.7);
-            const sz = Math.max(1, Math.round((rand() < 0.65 ? 1.25 : 1.9) * dpr));
-            stampDot(data, cw, ch, (x + (rand() - 0.5) * 8) * dpr, sy * dpr, sz, 248, 238, 220, alpha);
+            const rad = (rand() < 0.65 ? 1.55 : 2.15) * dpr;
+            stampDot(data, cw, ch, (x + (rand() - 0.5) * 8) * dpr, sy * dpr, rad, 248, 238, 220, alpha);
           }
 
           for (let y = topY; y < h; y += 1.95) {
@@ -196,14 +245,14 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
             if (rand() > prob) continue;
             const alpha = Math.min(1, 0.45 + depth * 0.55);
             const bright = rand() > 0.45;
-            const sz = Math.max(1, Math.round((depth > 0.55 ? 1.9 : 1.35) * dpr));
+            const rad = (depth > 0.55 ? 2.1 : 1.65) * dpr;
             stampDot(
               data,
               cw,
               ch,
               (x + (rand() - 0.5) * 1.6) * dpr,
               y * dpr,
-              sz,
+              rad,
               bright ? 250 : 232,
               bright ? 240 : 217,
               bright ? 224 : 194,
@@ -256,20 +305,22 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
           const prob = rimBoost * 0.88 + centerGlow * (1 - depth * 0.55) * 0.34 + 0.05;
           if (rand() > prob) continue;
           const alpha = Math.min(0.95, rimBoost * 0.9 + (1 - depth * 0.6) * 0.34) * 0.88;
-          const dx = Math.max(0, Math.min(cw - 1, Math.round((x + (rand() - 0.5) * 1.8) * dpr)));
-          const dy = Math.max(0, Math.min(ch - 1, Math.round(y * dpr)));
-          // Blend ivory dot directly over the dark obsidian pixels beneath
-          const sz = Math.max(1, Math.round((rimBoost > 0.4 ? 1.55 : 1.15) * dpr));
-          for (let py = dy; py < Math.min(ch, dy + sz); py++) {
-            for (let px = dx; px < Math.min(cw, dx + sz); px++) {
-              if (py < Math.round((h - ridgeHeights[px]) * dpr)) continue;
-              const idx = (py * cw + px) * 4;
-              data[idx] = (data[idx] * (1 - alpha) + 241 * alpha) | 0;
-              data[idx + 1] = (data[idx + 1] * (1 - alpha) + 231 * alpha) | 0;
-              data[idx + 2] = (data[idx + 2] * (1 - alpha) + 214 * alpha) | 0;
-              data[idx + 3] = 255;
-            }
-          }
+          const rad = (rimBoost > 0.4 ? 1.95 : 1.55) * dpr;
+          blendDotOver(
+            data,
+            cw,
+            ch,
+            ridgeHeights,
+            h,
+            dpr,
+            (x + (rand() - 0.5) * 1.8) * dpr,
+            y * dpr,
+            rad,
+            241,
+            231,
+            214,
+            alpha,
+          );
         }
       }
 
@@ -281,14 +332,14 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
         const topY = h - pH;
         for (let s = 0; s < 3; s++) {
           const lift = Math.pow(rand(), 1.9) * 16;
-          const sz = Math.max(1, Math.round(1.35 * dpr));
+          const rad = 1.65 * dpr;
           stampDot(
             data,
             cw,
             ch,
             (x + (rand() - 0.5) * 6) * dpr,
             (topY - lift) * dpr,
-            sz,
+            rad,
             246,
             237,
             222,
@@ -354,21 +405,7 @@ export function Footer({
   contactLinks?: ContactLink[];
 }) {
   const footerRef = useRef<HTMLElement>(null);
-  const dprRef = useRef(1);
   const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    const syncDpr = () => {
-      dprRef.current = window.devicePixelRatio || 1;
-    };
-    syncDpr();
-    window.addEventListener('resize', syncDpr);
-    return () => window.removeEventListener('resize', syncDpr);
-  }, []);
-
-  // Snap canvas parallax transforms to device pixels so 1-2px stipple dots do not shimmer.
-  const snapToDevicePixel = (value: number) =>
-    Math.round(value * dprRef.current) / dprRef.current;
 
   const { scrollYProgress } = useScroll({
     target: footerRef,
@@ -385,17 +422,13 @@ export function Footer({
   const smoothPointerX = useSpring(pointerX, { stiffness: 90, damping: 22 });
   const smoothPointerY = useSpring(pointerY, { stiffness: 90, damping: 22 });
 
-  const backYRaw = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [24, -10]);
+  const backY = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [24, -10]);
   const nameY = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [38, -8]);
-  const frontYRaw = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [-12, 10]);
-  const backXRaw = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [-5, 5]);
+  const frontY = useTransform(smoothProgress, [0, 1], prefersReduced ? [0, 0] : [-12, 10]);
+  const backX = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [-5, 5]);
   const nameX = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [-10, 10]);
-  const frontXRaw = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [14, -14]);
+  const frontX = useTransform(smoothPointerX, [-1, 1], prefersReduced ? [0, 0] : [14, -14]);
   const namePointerY = useTransform(smoothPointerY, [-1, 1], prefersReduced ? [0, 0] : [-5, 5]);
-  const backY = useTransform(backYRaw, snapToDevicePixel);
-  const frontY = useTransform(frontYRaw, snapToDevicePixel);
-  const backX = useTransform(backXRaw, snapToDevicePixel);
-  const frontX = useTransform(frontXRaw, snapToDevicePixel);
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReduced || e.pointerType !== 'mouse') return;
@@ -425,7 +458,7 @@ export function Footer({
       data-pdf-hide="true"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className="relative z-10 mt-[110px] overflow-x-clip border-t border-white/[0.08] bg-[#0a0a0c] text-[#ededef]"
+      className="relative z-10 mt-[110px] overflow-hidden border-t border-white/[0.08] bg-[#0a0a0c] text-[#ededef]"
     >
       {/* Scaled-up top navigation tier */}
       <div className="relative z-20 mx-auto max-w-[1320px] px-6 sm:px-10 pt-16 sm:pt-20 pb-8">
@@ -588,18 +621,18 @@ export function Footer({
       </div>
 
       {/* Stipple Peak Stage with elevated parallax name lightly tucked behind the crest */}
-      <div className="relative h-[300px] sm:h-[400px] md:h-[470px] lg:h-[520px] w-full overflow-hidden select-none">
+      <div className="relative h-[300px] sm:h-[400px] md:h-[470px] lg:h-[520px] w-full select-none">
         <motion.div
-          style={{ y: backY, x: backX }}
+          style={{
+            y: backY,
+            x: backX,
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 26%)',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 26%)',
+          }}
           className="pointer-events-none absolute -inset-x-6 -top-10 bottom-[-24px] z-0 will-change-transform"
         >
           <StipplePeakCanvas layer="back" />
         </motion.div>
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-28 bg-gradient-to-b from-[#0a0a0c] to-transparent"
-        />
 
         {/* Name elevated into the mid-upper peak so the scaled-up crest tucks cleanly behind center letters */}
         <motion.div
