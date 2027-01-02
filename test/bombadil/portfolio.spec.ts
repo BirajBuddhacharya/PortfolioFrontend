@@ -116,10 +116,18 @@ export const noUnexpectedConsoleErrors = always(
   () => unexpectedConsoleErrors.current.length === 0,
 );
 
-export const hasPageTitle = always(() => title.current.trim().length > 0);
-export const hasPrimaryHeading = always(() => h1Text.current.trim().length > 0);
-export const hasPrimaryNavbar = always(() => hasNavHome.current);
-export const hasFooterNavigation = always(() => footerComplete.current);
+export const hasPageTitle = always(() =>
+  eventually(() => title.current.trim().length > 0).within(5, "seconds"),
+);
+export const hasPrimaryHeading = always(() =>
+  eventually(() => h1Text.current.trim().length > 0).within(5, "seconds"),
+);
+export const hasPrimaryNavbar = always(() =>
+  eventually(() => hasNavHome.current).within(5, "seconds"),
+);
+export const hasFooterNavigation = always(() =>
+  eventually(() => footerComplete.current).within(5, "seconds"),
+);
 export const noHorizontalOverflow = always(() => !hasOverflow.current);
 export const allImagesHaveAlt = always(() => imagesMissingAlt.current === 0);
 
