@@ -13,7 +13,7 @@ pnpm test            # Vitest watch mode (test/unit/)
 pnpm test:unit       # Vitest single run
 pnpm test:e2e        # Playwright E2E + SEO suite (expects .next/ build; runs next start)
 pnpm test:seo        # Playwright SEO/AEO checks only (test/e2e/specs/seo.spec.ts)
-pnpm test:bombadil   # Bombadil property-based fuzz check (expects server on 127.0.0.1:3000)
+pnpm test:bombadil   # Bombadil headed check via chrome-wrapper.sh (pass --headless in CI; expects server on 127.0.0.1:3000)
 ```
 
 > Note: `npm run lint` (`next lint`) currently fails with a circular JSON config issue between `eslint-config-next` and ESLint 9 in `.eslintrc.json`; always run `npx tsc --noEmit` to verify changes.

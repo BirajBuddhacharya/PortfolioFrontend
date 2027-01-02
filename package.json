@@ -11,7 +11,7 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:seo": "playwright test test/e2e/specs/seo.spec.ts",
-    "test:bombadil": "bombadil browser test --headless --no-screenshots --exit-on-violation --time-limit 30s http://127.0.0.1:3000 test/bombadil/portfolio.spec.ts"
+    "test:bombadil": "CHROME=\"$PWD/test/bombadil/chrome-wrapper.sh\" bombadil browser test --no-screenshots --exit-on-violation --time-limit 30s http://127.0.0.1:3000 test/bombadil/portfolio.spec.ts"
   },
   "dependencies": {
     "@codemirror/lang-markdown": "^6.5.2",
