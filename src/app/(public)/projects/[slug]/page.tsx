@@ -1,14 +1,10 @@
 import { notFound } from 'next/navigation';
-import {
-  buildAdminEditHref,
-  getProject,
-  isAdminAuthenticated,
-} from '../../../../lib/serverApi';
-import { pageMetadata, toDescription, SITE_URL } from '../../../../lib/seo';
+import { getProject } from '../../../../lib/serverApi';
+import { pageMetadata, toDescription, SITE_NAME, SITE_URL } from '../../../../lib/seo';
 import { ProjectDetailView } from './ProjectDetailView';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -34,15 +30,8 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [project, isAdmin] = await Promise.all([
-    getProject(slug),
-    isAdminAuthenticated(),
-  ]);
+  const project = await getProject(slug);
   if (!project) notFound();
-
-  const editHref = isAdmin
-    ? buildAdminEditHref('project', project.slug)
-    : undefined;
 
   const ld = {
     '@context': 'https://schema.org',
@@ -50,6 +39,13 @@ export default async function ProjectDetailPage({
     name: project.title,
     description: toDescription(project.summary || project.blurb || project.content),
     url: `${SITE_URL}/projects/${slug}`,
+    author: {
+      '@id': `${SITE_URL}/#person`,
+      '@type': 'Person',
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    ...(project.coverImage ? { image: project.coverImage } : {}),
     ...(project.updatedAt ? { dateModified: project.updatedAt } : {}),
     ...(project.tags?.length ? { keywords: project.tags.map((t) => t.name).join(', ') } : {}),
   };
@@ -60,7 +56,7 @@ export default async function ProjectDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <ProjectDetailView project={project} editHref={editHref} />
+      <ProjectDetailView project={project} />
     </>
   );
 }

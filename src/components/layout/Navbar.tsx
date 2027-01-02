@@ -117,6 +117,7 @@ export function Navbar({ profile }: { profile?: Profile | null }) {
           <Avatar>
             <AvatarImage
               src={profile?.avatarImage || "/img/avatar.png"}
+              alt={profile?.name || "Biraj Buddhacharya"}
               className="object-cover object-center"
             />
             <AvatarFallback>{fallbackInitial}</AvatarFallback>

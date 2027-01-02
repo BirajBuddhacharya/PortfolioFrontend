@@ -8,6 +8,7 @@ import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
 import { useReaderVim } from '../../../../components/ReaderVim';
 import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
+import { AdminEditLink } from '../../../../components/admin/AdminEditLink';
 import { MaskRise } from '../../../../components/motion/primitives';
 import { TransitionLink } from '../../../../components/motion/MotionShell';
 import { parseHeadings } from '../../../../lib/markdown';
@@ -98,7 +99,7 @@ export function ProjectDetailView({
               <span>all projects</span>
             </Link>
 
-            {editHref && (
+            {editHref ? (
               <Link
                 href={editHref}
                 prefetch={false}
@@ -108,6 +109,8 @@ export function ProjectDetailView({
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Edit project</span>
               </Link>
+            ) : (
+              trackView && project.slug && <AdminEditLink kind="project" slug={project.slug} />
             )}
           </motion.div>
 

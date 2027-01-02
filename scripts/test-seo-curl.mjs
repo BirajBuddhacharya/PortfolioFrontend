@@ -134,6 +134,12 @@ for (const route of PUBLIC_ROUTES) {
   check(`/sitemap.xml lists ${route}`, sitemap.body.includes(`${route}</loc>`));
 }
 
+// Verify one dynamic blog and one project page from the sitemap if published.
+for (const prefix of ['/projects/', '/blog/']) {
+  const m = sitemap.body.match(new RegExp(`<loc>https?://[^<]*(${prefix}[^<]+)</loc>`));
+  if (m) checkPublicPage(m[1]);
+}
+
 const llms = curlFetch('/llms.txt');
 check('/llms.txt returns HTTP 200', llms.status === 200, `got ${llms.status}`);
 check(
