@@ -44,6 +44,24 @@ export function getViewportMetrics(container: HTMLElement | null): ViewportMetri
   };
 }
 
+/** Fraction of viewport height where a heading becomes active in the TOC. */
+export const ACTIVE_THRESHOLD_RATIO = 0.5;
+
+/**
+ * Scroll position that places a heading right at the TOC active threshold,
+ * nudged 1px past so sub-pixel rounding never leaves the previous item active.
+ */
+export function getHeadingThresholdScrollTop(
+  headingRectTop: number,
+  currentScrollTop: number,
+  viewportHeight: number,
+  scrollHeight: number,
+): number {
+  const maxScroll = Math.max(0, scrollHeight - viewportHeight);
+  const raw = currentScrollTop + headingRectTop - viewportHeight * ACTIVE_THRESHOLD_RATIO + 1;
+  return Math.min(Math.max(raw, 0), maxScroll);
+}
+
 /**
  * Picks the active heading slug from heading `top` coordinates in viewport space.
  * Activates a heading once it reaches the vertical middle (50%) of the viewport
@@ -60,7 +78,7 @@ export function pickActiveHeadingSlug(
     return items[0].slug;
   }
 
-  const activationY = viewportTop + viewportHeight * 0.5;
+  const activationY = viewportTop + viewportHeight * ACTIVE_THRESHOLD_RATIO;
   const viewportBottom = viewportTop + viewportHeight;
   const maxScroll = scrollHeight - viewportHeight;
   const atBottom = maxScroll > 4 && scrollTop >= maxScroll - 2;

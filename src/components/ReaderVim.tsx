@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { parseHeadings } from '../lib/markdown';
+import { getHeadingThresholdScrollTop } from '../lib/scrollSpy';
 import {
   INITIAL_READER_KEY_STATE,
   LEADER_TIMEOUT_MS,
@@ -374,9 +375,18 @@ export function useReaderVim({
           setTocFocused(false);
           setTocFocusSlug(undefined);
           if (slug) {
-            document
-              .getElementById(slug)
-              ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+            const el = document.getElementById(slug);
+            if (el) {
+              searchOriginRef.current = 'viewport';
+              stopSmoothScroll();
+              const top = getHeadingThresholdScrollTop(
+                el.getBoundingClientRect().top,
+                window.scrollY,
+                window.innerHeight,
+                document.documentElement.scrollHeight,
+              );
+              window.scrollTo({ top, behavior: scrollBehavior() });
+            }
           }
           return;
         }
