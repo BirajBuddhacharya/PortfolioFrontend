@@ -10,9 +10,15 @@ import {
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link, { type LinkProps } from 'next/link';
+import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { MotionConfig, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  getNavigatorConnection,
+  isInternalPrefetchableHref,
+  shouldPrefetchForConnection,
+} from '../../lib/prefetch';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,12 +26,14 @@ type TransitionPhase = 'idle' | 'exiting' | 'entering';
 
 interface TransitionContextValue {
   navigate: (href: string) => void;
+  prefetchRoute: (href: string) => void;
   phase: TransitionPhase;
   isTransitioning: boolean;
 }
 
 const TransitionContext = createContext<TransitionContextValue>({
   navigate: () => {},
+  prefetchRoute: () => {},
   phase: 'idle',
   isTransitioning: false,
 });
@@ -65,15 +73,29 @@ export function PageStage({ children }: { children: React.ReactNode }) {
 export function TransitionLink({
   href,
   onClick,
+  onMouseEnter,
+  onFocus,
+  prefetch,
   children,
   ...props
 }: LinkProps &
   Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> & {
     children: React.ReactNode;
   }) {
-  const { navigate } = usePageTransition();
+  const { navigate, prefetchRoute } = usePageTransition();
   const pathname = usePathname();
   const hrefStr = typeof href === 'string' ? href : href.pathname ?? '/';
+
+  const maybePrefetch = () => {
+    if (
+      prefetch === false ||
+      props.target === '_blank' ||
+      !isInternalPrefetchableHref(hrefStr, pathname ?? '')
+    ) {
+      return;
+    }
+    prefetchRoute(hrefStr);
+  };
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -85,22 +107,30 @@ export function TransitionLink({
       e.shiftKey ||
       e.altKey ||
       props.target === '_blank' ||
-      hrefStr.startsWith('http') ||
-      hrefStr.startsWith('mailto:') ||
-      hrefStr.startsWith('tel:') ||
-      hrefStr.startsWith('#')
+      !isInternalPrefetchableHref(hrefStr, pathname ?? '')
     ) {
       return;
     }
-    const targetPath = hrefStr.split('?')[0].split('#')[0] || '/';
-    if (targetPath === pathname) return;
 
     e.preventDefault();
     navigate(hrefStr);
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...props}>
+    <Link
+      href={href}
+      prefetch={prefetch ?? false}
+      onClick={handleClick}
+      onMouseEnter={(e) => {
+        onMouseEnter?.(e);
+        maybePrefetch();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        maybePrefetch();
+      }}
+      {...props}
+    >
       {children}
     </Link>
   );
@@ -193,6 +223,14 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
     [pathname, phase, router],
   );
 
+  const prefetchRoute = useCallback(
+    (href: string) => {
+      if (!shouldPrefetchForConnection(getNavigatorConnection())) return;
+      router.prefetch(href, { kind: PrefetchKind.FULL });
+    },
+    [router],
+  );
+
   // Subtle canvas color shift driven by [data-tone] sections
   useEffect(() => {
     const root = document.documentElement;
@@ -249,7 +287,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <TransitionContext.Provider
-        value={{ navigate, phase, isTransitioning: phase !== 'idle' }}
+        value={{ navigate, prefetchRoute, phase, isTransitioning: phase !== 'idle' }}
       >
         <div
           className="min-h-screen transition-[background-color] duration-700 ease-out"
