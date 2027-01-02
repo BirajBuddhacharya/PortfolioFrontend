@@ -50,13 +50,13 @@ function mulberry32(seed: number) {
 }
 
 function backPeakProfile(x: number): number {
-  const central = Math.exp(-Math.pow((x - 0.49) / 0.055, 2)) * 0.94;
-  const subLeft = Math.exp(-Math.pow((x - 0.435) / 0.048, 2)) * 0.56;
-  const needleRight = Math.exp(-Math.pow((x - 0.545) / 0.022, 2)) * 0.72;
-  const shoulderRight = Math.exp(-Math.pow((x - 0.635) / 0.068, 2)) * 0.44;
-  const leftSlope = Math.exp(-Math.pow((x - 0.34) / 0.125, 2)) * 0.32;
-  const farLeft = Math.exp(-Math.pow((x - 0.16) / 0.18, 2)) * 0.14;
-  const farRight = Math.exp(-Math.pow((x - 0.82) / 0.18, 2)) * 0.16;
+  const central = Math.exp(-Math.pow((x - 0.49) / 0.068, 2)) * 0.96;
+  const subLeft = Math.exp(-Math.pow((x - 0.425) / 0.062, 2)) * 0.66;
+  const needleRight = Math.exp(-Math.pow((x - 0.55) / 0.03, 2)) * 0.8;
+  const shoulderRight = Math.exp(-Math.pow((x - 0.645) / 0.088, 2)) * 0.54;
+  const leftSlope = Math.exp(-Math.pow((x - 0.32) / 0.15, 2)) * 0.4;
+  const farLeft = Math.exp(-Math.pow((x - 0.14) / 0.22, 2)) * 0.22;
+  const farRight = Math.exp(-Math.pow((x - 0.84) / 0.22, 2)) * 0.24;
   const teeth =
     Math.sin(x * 74) * 0.018 +
     Math.cos(x * 131 + 0.8) * 0.012 +
@@ -73,14 +73,14 @@ function backPeakProfile(x: number): number {
   return Math.max(0, Math.min(1, base + teeth * Math.min(1, base * 2.2)));
 }
 
-/** Narrow foreground crest sized so only the lower-center letters tuck behind the peak. */
+/** Scaled-up foreground mountain range tucking more of the center letters behind the crest. */
 function frontPeakProfile(x: number): number {
-  const mainCrest = Math.exp(-Math.pow((x - 0.492) / 0.044, 2)) * 0.63;
-  const leftFlank = Math.exp(-Math.pow((x - 0.39) / 0.08, 2)) * 0.36;
-  const rightNeedle = Math.exp(-Math.pow((x - 0.568) / 0.036, 2)) * 0.46;
-  const rightFlank = Math.exp(-Math.pow((x - 0.68) / 0.105, 2)) * 0.28;
-  const leftSkirt = Math.exp(-Math.pow((x - 0.18) / 0.22, 2)) * 0.16;
-  const rightSkirt = Math.exp(-Math.pow((x - 0.86) / 0.2, 2)) * 0.15;
+  const mainCrest = Math.exp(-Math.pow((x - 0.49) / 0.042, 2)) * 0.64;
+  const leftFlank = Math.exp(-Math.pow((x - 0.375) / 0.115, 2)) * 0.48;
+  const rightNeedle = Math.exp(-Math.pow((x - 0.575) / 0.052, 2)) * 0.56;
+  const rightFlank = Math.exp(-Math.pow((x - 0.695) / 0.145, 2)) * 0.4;
+  const leftSkirt = Math.exp(-Math.pow((x - 0.16) / 0.28, 2)) * 0.28;
+  const rightSkirt = Math.exp(-Math.pow((x - 0.85) / 0.26, 2)) * 0.26;
   const ridgeTeeth =
     Math.sin(x * 92 + 0.4) * 0.012 + Math.cos(x * 168 + 1.2) * 0.008;
   const base = Math.max(
@@ -91,7 +91,7 @@ function frontPeakProfile(x: number): number {
     leftSkirt,
     rightSkirt,
   );
-  return Math.max(0, Math.min(0.7, base + ridgeTeeth * Math.min(1, base * 2.8)));
+  return Math.max(0, Math.min(0.78, base + ridgeTeeth * Math.min(1, base * 2.8)));
 }
 
 function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
@@ -474,10 +474,10 @@ export function Footer({
           className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-28 bg-gradient-to-b from-[#0a0a0c] to-transparent"
         />
 
-        {/* Name elevated into the mid-upper peak so only a little text tucks behind the spire */}
+        {/* Name elevated into the mid-upper peak so the scaled-up crest tucks cleanly behind center letters */}
         <motion.div
           style={{ y: nameY, x: nameX }}
-          className="absolute inset-x-0 bottom-[42%] sm:bottom-[39%] z-10 flex items-end justify-center px-3 sm:px-5 will-change-transform"
+          className="absolute inset-x-0 bottom-[40%] sm:bottom-[37%] z-10 flex items-end justify-center px-3 sm:px-5 will-change-transform"
         >
           <motion.span
             style={{
@@ -497,7 +497,7 @@ export function Footer({
 
         <motion.div
           style={{ y: frontY, x: frontX }}
-          className="pointer-events-none absolute -inset-x-6 bottom-[-18px] z-20 h-[76%] sm:h-[78%] will-change-transform"
+          className="pointer-events-none absolute -inset-x-6 bottom-[-18px] z-20 h-[82%] sm:h-[88%] will-change-transform"
         >
           <StipplePeakCanvas layer="front" />
         </motion.div>
