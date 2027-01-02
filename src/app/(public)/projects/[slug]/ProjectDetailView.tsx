@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Pencil, ZoomIn } from 'lucide-react';
 import Link from 'next/link';
 import { Prose } from '../../../../components/Prose';
 import { Toc } from '../../../../components/Toc';
+import { useReaderVim } from '../../../../components/ReaderVim';
 import { getPreviewOriginRect, MediaPreviewModal, type PreviewMedia } from '../../../../components/MediaPreviewModal';
 import { MaskRise } from '../../../../components/motion/primitives';
 import { TransitionLink } from '../../../../components/motion/MotionShell';
@@ -37,8 +38,14 @@ export function ProjectDetailView({
 }) {
   const hasHeadings = useMemo(() => parseHeadings(project.content ?? '').length > 0, [project.content]);
   const recordedRef = useRef(false);
+  const articleRef = useRef<HTMLDivElement>(null);
   const [previewMedia, setPreviewMedia] = useState<PreviewMedia | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const vim = useReaderVim({
+    content: project.content ?? '',
+    searchRootRef: articleRef,
+    disabled: previewMedia !== null,
+  });
 
   const rise = (delay: number, duration = 0.5) =>
     prefersReducedMotion
@@ -72,7 +79,12 @@ export function ProjectDetailView({
               animate={{ opacity: 1 }}
               transition={{ duration: 0.45, delay: 0.16, ease: EASE }}
             >
-              <Toc content={project.content ?? ''} />
+              <Toc
+                content={project.content ?? ''}
+                focused={vim.tocFocused}
+                focusedSlug={vim.tocFocusSlug}
+                onLinkClick={vim.clearTocFocus}
+              />
             </motion.div>
           )}
           <div className={hasHeadings ? 'order-2 min-w-0' : 'min-w-0'}>
@@ -99,7 +111,7 @@ export function ProjectDetailView({
             )}
           </motion.div>
 
-          <div onCopy={handleNotionCopy}>
+          <div ref={articleRef} onCopy={handleNotionCopy}>
           <h1
             className="mt-[26px] mb-[18px]"
             style={{
@@ -117,7 +129,7 @@ export function ProjectDetailView({
           </h1>
 
           {meta.length > 0 && (
-            <motion.div {...rise(0.1, 0.45)} className="flex flex-wrap gap-2 mb-[20px]">
+            <motion.div {...rise(0.1, 0.45)} data-reader-search-ignore="true" className="flex flex-wrap gap-2 mb-[20px]">
               {meta.map((m) => (
                 <span
                   key={m}
@@ -133,6 +145,7 @@ export function ProjectDetailView({
           {project.summary && (
             <motion.p
               {...rise(0.14, 0.48)}
+              data-reader-search-ignore="true"
               className="text-[18px] leading-[1.7] mb-[26px] max-w-[60ch]"
               style={{ color: 'var(--text-muted)', textWrap: 'pretty' } as React.CSSProperties}
             >
@@ -141,7 +154,7 @@ export function ProjectDetailView({
           )}
 
           {(project.live || project.repo) && (
-            <motion.div {...rise(0.18, 0.45)} className="flex gap-[10px] flex-wrap mb-[34px]">
+            <motion.div {...rise(0.18, 0.45)} data-reader-search-ignore="true" className="flex gap-[10px] flex-wrap mb-[34px]">
               {project.live && (
                 <a
                   href={project.live}
@@ -219,6 +232,7 @@ export function ProjectDetailView({
               />
               <span
                 aria-hidden="true"
+                data-reader-search-ignore="true"
                 className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--surface-glass-strong)] px-2 py-1 font-mono text-[10.5px] text-[var(--dim)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
                 <ZoomIn className="h-3 w-3" />
@@ -314,6 +328,7 @@ export function ProjectDetailView({
           </div>
         </div>
       </main>
+      {vim.searchBar}
       <MediaPreviewModal
         open={previewMedia !== null}
         onOpenChange={(open) => {
