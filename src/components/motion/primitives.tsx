@@ -184,23 +184,21 @@ export function CountUp({
   const parsed = parseStat(value);
   const isInView = useInView(ref, { once: true, amount: 0.35 });
   const prefersReducedMotion = useReducedMotion();
-  const motionVal = useMotionValue(0);
+  const motionVal = useMotionValue(parsed?.target ?? 0);
   const spring = useSpring(motionVal, { stiffness: 90, damping: 20, mass: 0.6 });
+  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (!parsed) return;
-    if (prefersReducedMotion) {
-      motionVal.jump(parsed.target);
-      if (ref.current) ref.current.textContent = value;
-      return;
-    }
-    if (isInView) motionVal.set(parsed.target);
-  }, [isInView, motionVal, parsed, prefersReducedMotion, value]);
+    if (!parsed || prefersReducedMotion || !isInView || startedRef.current) return;
+    startedRef.current = true;
+    motionVal.jump(0);
+    motionVal.set(parsed.target);
+  }, [isInView, motionVal, parsed, prefersReducedMotion]);
 
   useEffect(() => {
     if (!parsed || prefersReducedMotion) return;
     return spring.on('change', (latest) => {
-      if (!ref.current) return;
+      if (!ref.current || !startedRef.current) return;
       const num =
         parsed.decimals > 0 ? latest.toFixed(parsed.decimals) : Math.round(latest).toString();
       ref.current.textContent = `${parsed.prefix}${num}${parsed.suffix}`;
@@ -210,7 +208,7 @@ export function CountUp({
   if (!parsed) return <span className={className} style={style}>{value}</span>;
   return (
     <span ref={ref} className={className} style={style} aria-label={value}>
-      {prefersReducedMotion ? value : `${parsed.prefix}0${parsed.suffix}`}
+      {value}
     </span>
   );
 }

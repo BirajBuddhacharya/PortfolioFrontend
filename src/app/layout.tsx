@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "Biraj Buddhacharya, ML Engineer, Full-stack Developer, Machine Learning, FastAPI, React, PyTorch, LangChain, Portfolio",
   authors: [{ name: "Biraj Buddhacharya" }],
   robots: "index, follow",
-  metadataBase: new URL("https://birajbuddhacharya.com.np"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     images: [
       {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     title: "Biraj Buddhacharya | ML Engineer & Full-stack Developer",
     description:
       "Machine learning engineer and full-stack developer building RAG chatbots, recommendation engines, and analytics systems.",
-    url: "https://birajbuddhacharya.com.np",
+    url: SITE_URL,
     type: "website",
   },
 };
@@ -63,27 +63,34 @@ export default async function RootLayout({
 
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: profile?.name || "Biraj Buddhacharya",
-    url: SITE_URL,
-    sameAs: contactLinks
-      .filter((l) => l.label.toLowerCase() !== "email")
-      .map((l) => l.href),
-    jobTitle: profile?.headline || "ML Engineer & Full-stack Developer",
-    image: profile?.avatarImage || `${SITE_URL}/img/logo.png`,
-    description:
-      profile?.paragraphs?.[0] ||
-      "Machine learning engineer and full-stack developer based in Kathmandu, Nepal.",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: profile?.name || SITE_NAME,
+        url: SITE_URL,
+        sameAs: contactLinks
+          .filter((l) => l.label.toLowerCase() !== "email")
+          .map((l) => l.href),
+        jobTitle: profile?.headline || "ML Engineer & Full-stack Developer",
+        image: profile?.avatarImage || `${SITE_URL}/img/logo.png`,
+        description:
+          profile?.paragraphs?.[0] ||
+          "Machine learning engineer and full-stack developer based in Kathmandu, Nepal.",
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        publisher: { "@id": `${SITE_URL}/#person` },
+      },
+    ],
   };
 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(!location.pathname.startsWith('/studio-7f3c9a')&&matchMedia('(prefers-reduced-motion: no-preference)').matches&&!localStorage.getItem('portfolio:preloaded')){localStorage.setItem('portfolio:preloaded','1');document.documentElement.dataset.preloading='1'}}catch(e){}`,
-          }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

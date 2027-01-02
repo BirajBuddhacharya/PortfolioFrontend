@@ -5,42 +5,37 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link, { type LinkProps } from 'next/link';
+import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { MotionConfig, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  getNavigatorConnection,
+  isInternalPrefetchableHref,
+  shouldPrefetchForConnection,
+} from '../../lib/prefetch';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const PREFETCH_ROUTES = ['/', '/about', '/projects', '/blog', '/resume', '/contact'];
-const PRELOAD_MIN_MS = 700;
-const PRELOAD_MAX_MS = 2200;
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-
-type PreloaderStage = 'idle' | 'loading' | 'exiting' | 'done';
 
 type TransitionPhase = 'idle' | 'exiting' | 'entering';
 
 interface TransitionContextValue {
   navigate: (href: string) => void;
+  prefetchRoute: (href: string) => void;
   phase: TransitionPhase;
   isTransitioning: boolean;
-  heroReady: boolean;
 }
 
 const TransitionContext = createContext<TransitionContextValue>({
   navigate: () => {},
+  prefetchRoute: () => {},
   phase: 'idle',
   isTransitioning: false,
-  heroReady: true,
 });
 
 export function usePageTransition() {
@@ -78,15 +73,29 @@ export function PageStage({ children }: { children: React.ReactNode }) {
 export function TransitionLink({
   href,
   onClick,
+  onMouseEnter,
+  onFocus,
+  prefetch,
   children,
   ...props
 }: LinkProps &
   Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> & {
     children: React.ReactNode;
   }) {
-  const { navigate } = usePageTransition();
+  const { navigate, prefetchRoute } = usePageTransition();
   const pathname = usePathname();
   const hrefStr = typeof href === 'string' ? href : href.pathname ?? '/';
+
+  const maybePrefetch = () => {
+    if (
+      prefetch === false ||
+      props.target === '_blank' ||
+      !isInternalPrefetchableHref(hrefStr, pathname ?? '')
+    ) {
+      return;
+    }
+    prefetchRoute(hrefStr);
+  };
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -98,52 +107,38 @@ export function TransitionLink({
       e.shiftKey ||
       e.altKey ||
       props.target === '_blank' ||
-      hrefStr.startsWith('http') ||
-      hrefStr.startsWith('mailto:') ||
-      hrefStr.startsWith('tel:') ||
-      hrefStr.startsWith('#')
+      !isInternalPrefetchableHref(hrefStr, pathname ?? '')
     ) {
       return;
     }
-    const targetPath = hrefStr.split('?')[0].split('#')[0] || '/';
-    if (targetPath === pathname) return;
 
     e.preventDefault();
     navigate(hrefStr);
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...props}>
+    <Link
+      href={href}
+      prefetch={prefetch ?? false}
+      onClick={handleClick}
+      onMouseEnter={(e) => {
+        onMouseEnter?.(e);
+        maybePrefetch();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        maybePrefetch();
+      }}
+      {...props}
+    >
       {children}
     </Link>
   );
 }
 
-export function MotionShell({
-  children,
-  extraPrefetchRoutes = [],
-}: {
-  children: React.ReactNode;
-  extraPrefetchRoutes?: string[];
-}) {
+export function MotionShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const extraPrefetchKey = extraPrefetchRoutes.join('|');
-  const prefetchRoutes = useMemo(
-    () =>
-      Array.from(
-        new Set([
-          ...PREFETCH_ROUTES,
-          ...(extraPrefetchKey ? extraPrefetchKey.split('|') : []),
-        ]),
-      ),
-    [extraPrefetchKey],
-  );
-
-  // Page-load preloader state (synced to <html data-preloading="1"> set before first paint)
-  const [preloaderStage, setPreloaderStage] = useState<PreloaderStage>('idle');
-  const [loadPct, setLoadPct] = useState(0);
-  const [preloadStatus, setPreloadStatus] = useState('loading fonts');
 
   // Fade-up page transition state (exit up -> route swap -> enter up)
   const [phase, setPhase] = useState<TransitionPhase>('idle');
@@ -151,124 +146,6 @@ export function MotionShell({
   const pushTimerRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
-
-  // Prefetch all public routes on mount for snappy transitions (when preloader is skipped)
-  useEffect(() => {
-    if (document.documentElement.dataset.preloading === '1') return;
-    for (const route of prefetchRoutes) {
-      router.prefetch(route);
-    }
-  }, [prefetchRoutes, router]);
-
-  // Sync preloader before paint after hydration to avoid SSR mismatch and hero flash
-  useIsomorphicLayoutEffect(() => {
-    if (document.documentElement.dataset.preloading === '1') {
-      setPreloaderStage('loading');
-    } else {
-      setPreloaderStage('done');
-    }
-  }, []);
-
-  // Warm public routes + fonts and drive progress from real completed steps
-  useEffect(() => {
-    if (preloaderStage !== 'loading') return;
-
-    let cancelled = false;
-    let finishing = false;
-    let raf = 0;
-    let exitTimer = 0;
-    let settledCount = 0;
-    let displayed = 0;
-    const totalSteps = prefetchRoutes.length + 1;
-    const pendingRoutes = new Set(prefetchRoutes);
-    const controller = new AbortController();
-    const start = performance.now();
-    let targetPct = 0;
-
-    const completeStep = (route?: string) => {
-      if (cancelled) return;
-      settledCount += 1;
-      targetPct = Math.max(targetPct, Math.round((settledCount / totalSteps) * 100));
-      if (route) pendingRoutes.delete(route);
-      const next = pendingRoutes.values().next().value;
-      setPreloadStatus(next ? `prerendering ${next}` : 'ready');
-    };
-
-    const fontsTask = (document.fonts?.ready ?? Promise.resolve())
-      .catch(() => {})
-      .then(() => completeStep());
-
-    const routeTasks = prefetchRoutes.map((route) => {
-      router.prefetch(route);
-      const req =
-        route === pathname
-          ? Promise.resolve()
-          : fetch(route, { priority: 'low', signal: controller.signal }).catch(() => {});
-      return req.then(() => completeStep(route));
-    });
-
-    const allDone = Promise.allSettled([fontsTask, ...routeTasks]);
-    let tasksFinished = false;
-    allDone.then(() => {
-      tasksFinished = true;
-      if (!cancelled) {
-        targetPct = 100;
-        setPreloadStatus('ready');
-      }
-    });
-
-    const maxTimer = window.setTimeout(() => {
-      tasksFinished = true;
-      if (!cancelled) {
-        targetPct = 100;
-        setPreloadStatus('ready');
-      }
-    }, PRELOAD_MAX_MS);
-
-    const tick = (now: number) => {
-      if (cancelled) return;
-      const elapsed = Math.max(0, now - start);
-      const timeCap = Math.min(100, (elapsed / PRELOAD_MIN_MS) * 100);
-      const desired = Math.min(targetPct, timeCap);
-      displayed += (desired - displayed) * 0.22;
-      if (Math.abs(desired - displayed) < 0.4) displayed = desired;
-
-      const rounded = Math.max(0, Math.min(100, Math.round(displayed)));
-      setLoadPct(rounded);
-
-      if (tasksFinished && elapsed >= PRELOAD_MIN_MS && rounded >= 100) {
-        if (!finishing) {
-          finishing = true;
-          setPreloadStatus('ready');
-          exitTimer = window.setTimeout(() => {
-            if (cancelled) return;
-            delete document.documentElement.dataset.preloading;
-            setPreloaderStage('exiting');
-          }, 140);
-        }
-        return;
-      }
-
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-      cancelAnimationFrame(raf);
-      window.clearTimeout(maxTimer);
-      window.clearTimeout(exitTimer);
-    };
-  }, [pathname, prefetchRoutes, preloaderStage, router]);
-
-  // Safety unmount if exit animation callback does not fire
-  useEffect(() => {
-    if (preloaderStage !== 'exiting') return;
-    const t = window.setTimeout(() => setPreloaderStage('done'), 1200);
-    return () => window.clearTimeout(t);
-  }, [preloaderStage]);
 
   // Enter new page once route has actually mounted
   useEffect(() => {
@@ -346,6 +223,14 @@ export function MotionShell({
     [pathname, phase, router],
   );
 
+  const prefetchRoute = useCallback(
+    (href: string) => {
+      if (!shouldPrefetchForConnection(getNavigatorConnection())) return;
+      router.prefetch(href, { kind: PrefetchKind.FULL });
+    },
+    [router],
+  );
+
   // Subtle canvas color shift driven by [data-tone] sections
   useEffect(() => {
     const root = document.documentElement;
@@ -399,12 +284,10 @@ export function MotionShell({
     };
   }, [pathname]);
 
-  const heroReady = preloaderStage !== 'loading';
-
   return (
     <MotionConfig reducedMotion="user">
       <TransitionContext.Provider
-        value={{ navigate, phase, isTransitioning: phase !== 'idle', heroReady }}
+        value={{ navigate, prefetchRoute, phase, isTransitioning: phase !== 'idle' }}
       >
         <div
           className="min-h-screen transition-[background-color] duration-700 ease-out"
@@ -412,95 +295,6 @@ export function MotionShell({
         >
           {children}
         </div>
-
-        {/* Page-load editorial preloader */}
-        {preloaderStage !== 'done' && (
-          <div
-            key="preloader"
-            data-preloader-cover={preloaderStage === 'idle' ? '' : 'active'}
-            aria-hidden="true"
-            className="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden p-7 sm:p-12 pointer-events-none"
-          >
-            <motion.div
-              initial={false}
-              animate={
-                preloaderStage === 'exiting'
-                  ? { opacity: 0, transition: { duration: 0.7, delay: 0.26, ease: [0.22, 1, 0.36, 1] } }
-                  : { opacity: 1 }
-              }
-              className="absolute inset-0"
-              style={{ background: 'var(--bg)' }}
-            />
-
-            <motion.div
-              initial={false}
-              animate={
-                preloaderStage === 'exiting'
-                  ? { opacity: 0, transition: { duration: 0.2 } }
-                  : { opacity: 1 }
-              }
-              className="relative z-10 flex items-center justify-between text-[11.5px] uppercase tracking-[0.16em]"
-              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
-            >
-              <span>Biraj Buddhacharya</span>
-              <span style={{ color: 'var(--accent-coral)' }}>Portfolio</span>
-            </motion.div>
-
-            <div className="relative z-10 flex flex-1 items-center justify-center">
-              <motion.div
-                initial={false}
-                animate={
-                  preloaderStage === 'exiting'
-                    ? {
-                        scale: 14,
-                        opacity: 0,
-                        transition: { duration: 1.05, ease: [0.76, 0, 0.24, 1] },
-                      }
-                    : { scale: 1, opacity: 1 }
-                }
-                onAnimationComplete={() => {
-                  if (preloaderStage === 'exiting') setPreloaderStage('done');
-                }}
-                className="will-change-transform text-[clamp(64px,16vw,210px)] font-semibold leading-none tracking-[-0.06em] tabular-nums"
-                style={{
-                  transformOrigin: '50% 50%',
-                  fontFamily: 'var(--font-space-grotesk), sans-serif',
-                  color: 'var(--text)',
-                }}
-              >
-                {String(loadPct).padStart(3, '0')}
-                <span style={{ color: 'var(--accent-coral)' }}>%</span>
-              </motion.div>
-            </div>
-
-            <motion.div
-              initial={false}
-              animate={
-                preloaderStage === 'exiting'
-                  ? { opacity: 0, transition: { duration: 0.2 } }
-                  : { opacity: 1 }
-              }
-              className="relative z-10 flex flex-col gap-3"
-            >
-              <div className="h-[2px] w-full overflow-hidden rounded-full" style={{ background: 'var(--border-color)' }}>
-                <div
-                  className="h-full origin-left"
-                  style={{
-                    background: 'var(--accent-coral)',
-                    transform: `scaleX(${loadPct / 100})`,
-                  }}
-                />
-              </div>
-              <div
-                className="flex items-center justify-between text-[11px] uppercase tracking-[0.14em]"
-                style={{ fontFamily: 'var(--font-jetbrains-mono), monospace', color: 'var(--subtle)' }}
-              >
-                <span>{preloadStatus}</span>
-                <span>{String(loadPct).padStart(3, '0')}/100</span>
-              </div>
-            </motion.div>
-          </div>
-        )}
       </TransitionContext.Provider>
     </MotionConfig>
   );

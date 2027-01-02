@@ -8,7 +8,7 @@ import {
 import { pageMetadata } from "../../../../lib/seo";
 import { TagView } from "./TagView";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const formatDate = (iso: string | null) =>
   iso

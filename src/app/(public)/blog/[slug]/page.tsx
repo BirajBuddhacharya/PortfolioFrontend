@@ -1,10 +1,5 @@
 import { notFound } from "next/navigation";
-import {
-  buildAdminEditHref,
-  getBlog,
-  getProfile,
-  isAdminAuthenticated,
-} from "../../../../lib/serverApi";
+import { getBlog, getProfile } from "../../../../lib/serverApi";
 import {
   pageMetadata,
   toDescription,
@@ -14,7 +9,7 @@ import {
 import { PostView } from "./PostView";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const formatDate = (iso: string | null) =>
   iso
@@ -51,14 +46,11 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [post, profile, isAdmin] = await Promise.all([
+  const [post, profile] = await Promise.all([
     getBlog(slug),
     getProfile(),
-    isAdminAuthenticated(),
   ]);
   if (!post) notFound();
-
-  const editHref = isAdmin ? buildAdminEditHref("blog", post.slug) : undefined;
 
   const description = toDescription(post.excerpt || post.content);
   const ld = {
@@ -66,10 +58,17 @@ export default async function PostPage({
     "@type": "BlogPosting",
     headline: post.title,
     description,
+    url: `${SITE_URL}/blog/${slug}`,
     datePublished: post.publishedAt ?? post.createdAt,
     dateModified: post.updatedAt,
-    author: { "@type": "Person", name: SITE_NAME },
+    author: {
+      "@id": `${SITE_URL}/#person`,
+      "@type": "Person",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
     ...(post.coverImage ? { image: post.coverImage } : {}),
+    ...(post.tags?.length ? { keywords: post.tags.map((t) => t.name).join(", ") } : {}),
     mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
   };
 
@@ -97,7 +96,7 @@ export default async function PostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <PostView post={view} editHref={editHref} />
+      <PostView post={view} />
     </>
   );
 }
