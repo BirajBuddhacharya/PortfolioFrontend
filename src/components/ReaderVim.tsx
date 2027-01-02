@@ -131,15 +131,15 @@ export function useReaderVim({
       anim.target = Math.min(Math.max(anim.target + deltaY, 0), maxScroll);
 
       const tick = (now: number) => {
-        const dt = Math.min(Math.max((now - anim.lastTime) / 1000, 0.001), 0.1);
+        const dt = Math.min(Math.max((now - anim.lastTime) / 1000, 0.001), 0.05);
         anim.lastTime = now;
         const diff = anim.target - anim.current;
-        if (Math.abs(diff) < 0.8) {
+        if (Math.abs(diff) < 0.5) {
           window.scrollTo({ top: anim.target, behavior: 'instant' });
           anim.raf = null;
           return;
         }
-        const factor = 1 - Math.exp(-16 * dt);
+        const factor = 1 - Math.exp(-7.5 * dt);
         anim.current += diff * factor;
         window.scrollTo({ top: anim.current, behavior: 'instant' });
         anim.raf = requestAnimationFrame(tick);
@@ -247,14 +247,11 @@ export function useReaderVim({
     };
   }, [clearLeaderTimer, stopSmoothScroll]);
 
-  // Focus the search input as soon as `/` opens the bar.
+  // Focus the search input immediately when `/` opens the bar.
   useEffect(() => {
     if (!searchOpen) return;
-    const raf = requestAnimationFrame(() => {
-      searchInputRef.current?.focus();
-      searchInputRef.current?.select();
-    });
-    return () => cancelAnimationFrame(raf);
+    searchInputRef.current?.focus();
+    searchInputRef.current?.select();
   }, [searchOpen]);
 
   // Clicking outside the TOC exits TOC focus mode.
@@ -366,6 +363,14 @@ export function useReaderVim({
             setSearchOpen(true);
           }
           return;
+        case 'search_confirm':
+          searchInputRef.current?.blur();
+          if (marksRef.current.length > 0 && activeMatchRef.current < 0) {
+            activeMatchRef.current = 0;
+            setActiveMatch(0);
+            setActiveSearchHighlight(marksRef.current, 0, scrollBehavior());
+          }
+          return;
         case 'search_close':
           closeSearch();
           return;
@@ -456,6 +461,7 @@ function ReaderSearchBar({
       <input
         ref={inputRef}
         type="text"
+        autoFocus
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder="regex search..."
@@ -480,7 +486,7 @@ function ReaderSearchBar({
         onClick={onPrev}
         disabled={matchCount === 0}
         aria-label="Previous match"
-        title="Previous match (Shift+Enter / N)"
+        title="Previous match (N / Shift+Enter)"
         className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)] disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[var(--dim)] cursor-pointer disabled:cursor-default"
       >
         <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -490,7 +496,7 @@ function ReaderSearchBar({
         onClick={onNext}
         disabled={matchCount === 0}
         aria-label="Next match"
-        title="Next match (Enter / n)"
+        title="Next match (n)"
         className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--dim)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text)] disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[var(--dim)] cursor-pointer disabled:cursor-default"
       >
         <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />

@@ -27,6 +27,7 @@ export type ReaderAction =
   | { type: 'toc_move'; index: number }
   | { type: 'toc_select'; index: number }
   | { type: 'search_open' }
+  | { type: 'search_confirm' }
   | { type: 'search_close' }
   | { type: 'search_step'; direction: 1 | -1 };
 
@@ -77,9 +78,15 @@ export function reduceReaderKey(
       };
     }
     if (input.key === 'Enter') {
+      if (input.shiftKey) {
+        return {
+          next: { ...state, pending: null },
+          action: { type: 'search_step', direction: -1 },
+        };
+      }
       return {
-        next: { ...state, pending: null },
-        action: { type: 'search_step', direction: input.shiftKey ? -1 : 1 },
+        next: { ...state, mode: 'article', pending: null },
+        action: { type: 'search_confirm' },
       };
     }
     return { next: state, action: { type: 'none' } };

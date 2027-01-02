@@ -148,10 +148,9 @@ describe('reduceReaderKey — search and guards', () => {
     assert.deepEqual(press(state, { key: '/', inSearchInput: true }).action, { type: 'none' });
     assert.deepEqual(press(state, { key: ' ', inSearchInput: true }).action, { type: 'none' });
 
-    assert.deepEqual(press(state, { key: 'Enter', inSearchInput: true }).action, {
-      type: 'search_step',
-      direction: 1,
-    });
+    const confirm = press(state, { key: 'Enter', inSearchInput: true, searchActive: true });
+    assert.equal(confirm.next.mode, 'article');
+    assert.deepEqual(confirm.action, { type: 'search_confirm' });
     assert.deepEqual(press(state, { key: 'Enter', inSearchInput: true, shiftKey: true }).action, {
       type: 'search_step',
       direction: -1,
