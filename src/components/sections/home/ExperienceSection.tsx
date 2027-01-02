@@ -25,7 +25,9 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
   const lastIdxRef = useRef(0);
   const prefersReducedMotion = useReducedMotion();
   const baseId = useId();
@@ -59,6 +61,23 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
               setOpenIndex(nextIdx);
               setActiveIndex(nextIdx);
             }
+          },
+        });
+      });
+
+      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        const list = listRef.current;
+        const mobileBar = mobileBarRef.current;
+        if (!list || !mobileBar) return;
+
+        ScrollTrigger.create({
+          trigger: list,
+          start: 'top 78%',
+          end: 'bottom 58%',
+          scrub: 0.35,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            mobileBar.style.transform = `scaleY(${self.progress})`;
           },
         });
       });
@@ -119,7 +138,18 @@ export function ExperienceSection({ items: experience }: { items: ExperienceItem
 
           {/* Keep ScrollReveal off the pinned wrapper so GSAP pin math stays exact. */}
           <ScrollReveal staggerSelector=".reveal-item" y={20}>
-            <div className="relative lg:pl-12">
+            <div ref={listRef} className="relative pl-5 lg:pl-12">
+              <div
+                aria-hidden="true"
+                className="lg:hidden pointer-events-none absolute left-0 top-0 bottom-0 w-[2px] overflow-hidden rounded-full"
+                style={{ background: 'var(--border-strong)' }}
+              >
+                <div
+                  ref={mobileBarRef}
+                  className="h-full w-full origin-top will-change-transform motion-reduce:!scale-y-100"
+                  style={{ background: 'var(--accent-coral)', transform: 'scaleY(0)' }}
+                />
+              </div>
               <div
                 aria-hidden="true"
                 className="hidden lg:block pointer-events-none absolute left-0 top-0 bottom-0 w-[2px] overflow-hidden rounded-full"

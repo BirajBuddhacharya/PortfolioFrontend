@@ -63,6 +63,59 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
         tl.to({}, { duration: 0.25 });
       });
 
+      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.utils.toArray<HTMLElement>('.skill-band', container).forEach((band) => {
+          const headerParts = band.querySelectorAll<HTMLElement>('.skill-content > span, .skill-content > h3');
+          const chips = band.querySelectorAll<HTMLElement>('.skill-content li');
+          const alreadyVisible = band.getBoundingClientRect().top < window.innerHeight * 0.94;
+
+          const tl = gsap.timeline({
+            ...(alreadyVisible
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: band,
+                    start: 'top 90%',
+                    once: true,
+                    fastScrollEnd: true,
+                  },
+                }),
+          });
+
+          if (headerParts.length > 0) {
+            tl.fromTo(
+              headerParts,
+              { y: 14, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.48,
+                stagger: 0.05,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              },
+              0,
+            );
+          }
+
+          if (chips.length > 0) {
+            tl.fromTo(
+              chips,
+              { y: 12, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.42,
+                stagger: 0.03,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity',
+              },
+              0.08,
+            );
+          }
+        });
+      });
+
       return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [groups.length] },

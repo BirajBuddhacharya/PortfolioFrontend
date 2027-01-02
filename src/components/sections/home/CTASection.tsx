@@ -171,6 +171,25 @@ export function CTASection() {
         };
       });
 
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          sheet,
+          { clipPath: 'inset(14px 6% 0px 6% round 36px 36px 0px 0px)' },
+          {
+            clipPath: 'inset(0px 0% 0px 0% round 0px 0px 0px 0px)',
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 96%',
+              end: 'top 42%',
+              scrub: 0.35,
+              refreshPriority: -1,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+
       return () => mm.revert();
     },
     { scope: sectionRef },
@@ -185,7 +204,7 @@ export function CTASection() {
       <div
         ref={sheetRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 border-t border-border md:border-t-0 md:will-change-[clip-path]"
+        className="pointer-events-none absolute inset-0 -z-10 border-t border-border motion-safe:border-t-0 md:border-t-0 md:will-change-[clip-path]"
         style={{ backgroundColor: 'var(--bg)' }}
       />
       <div className="flex min-h-[56svh] md:min-h-[100svh] items-center justify-center">

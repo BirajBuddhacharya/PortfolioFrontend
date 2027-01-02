@@ -20,8 +20,11 @@ export function FeaturedProjectsSection({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
+  const mobileIndexRef = useRef<HTMLSpanElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useGSAP(
@@ -58,6 +61,67 @@ export function FeaturedProjectsSection({
             },
           },
         });
+      });
+
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+        const scroller = scrollerRef.current;
+        const mobileBar = mobileBarRef.current;
+        const mobileIndex = mobileIndexRef.current;
+        const cards = Array.from(track.children) as HTMLElement[];
+
+        if (cards.length > 0) {
+          const alreadyVisible = track.getBoundingClientRect().top < window.innerHeight * 0.94;
+          gsap.fromTo(
+            cards,
+            { y: 22, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              ...(alreadyVisible
+                ? {}
+                : {
+                    scrollTrigger: {
+                      trigger: track,
+                      start: "top 90%",
+                      once: true,
+                      fastScrollEnd: true,
+                    },
+                  }),
+            },
+          );
+        }
+
+        if (!scroller) return;
+
+        const baseProgress = 1 / projects.length;
+        const syncCarouselProgress = () => {
+          const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+          const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll)) : 1;
+          if (mobileBar) {
+            const scale = baseProgress + ratio * (1 - baseProgress);
+            mobileBar.style.transform = `scaleX(${scale})`;
+          }
+          if (mobileIndex) {
+            const idx = Math.min(
+              projects.length - 1,
+              Math.round(ratio * Math.max(0, projects.length - 1)),
+            );
+            mobileIndex.textContent = String(idx + 1).padStart(2, "0");
+          }
+        };
+
+        syncCarouselProgress();
+        scroller.addEventListener("scroll", syncCarouselProgress, { passive: true });
+        window.addEventListener("resize", syncCarouselProgress, { passive: true });
+
+        return () => {
+          scroller.removeEventListener("scroll", syncCarouselProgress);
+          window.removeEventListener("resize", syncCarouselProgress);
+        };
       });
 
       return () => mm.revert();
@@ -145,7 +209,10 @@ export function FeaturedProjectsSection({
         </div>
 
         {/* Horizontal track — scroll-pinned on md+, native snap carousel on mobile */}
-        <div className="w-full overflow-x-auto md:overflow-x-clip md:overflow-y-visible py-4 md:py-6 snap-x snap-mandatory md:snap-none scroll-px-6 sm:scroll-px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          ref={scrollerRef}
+          className="w-full overflow-x-auto md:overflow-x-clip md:overflow-y-visible py-4 md:py-6 snap-x snap-mandatory md:snap-none scroll-px-6 sm:scroll-px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <div
             ref={trackRef}
             className="group/track flex gap-5 sm:gap-7 w-max px-6 sm:px-7 md:pl-[max(28px,calc((100vw-1180px)/2+28px))] md:pr-16 will-change-transform"
@@ -172,6 +239,44 @@ export function FeaturedProjectsSection({
             ))}
           </div>
         </div>
+
+        {/* Mobile native swipe progress indicator */}
+        {projects.length > 1 && (
+          <div className="flex md:hidden items-center gap-3 px-6 sm:px-7 mt-2">
+            <span
+              ref={mobileIndexRef}
+              className="text-[11.5px] tabular-nums"
+              style={{
+                fontFamily: "var(--font-jetbrains-mono), monospace",
+                color: "var(--text)",
+              }}
+            >
+              01
+            </span>
+            <div
+              className="h-[2px] flex-1 max-w-[120px] overflow-hidden rounded-full"
+              style={{ background: "var(--border-strong)" }}
+            >
+              <div
+                ref={mobileBarRef}
+                className="h-full w-full origin-left will-change-transform motion-reduce:!scale-x-100"
+                style={{
+                  background: "var(--accent-coral)",
+                  transform: `scaleX(${1 / projects.length})`,
+                }}
+              />
+            </div>
+            <span
+              className="text-[11.5px] tabular-nums"
+              style={{
+                fontFamily: "var(--font-jetbrains-mono), monospace",
+                color: "var(--subtle)",
+              }}
+            >
+              {String(projects.length).padStart(2, "0")}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

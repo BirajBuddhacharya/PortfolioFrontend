@@ -273,32 +273,76 @@ export function AboutView({
       });
 
       mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        stack.querySelectorAll<HTMLElement>('[data-colophon-row]').forEach((row) => {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 95%',
-              once: true,
-              refreshPriority: -1,
-              invalidateOnRefresh: true,
+        const sheetCards = [
+          sheet2Ref.current?.querySelector<HTMLElement>('[data-sheet-inner]'),
+          sheet3Ref.current?.firstElementChild as HTMLElement | null,
+        ].filter((el): el is HTMLElement => Boolean(el));
+
+        sheetCards.forEach((inner) => {
+          const alreadyVisible = inner.getBoundingClientRect().top < window.innerHeight * 0.94;
+          gsap.fromTo(
+            inner,
+            { y: 24, scale: 0.985 },
+            {
+              y: 0,
+              scale: 1,
+              duration: 0.65,
+              ease: 'power3.out',
+              clearProps: 'transform',
+              ...(alreadyVisible
+                ? {}
+                : {
+                    scrollTrigger: {
+                      trigger: inner,
+                      start: 'top 92%',
+                      once: true,
+                      fastScrollEnd: true,
+                      refreshPriority: -1,
+                      invalidateOnRefresh: true,
+                    },
+                  }),
             },
+          );
+        });
+
+        stack.querySelectorAll<HTMLElement>('[data-colophon-row]').forEach((row) => {
+          const alreadyVisible = row.getBoundingClientRect().top < window.innerHeight * 0.94;
+          const tl = gsap.timeline({
+            ...(alreadyVisible
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: row,
+                    start: 'top 92%',
+                    once: true,
+                    fastScrollEnd: true,
+                    refreshPriority: -1,
+                    invalidateOnRefresh: true,
+                  },
+                }),
           });
           animateColophonRow(tl, row, 0);
-          tl.timeScale(2.1);
+          tl.timeScale(1.15);
         });
 
         stack.querySelectorAll<HTMLElement>('[data-chapter-row]').forEach((row) => {
+          const alreadyVisible = row.getBoundingClientRect().top < window.innerHeight * 0.94;
           const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 95%',
-              once: true,
-              refreshPriority: -1,
-              invalidateOnRefresh: true,
-            },
+            ...(alreadyVisible
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: row,
+                    start: 'top 92%',
+                    once: true,
+                    fastScrollEnd: true,
+                    refreshPriority: -1,
+                    invalidateOnRefresh: true,
+                  },
+                }),
           });
           animateChapterRow(tl, row, 0);
-          tl.timeScale(2.1);
+          tl.timeScale(1.15);
         });
       });
 
