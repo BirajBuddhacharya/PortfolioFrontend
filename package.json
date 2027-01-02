@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:seo": "node scripts/test-seo-curl.mjs"
   },
   "dependencies": {
     "@codemirror/lang-markdown": "^6.5.2",
