@@ -94,6 +94,39 @@ function frontPeakProfile(x: number): number {
   return Math.max(0, Math.min(0.78, base + ridgeTeeth * Math.min(1, base * 2.8)));
 }
 
+/** Fast pixel stamp helper for stipple dots inside an ImageData byte buffer. */
+function stampDot(
+  data: Uint8ClampedArray,
+  bufW: number,
+  bufH: number,
+  x: number,
+  y: number,
+  size: number,
+  r: number,
+  g: number,
+  b: number,
+  a: number,
+) {
+  const x0 = x | 0;
+  const y0 = y | 0;
+  const x1 = Math.min(bufW, x0 + size);
+  const y1 = Math.min(bufH, y0 + size);
+  const alpha = (a * 255) | 0;
+  for (let py = y0 < 0 ? 0 : y0; py < y1; py++) {
+    let idx = (py * bufW + (x0 < 0 ? 0 : x0)) * 4;
+    for (let px = x0 < 0 ? 0 : x0; px < x1; px++) {
+      // Max-blend alpha so overlapping stipple dots stay luminous without extra passes
+      if (alpha > data[idx + 3]) {
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = alpha;
+      }
+      idx += 4;
+    }
+  }
+}
+
 function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -103,29 +136,41 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let visible = typeof IntersectionObserver === 'undefined';
+    let lastW = 0;
+    let lastH = 0;
+    let rafId = 0;
+
     const render = () => {
+      if (!visible) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (cw === lastW && ch === lastH) return;
+      lastW = cw;
+      lastH = ch;
+
+      canvas.width = cw;
+      canvas.height = ch;
 
       const w = rect.width;
       const h = rect.height;
       const rand = mulberry32(2401 + (layer === 'front' ? 999 : 0));
 
-      ctx.clearRect(0, 0, w, h);
+      const img = ctx.createImageData(cw, ch);
+      const data = img.data;
 
       if (layer === 'back') {
         for (let i = 0; i < 1400; i++) {
           const sx = rand() * w;
           const sy = rand() * h;
-          const r = rand() < 0.88 ? 0.7 + rand() * 0.6 : 1.1 + rand() * 0.8;
+          const sz = Math.max(1, Math.round((rand() < 0.88 ? 1.0 : 1.55) * dpr));
           const nearCenter = Math.exp(-Math.pow((sx / w - 0.5) / 0.24, 2));
-          const alpha = (0.08 + rand() * 0.22) * (0.4 + nearCenter * 1.1);
-          ctx.fillStyle = `rgba(239, 229, 212, ${alpha.toFixed(3)})`;
-          ctx.fillRect(sx, sy, r, r);
+          const alpha = Math.min(1, (0.08 + rand() * 0.22) * (0.4 + nearCenter * 1.1));
+          stampDot(data, cw, ch, sx * dpr, sy * dpr, sz, 239, 229, 212, alpha);
         }
 
         const cols = Math.max(220, Math.floor(w / 1.75));
@@ -140,12 +185,9 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
             const lift = Math.pow(rand(), 2.0) * (h * 0.25 * (pH / h) + 26);
             const sy = topY - lift;
             if (sy < 0) continue;
-            ctx.fillStyle = `rgba(248, 238, 220, ${(
-              0.28 +
-              (1 - lift / (h * 0.28 + 26)) * 0.7
-            ).toFixed(3)})`;
-            const sz = rand() < 0.65 ? 1.25 : 1.9;
-            ctx.fillRect(x + (rand() - 0.5) * 8, sy, sz, sz);
+            const alpha = Math.min(1, 0.28 + (1 - lift / (h * 0.28 + 26)) * 0.7);
+            const sz = Math.max(1, Math.round((rand() < 0.65 ? 1.25 : 1.9) * dpr));
+            stampDot(data, cw, ch, (x + (rand() - 0.5) * 8) * dpr, sy * dpr, sz, 248, 238, 220, alpha);
           }
 
           for (let y = topY; y < h; y += 1.95) {
@@ -153,60 +195,83 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
             const prob = Math.min(1, Math.pow(depth, 0.42) * 1.15 + 0.2);
             if (rand() > prob) continue;
             const alpha = Math.min(1, 0.45 + depth * 0.55);
-            ctx.fillStyle =
-              rand() > 0.45
-                ? `rgba(250, 240, 224, ${alpha.toFixed(3)})`
-                : `rgba(232, 217, 194, ${(alpha * 0.94).toFixed(3)})`;
-            const sz = depth > 0.55 ? 1.9 : 1.35;
-            ctx.fillRect(x + (rand() - 0.5) * 1.6, y, sz, sz);
+            const bright = rand() > 0.45;
+            const sz = Math.max(1, Math.round((depth > 0.55 ? 1.9 : 1.35) * dpr));
+            stampDot(
+              data,
+              cw,
+              ch,
+              (x + (rand() - 0.5) * 1.6) * dpr,
+              y * dpr,
+              sz,
+              bright ? 250 : 232,
+              bright ? 240 : 217,
+              bright ? 224 : 194,
+              bright ? alpha : alpha * 0.94,
+            );
           }
         }
+
+        ctx.putImageData(img, 0, 0);
         return;
       }
 
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      const samples = Math.max(160, Math.floor(w / 4));
-      for (let i = 0; i <= samples; i++) {
-        const xNorm = i / samples;
-        const pH = frontPeakProfile(xNorm) * h;
-        ctx.lineTo(xNorm * w, h - pH);
+      // Draw solid dark obsidian mountain body first, then composite stippled ridge crest in one pass.
+      const ridgeHeights = new Float32Array(cw);
+      for (let px = 0; px < cw; px++) {
+        ridgeHeights[px] = frontPeakProfile(px / Math.max(1, cw - 1)) * h;
       }
-      ctx.lineTo(w, h);
-      ctx.closePath();
 
-      const grad = ctx.createLinearGradient(0, h * 0.28, 0, h);
-      grad.addColorStop(0, '#17151a');
-      grad.addColorStop(0.35, '#0e0d11');
-      grad.addColorStop(1, '#09090b');
-      ctx.fillStyle = grad;
-      ctx.fill();
+      // Fill obsidian gradient body below ridge directly into ImageData (avoids extra clip pass)
+      for (let px = 0; px < cw; px++) {
+        const topPx = Math.max(0, Math.min(ch, Math.round((h - ridgeHeights[px]) * dpr)));
+        for (let py = topPx; py < ch; py++) {
+          const t = py / ch;
+          const idx = (py * cw + px) * 4;
+          if (t < 0.35) {
+            const k = t / 0.35;
+            data[idx] = (23 + (14 - 23) * k) | 0;
+            data[idx + 1] = (21 + (13 - 21) * k) | 0;
+            data[idx + 2] = (26 + (17 - 26) * k) | 0;
+          } else {
+            const k = (t - 0.35) / 0.65;
+            data[idx] = (14 + (9 - 14) * k) | 0;
+            data[idx + 1] = (13 + (9 - 13) * k) | 0;
+            data[idx + 2] = (17 + (11 - 17) * k) | 0;
+          }
+          data[idx + 3] = 255;
+        }
+      }
 
-      ctx.save();
-      ctx.clip();
       const cols = Math.max(180, Math.floor(w / 2.6));
       for (let c = 0; c < cols; c++) {
         const xNorm = c / (cols - 1);
         const x = xNorm * w;
         const pH = frontPeakProfile(xNorm) * h;
         const topY = h - pH;
+        const centerGlow = Math.exp(-Math.pow((xNorm - 0.5) / 0.16, 2));
         for (let y = topY; y < h; y += 2.8) {
           const depth = (y - topY) / Math.max(1, pH);
           const rimBoost = Math.exp(-depth * 7.5);
-          const centerGlow = Math.exp(-Math.pow((xNorm - 0.5) / 0.16, 2));
-          const prob =
-            rimBoost * 0.88 + centerGlow * (1 - depth * 0.55) * 0.34 + 0.05;
+          const prob = rimBoost * 0.88 + centerGlow * (1 - depth * 0.55) * 0.34 + 0.05;
           if (rand() > prob) continue;
-          const alpha = Math.min(
-            0.95,
-            rimBoost * 0.9 + (1 - depth * 0.6) * 0.34,
-          );
-          ctx.fillStyle = `rgba(241, 231, 214, ${(alpha * 0.88).toFixed(3)})`;
-          const sz = rimBoost > 0.4 ? 1.55 : 1.15;
-          ctx.fillRect(x + (rand() - 0.5) * 1.8, y, sz, sz);
+          const alpha = Math.min(0.95, rimBoost * 0.9 + (1 - depth * 0.6) * 0.34) * 0.88;
+          const dx = Math.max(0, Math.min(cw - 1, Math.round((x + (rand() - 0.5) * 1.8) * dpr)));
+          const dy = Math.max(0, Math.min(ch - 1, Math.round(y * dpr)));
+          // Blend ivory dot directly over the dark obsidian pixels beneath
+          const sz = Math.max(1, Math.round((rimBoost > 0.4 ? 1.55 : 1.15) * dpr));
+          for (let py = dy; py < Math.min(ch, dy + sz); py++) {
+            for (let px = dx; px < Math.min(cw, dx + sz); px++) {
+              if (py < Math.round((h - ridgeHeights[px]) * dpr)) continue;
+              const idx = (py * cw + px) * 4;
+              data[idx] = (data[idx] * (1 - alpha) + 241 * alpha) | 0;
+              data[idx + 1] = (data[idx + 1] * (1 - alpha) + 231 * alpha) | 0;
+              data[idx + 2] = (data[idx + 2] * (1 - alpha) + 214 * alpha) | 0;
+              data[idx + 3] = 255;
+            }
+          }
         }
       }
-      ctx.restore();
 
       const sprayCols = Math.max(90, Math.floor(w / 7));
       for (let c = 0; c < sprayCols; c++) {
@@ -216,16 +281,60 @@ function StipplePeakCanvas({ layer }: { layer: 'back' | 'front' }) {
         const topY = h - pH;
         for (let s = 0; s < 3; s++) {
           const lift = Math.pow(rand(), 1.9) * 16;
-          ctx.fillStyle = `rgba(246, 237, 222, ${(0.35 + rand() * 0.45).toFixed(3)})`;
-          ctx.fillRect(x + (rand() - 0.5) * 6, topY - lift, 1.35, 1.35);
+          const sz = Math.max(1, Math.round(1.35 * dpr));
+          stampDot(
+            data,
+            cw,
+            ch,
+            (x + (rand() - 0.5) * 6) * dpr,
+            (topY - lift) * dpr,
+            sz,
+            246,
+            237,
+            222,
+            0.35 + rand() * 0.45,
+          );
         }
       }
+
+      ctx.putImageData(img, 0, 0);
     };
 
-    render();
-    const ro = new ResizeObserver(render);
+    const scheduleRender = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        render();
+      });
+    };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) {
+                visible = true;
+                io?.disconnect();
+                scheduleRender();
+              }
+            },
+            { rootMargin: '600px 0px' },
+          )
+        : null;
+    io?.observe(canvas);
+
+    const ro = new ResizeObserver(() => {
+      if (visible) scheduleRender();
+    });
     ro.observe(canvas);
-    return () => ro.disconnect();
+
+    if (visible) scheduleRender();
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      io?.disconnect();
+      ro.disconnect();
+    };
   }, [layer]);
 
   return (
