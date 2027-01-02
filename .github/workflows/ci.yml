@@ -49,11 +49,12 @@ jobs:
 
       - name: Bombadil property tests
         run: |
-          ./node_modules/.bin/next start -H 127.0.0.1 -p 3000 > /tmp/next-bombadil.log 2>&1 &
+          mkdir -p test-results/bombadil
+          ./node_modules/.bin/next start -H 127.0.0.1 -p 3000 > test-results/bombadil/server.log 2>&1 &
           PID=$!
           trap "kill $PID 2>/dev/null || true" EXIT
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000 >/dev/null && break; sleep 0.5; done
-          pnpm test:bombadil
+          pnpm test:bombadil --output-path test-results/bombadil/trace.bin --output-path-overwrite
 
       - name: Upload Playwright report
         if: failure()
@@ -61,4 +62,14 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Bombadil trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bombadil-trace
+          path: test-results/bombadil/
+          if-no-files-found: ignore
           retention-days: 7
