@@ -33,7 +33,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        run: pnpm exec tsc --noEmit
+        run: pnpm exec tsc --noEmit && pnpm exec tsc -p test/bombadil/tsconfig.json --noEmit
 
       - name: Unit tests
         run: pnpm test:unit
@@ -46,6 +46,14 @@ jobs:
 
       - name: E2E tests (includes SEO checks)
         run: pnpm test:e2e
+
+      - name: Bombadil property tests
+        run: |
+          ./node_modules/.bin/next start -H 127.0.0.1 -p 3000 > /tmp/next-bombadil.log 2>&1 &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000 >/dev/null && break; sleep 0.5; done
+          pnpm test:bombadil
 
       - name: Upload Playwright report
         if: failure()
