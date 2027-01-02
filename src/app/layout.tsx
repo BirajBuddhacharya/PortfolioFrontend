@@ -80,11 +80,6 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(!location.pathname.startsWith('/studio-7f3c9a')&&matchMedia('(prefers-reduced-motion: no-preference)').matches&&!localStorage.getItem('portfolio:preloaded')){localStorage.setItem('portfolio:preloaded','1');document.documentElement.dataset.preloading='1'}}catch(e){}`,
-          }}
-        />
-        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />

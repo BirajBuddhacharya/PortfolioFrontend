@@ -5,7 +5,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { TransitionLink, usePageTransition } from "../../motion/MotionShell";
+import { TransitionLink } from "../../motion/MotionShell";
 import { ArrowCtaButton, MaskRise, WordStagger } from "../../motion/primitives";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -17,7 +17,6 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.05 });
   const prefersReducedMotion = useReducedMotion();
-  const { heroReady } = usePageTransition();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -147,22 +146,18 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             margin: "0 0 28px",
           }}
         >
-          <MaskRise delay={0.05} duration={0.72} ready={heroReady}>
+          <MaskRise delay={0.05} duration={0.72}>
             Biraj
           </MaskRise>
-          <MaskRise delay={0.14} duration={0.78} ready={heroReady}>
+          <MaskRise delay={0.14} duration={0.78}>
             Buddhacharya<span style={{ color: "var(--accent-coral)" }}>.</span>
           </MaskRise>
         </h1>
 
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-          transition={
-            heroReady
-              ? { duration: 0.55, delay: 0.28, ease: [0.22, 1, 0.36, 1] }
-              : { duration: 0 }
-          }
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           className="grid gap-[34px] sm:gap-[44px] items-end border-t border-border pt-[28px]"
           style={{
             gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
@@ -172,7 +167,7 @@ export function HeroSection({ heroDescription }: { heroDescription?: string }) {
             className="m-0 text-[16.5px] sm:text-[17.5px] leading-[1.65] max-w-[48ch]"
             style={{ color: "var(--text-muted)", textWrap: "pretty" } as React.CSSProperties}
           >
-            <WordStagger text={description} delay={0.3} stagger={0.024} ready={heroReady} />
+            <WordStagger text={description} delay={0.18} stagger={0.022} />
           </p>
 
           <div className="flex items-center justify-between gap-4 flex-wrap">

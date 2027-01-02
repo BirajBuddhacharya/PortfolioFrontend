@@ -191,21 +191,6 @@ html:has(.cm-editor) {
   scroll-behavior: auto;
 }
 
-/* First-visit preloader: cover frame 0 before React hydrates to prevent hero flash */
-html[data-preloading="1"]:has([data-preloader-cover]) body {
-  overflow: hidden;
-}
-
-[data-preloader-cover] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-html[data-preloading="1"] [data-preloader-cover],
-[data-preloader-cover="active"] {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
